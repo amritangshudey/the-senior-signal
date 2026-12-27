@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 6: Linear, Sliding Window &amp; Monotonic Patterns — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part II</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link active" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">06</div>
+        <div class="chapter-kicker">◆ Part II • DSA: Pattern Mastery &amp; Practical Craft</div>
+        <h1>Chapter 6: Linear, Sliding Window &amp; Monotonic Patterns</h1>
+        <p class="chapter-epigraph"><em>&quot;If you treat every array problem as a brand-new puzzle, you&#x27;ll spend 30 minutes debugging off-by-one errors. Almost every optimal <span class="math-inline">$O(N)$</span> or <span class="math-inline">$O(N \log N)$</span> linear algorithm is an instance of just five invariant-driven patterns.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~21 min read</span>
+          <span>•</span>
+          <span>4,428 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Meta E5</span><span class="company-pill">Amazon L6</span><span class="company-pill">Microsoft L63</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> In a Meta E5 coding round, a candidate wrote a textbook Sliding Window in 6 minutes for &#x27;shortest subarray with sum &gt;= K&#x27; — and crashed completely when the interviewer added a single negative number <code>[-1]</code>. Knowing <strong>exact pattern preconditions</strong> separates L5 instant pivots from 20-minute debugging spirals.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<p>Linear/array/string problems are the <strong>highest-frequency warm-up and primary coding rounds</strong> across Meta, Google, Microsoft, and Amazon. Interviewers grade you on <strong>invariant clarity</strong>, <strong>handling edge cases (negatives, duplicates, empty inputs)</strong>, and <strong>zero off-by-one bugs</strong>.</p>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Pattern</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Sliding Window</strong></td><td style="text-align:left">Blindly applies two pointers to any &quot;subarray&quot; problem — fails silently when negative numbers appear!</td><td style="text-align:left">Explicitly verifies the <strong>monotonicity precondition</strong> (<em>expanding increases/worsens metric, shrinking decreases/improves metric</em>) and immediately switches to <strong>Prefix Sum + HashMap</strong> or <strong>Monotonic Deque</strong> when negatives exist.</td></tr><tr><td style="text-align:left"><strong>Binary Search</strong></td><td style="text-align:left">Memorizes <code>left &lt;= right</code> vs <code>left &lt; right</code> and gets stuck in infinite loops on <code>mid = (l+r)//2</code>.</td><td style="text-align:left">Frames <em>every</em> binary search as finding the <strong>first <code>True</code> in a monotonic <code>FFF...TTT</code> predicate</strong> — works effortlessly for rotated arrays, peaks, and <strong>Binary Search on Answer Space</strong>.</td></tr><tr><td style="text-align:left"><strong>Monotonic Stack/Deque</strong></td><td style="text-align:left">Writes an <span class="math-inline">$O(N^2)$</span> nested scan or gets confused about strict (<code>&lt;</code>) vs non-strict (<code>&lt;=</code>) pop conditions.</td><td style="text-align:left">Explicitly states the <strong>stack invariant</strong> (e.g., strictly increasing values/indices), proves <span class="math-inline">$O(N)$</span> amortized cost (1 push + 1 pop per element), and handles duplicate tie-breaking cleanly.</td></tr><tr><td style="text-align:left"><strong>Intervals &amp; Sweep Line</strong></td><td style="text-align:left">Merges intervals with tangled <code>if/else</code> chains.</td><td style="text-align:left">Separates <strong>Sorting by Start</strong> (merging) vs. <strong>Sorting by End</strong> (max non-overlapping greedy) vs. <strong>Event Sweep Line (<code>+1/-1</code>)</strong> (peak concurrency / calendar booking).</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models<a class="anchor" href="#2-core-mechanics-mental-models">#</a></h2>
+<h3 id="21-decision-tree-picking-the-right-linear-pattern-in-15-seconds">2.1 Decision Tree: Picking the Right Linear Pattern in 15 Seconds<a class="anchor" href="#21-decision-tree-picking-the-right-linear-pattern-in-15-seconds">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart TD
+    Start[&quot;Subarray / Array / Range Problem&quot;] --&gt; Q1{&quot;Need contiguous subarray&lt;br/&gt;matching a sum or condition?&quot;}
+    Q1 -- &quot;Yes: All non-negative OR&lt;br/&gt;character frequency window&quot; --&gt; SW[&quot;Sliding Window&lt;br/&gt;O(N) time, O(1)/O(Σ) space&quot;]
+    Q1 -- &quot;Yes: Contains NEGATIVE numbers&lt;br/&gt;and exact sum == K&quot; --&gt; PS[&quot;Prefix Sum + HashMap&lt;br/&gt;O(N) time, O(N) space&quot;]
+    Q1 -- &quot;Yes: Min/Max inside sliding window&lt;br/&gt;OR Next Greater/Smaller element&quot; --&gt; MS[&quot;Monotonic Stack / Deque&lt;br/&gt;O(N) amortized&quot;]
+    Q1 -- &quot;No&quot; --&gt; Q2{&quot;Minimize the maximum /&lt;br/&gt;Maximize the minimum&lt;br/&gt;with feasible(x) check?&quot;}
+    Q2 -- &quot;Yes&quot; --&gt; BSA[&quot;Binary Search on Answer Space&lt;br/&gt;O(N log(Range))&quot;]
+    Q2 -- &quot;No: Overlapping ranges&lt;br/&gt;or bulk range updates?&quot; --&gt; INT[&quot;Intervals / Sweep Line /&lt;br/&gt;Difference Array O(N log N)&quot;]">flowchart TD
+    Start[&quot;Subarray / Array / Range Problem&quot;] --&gt; Q1{&quot;Need contiguous subarray&lt;br/&gt;matching a sum or condition?&quot;}
+    Q1 -- &quot;Yes: All non-negative OR&lt;br/&gt;character frequency window&quot; --&gt; SW[&quot;Sliding Window&lt;br/&gt;O(N) time, O(1)/O(Σ) space&quot;]
+    Q1 -- &quot;Yes: Contains NEGATIVE numbers&lt;br/&gt;and exact sum == K&quot; --&gt; PS[&quot;Prefix Sum + HashMap&lt;br/&gt;O(N) time, O(N) space&quot;]
+    Q1 -- &quot;Yes: Min/Max inside sliding window&lt;br/&gt;OR Next Greater/Smaller element&quot; --&gt; MS[&quot;Monotonic Stack / Deque&lt;br/&gt;O(N) amortized&quot;]
+    Q1 -- &quot;No&quot; --&gt; Q2{&quot;Minimize the maximum /&lt;br/&gt;Maximize the minimum&lt;br/&gt;with feasible(x) check?&quot;}
+    Q2 -- &quot;Yes&quot; --&gt; BSA[&quot;Binary Search on Answer Space&lt;br/&gt;O(N log(Range))&quot;]
+    Q2 -- &quot;No: Overlapping ranges&lt;br/&gt;or bulk range updates?&quot; --&gt; INT[&quot;Intervals / Sweep Line /&lt;br/&gt;Difference Array O(N log N)&quot;]</div></div>
+<hr />
+<h3 id="22-sliding-window-the-exact-invariant-template">2.2 Sliding Window — The Exact Invariant Template<a class="anchor" href="#22-sliding-window-the-exact-invariant-template">#</a></h3>
+<p><strong>When it works:</strong> You want the longest/shortest contiguous subarray <code>[left, right]</code> satisfying a predicate, <strong>AND</strong> adding an element to the right moves the state monotonically in one direction while removing from the left moves it strictly back.</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def sliding_window_template(nums: list[int]) -&gt; int:
+    left = 0
+    best = 0  # or float(&#x27;inf&#x27;) for shortest window
+    # window_state = ...
+
+    for right, val in enumerate(nums):
+        # 1. EXPAND: include nums[right] into window_state
+
+        # 2. SHRINK: while window violates constraint (for longest)
+        #            OR while window satisfies constraint (for shortest)
+        while window_invalid():
+            # remove nums[left] from window_state
+            left += 1
+
+        # 3. RECORD: window [left..right] is now guaranteed valid!
+        best = max(best, right - left + 1)
+
+    return best</code></pre></div>
+<blockquote class="callout callout-trap"><div class="callout-tag">⚠️ Production Trap</div><p><strong>The Classic Senior Trap:</strong> <em>&quot;Find the longest subarray with sum <span class="math-inline">$\le K$</span>.&quot;</em><br />- All numbers <span class="math-inline">$\ge 0$</span>? → <strong>Sliding Window</strong> (<span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(1)$</span> space).<br />- Numbers can be <strong>negative</strong>? → Sliding Window <strong>BREAKS</strong> because shrinking <code>left</code> past a negative number actually <em>increases</em> the sum! You need <strong>Prefix Sums + Monotonic Deque</strong> (for shortest subarray with sum <span class="math-inline">$\ge K$</span> — LeetCode 862, a classic Google Hard!) or <strong>Prefix Sum + HashMap</strong> (for exact sum <code>== K</code>).</p></blockquote>
+<hr />
+<h3 id="23-prefix-sums-difference-arrays-sweep-line">2.3 Prefix Sums, Difference Arrays &amp; Sweep Line<a class="anchor" href="#23-prefix-sums-difference-arrays-sweep-line">#</a></h3>
+<ol><li><strong>Prefix Sum (<code>P[i] = sum(nums[0..i-1])</code>):</strong><ul><li><code>sum(nums[l..r]) = P[r + 1] - P[l]</code> in <strong><span class="math-inline">$O(1)$</span></strong>.</li><li><strong>Exact Subarray Sum <code>== K</code>:</strong> As you scan <code>prefix_sum</code>, ask: <em>&quot;How many earlier prefixes had value <code>prefix_sum - K</code>?&quot;</em> Store counts in a HashMap initialized with <code>{0: 1}</code> (handles subarrays starting at index 0!).</li></ul></li><li><strong>Difference Array (Inverse of Prefix Sum!):</strong><ul><li>Need to apply <span class="math-inline">$M$</span> range updates <code>add +val to nums[l..r]</code> and read the final array?</li><li>Instead of <span class="math-inline">$O(M \cdot N)$</span>, just do <code>diff[l] += val</code> and <code>diff[r + 1] -= val</code> in <strong><span class="math-inline">$O(1)$</span> per update</strong>, then take a single prefix sum at the end! Total: <strong><span class="math-inline">$O(M + N)$</span></strong>.</li><li>When coordinates are huge (e.g., timestamps <code>0..10^9</code>), sort <code>(timestamp, +delta)</code> events instead of allocating an array — that&#x27;s the <strong>Sweep Line Algorithm</strong> (<span class="math-inline">$O(M \log M)$</span>)!</li></ul></li></ol>
+<hr />
+<h3 id="24-monotonic-stack-monotonic-deque">2.4 Monotonic Stack &amp; Monotonic Deque<a class="anchor" href="#24-monotonic-stack-monotonic-deque">#</a></h3>
+<p><strong>Core Intuition:</strong> Keep only candidates that <em>still have a chance to be useful in the future</em>. Whenever a new element dominates an older element (making the older element permanently useless), <strong>pop the older element immediately</strong>.</p>
+<ul><li><strong>Monotonic Stack (LIFO):</strong> Solves <strong>&quot;Next Greater / Next Smaller Element&quot;</strong> and <strong>&quot;Area / Span&quot;</strong> problems (Daily Temperatures, Largest Rectangle in Histogram, Trapping Rain Water, Sum of Subarray Minimums).<ul><li><em>Rule of Thumb:</em> Store <strong>indices</strong> (not just values!) so you always know both the value <code>nums[i]</code> AND the width/distance <code>right - left - 1</code>.</li></ul></li><li><strong>Monotonic Deque (Double-Ended Queue):</strong> Solves <strong>Sliding Window Maximum / Minimum</strong> in <span class="math-inline">$O(N)$</span>:<ul><li>Maintain indices in <strong>decreasing</strong> order of values.</li><li>Pop from the <strong>back</strong> while <code>nums[dq[-1]] &lt;= nums[right]</code> (smaller older values can never be the max while <code>right</code> is in the window!).</li><li>Pop from the <strong>front</strong> if <code>dq[0] &lt;= right - k</code> (expired out of the window!).</li><li>Front <code>nums[dq[0]]</code> is always the <span class="math-inline">$O(1)$</span> window maximum!</li></ul></li></ul>
+<hr />
+<h3 id="25-binary-search-one-bug-free-template-to-rule-them-all">2.5 Binary Search — One Bug-Free Template to Rule Them All<a class="anchor" href="#25-binary-search-one-bug-free-template-to-rule-them-all">#</a></h3>
+<div class="widget-mount" data-widget="binary-search"></div>
+<p>Stop memorizing 4 different binary search variants. <strong>Every</strong> binary search problem reduces to finding the <strong>boundary</strong> where a monotonic boolean function flips from <code>False</code> to <code>True</code>:</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">diagram / layout</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-plaintext ascii-art">Index / Value:   lo               mid               hi
+Predicate(x):  [ F   F   F   F  |  T   T   T   T   T ]
+                                   ▲
+                        First True (Our Target!)</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def first_true(lo: int, hi: int, predicate) -&gt; int:
+    &quot;&quot;&quot;
+    Returns the smallest x in [lo, hi] where predicate(x) is True.
+    Precondition: predicate is monotonic (all False followed by all True).
+    If no value in [lo, hi] is True, returns hi + 1.
+    &quot;&quot;&quot;
+    left, right = lo, hi + 1  # Half-open invariant: answer is always in [left, right]
+    while left &lt; right:
+        mid = left + (right - left) // 2  # Overflow-safe in Java/C++/Go!
+        if predicate(mid):
+            right = mid       # mid might be the first True; search [left, mid]
+        else:
+            left = mid + 1    # mid is False; discard mid and everything left of it
+    return left</code></pre></div>
+<blockquote class="callout callout-quote"><div class="callout-tag">Editorial Note</div><p><strong>Why this template NEVER infinite-loops:</strong> Because <code>left &lt; right</code> guarantees <code>left &lt;= mid &lt; right</code>, so <code>right = mid</code> strictly shrinks the range AND <code>left = mid + 1</code> strictly shrinks the range! Want the <strong>last <code>True</code></strong> in <code>TTT...FFF</code>? Simply find <code>first_true(lo, hi, lambda x: not predicate(x)) - 1</code>!</p></blockquote>
+<hr />
+<h3 id="26-linked-lists-o1-composite-data-structures-randomizedset-allone">2.6 Linked Lists &amp; <span class="math-inline">$O(1)$</span> Composite Data Structures (<code>RandomizedSet</code> &amp; <code>AllOne</code>)<a class="anchor" href="#26-linked-lists-o1-composite-data-structures-randomizedset-allone">#</a></h3>
+<p>Pure Linked List manipulation tests <strong>pointer discipline without off-by-one crashes</strong>; <strong>Composite <span class="math-inline">$O(1)$</span> Data Structures</strong> (combining a HashMap with a Contiguous Array or Doubly Linked List) are among the highest-signal Meta, Google, LinkedIn, and Stripe coding questions because they mirror real caches, schedulers, and load balancers.</p>
+<h4 id="linked-list-pointer-survival-rules-zero-bug-discipline">Linked List Pointer Survival Rules (Zero-Bug Discipline)<a class="anchor" href="#linked-list-pointer-survival-rules-zero-bug-discipline">#</a></h4>
+<ol><li><strong>Always use a <code>dummy = ListNode(0, head)</code> sentinel</strong> whenever the head might change (deletions, partitions, merges, K-group reversal). Eliminates 90% of null-head edge cases.</li><li><strong>Fast/Slow Pointers (Floyd&#x27;s Tortoise &amp; Hare):</strong><ul><li><strong>Middle of list:</strong> <code>while fast and fast.next: slow = slow.next; fast = fast.next.next</code>. (For <em>first</em> middle on even lengths — needed for Merge Sort splitting — start <code>fast = head.next</code>!)</li><li><strong>Cycle entry proof (<span class="math-inline">$O(1)$</span> space):</strong> If distance from head to cycle start is <span class="math-inline">$L$</span>, cycle length is <span class="math-inline">$C$</span>, and <code>slow</code> meets <code>fast</code> at <span class="math-inline">$x$</span> steps inside the cycle, then <span class="math-inline">$2(L + x) \equiv L + x \pmod C \implies L \equiv C - x \pmod C$</span>. Resetting one pointer to <code>head</code> and walking both at speed <code>1</code> <strong>mathematically guarantees</strong> they collide at the exact cycle entry!</li></ul></li><li><strong>In-Place Reversal (<code>prev, curr = None, head</code>):</strong> Save <code>nxt = curr.next</code>, flip <code>curr.next = prev</code>, advance <code>prev, curr = curr, nxt</code>. Master reversing a sub-range <code>[left, right]</code> cleanly in one pass.</li></ol>
+<h4 id="the-two-canonical-o1-composite-structures">The Two Canonical <span class="math-inline">$O(1)$</span> Composite Structures<a class="anchor" href="#the-two-canonical-o1-composite-structures">#</a></h4>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Structure</th><th style="text-align:left">Operations Required in <span class="math-inline">$O(1)$</span></th><th style="text-align:left">Composite Architecture</th><th style="text-align:left">Key Invariant</th></tr></thead><tbody><tr><td style="text-align:left"><strong><code>RandomizedSet</code></strong> (Meta / Google / Uber)</td><td style="text-align:left"><code>insert(val)</code>, <code>remove(val)</code>, <code>getRandom()</code></td><td style="text-align:left"><strong>Dynamic Array <code>arr</code></strong> + <strong><code>dict[val -&gt; idx]</code></strong></td><td style="text-align:left">Arrays give <span class="math-inline">$O(1)$</span> random index access, but <span class="math-inline">$O(N)$</span> middle delete. <strong>Swap-with-Last Trick:</strong> on <code>remove(val)</code>, overwrite <code>arr[idx] = arr[-1]</code>, update <code>pos[last] = idx</code>, and <code>arr.pop()</code>!</td></tr><tr><td style="text-align:left"><strong><code>AllOne</code></strong> (LinkedIn / Meta / Google Hard)</td><td style="text-align:left"><code>inc(key)</code>, <code>dec(key)</code>, <code>getMaxKey()</code>, <code>getMinKey()</code></td><td style="text-align:left"><strong>Doubly Linked List of Frequency Buckets</strong> (<code>count</code>, <code>keys: set[str]</code>) + <strong><code>dict[key -&gt; Bucket]</code></strong></td><td style="text-align:left">Buckets stay strictly sorted by <code>count</code> (<code>head.next</code> = min, <code>tail.prev</code> = max). Incrementing/decrementing only ever moves a key by <strong>±1 adjacent bucket</strong>, avoiding <span class="math-inline">$O(\log N)$</span> heaps/trees!</td></tr></tbody></table></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import random
+
+class RandomizedSet:
+    &quot;&quot;&quot;O(1) insert, O(1) swap-delete, O(1) uniform getRandom.&quot;&quot;&quot;
+    def __init__(self) -&gt; None:
+        self.arr: list[int] = []
+        self.pos: dict[int, int] = {}
+
+    def insert(self, val: int) -&gt; bool:
+        if val in self.pos:
+            return False
+        self.pos[val] = len(self.arr)
+        self.arr.append(val)
+        return True
+
+    def remove(self, val: int) -&gt; bool:
+        if val not in self.pos:
+            return False
+        idx = self.pos[val]
+        last_val = self.arr[-1]
+        # Move last element into the hole at idx BEFORE popping (handles idx == last cleanly!)
+        self.arr[idx] = last_val
+        self.pos[last_val] = idx
+        self.arr.pop()
+        del self.pos[val]
+        return True
+
+    def get_random(self) -&gt; int:
+        return random.choice(self.arr)
+
+
+class _Bucket:
+    __slots__ = (&quot;count&quot;, &quot;keys&quot;, &quot;prev&quot;, &quot;next&quot;)
+    def __init__(self, count: int) -&gt; None:
+        self.count: int = count
+        self.keys: set[str] = set()
+        self.prev: _Bucket | None = None
+        self.next: _Bucket | None = None
+
+class AllOne:
+    &quot;&quot;&quot;Strict O(1) inc, dec, getMaxKey, getMinKey via HashMap + DLL of frequency buckets.&quot;&quot;&quot;
+    def __init__(self) -&gt; None:
+        self.head = _Bucket(0)  # Sentinel: head.next is always the minimum-count bucket
+        self.tail = _Bucket(0)  # Sentinel: tail.prev is always the maximum-count bucket
+        self.head.next = self.tail
+        self.tail.prev = self.head
+        self.key_bucket: dict[str, _Bucket] = {}
+
+    def _insert_after(self, prev_node: _Bucket, new_node: _Bucket) -&gt; None:
+        nxt = prev_node.next
+        new_node.prev, new_node.next = prev_node, nxt
+        prev_node.next = new_node
+        assert nxt is not None
+        nxt.prev = new_node
+
+    def _remove_if_empty(self, node: _Bucket) -&gt; None:
+        if node is not self.head and node is not self.tail and not node.keys:
+            assert node.prev is not None and node.next is not None
+            node.prev.next = node.next
+            node.next.prev = node.prev
+
+    def inc(self, key: str) -&gt; None:
+        curr = self.key_bucket.get(key, self.head)
+        target_count = curr.count + 1
+        nxt = curr.next
+        assert nxt is not None
+        if nxt is self.tail or nxt.count != target_count:
+            new_b = _Bucket(target_count)
+            self._insert_after(curr, new_b)
+            nxt = new_b
+        nxt.keys.add(key)
+        self.key_bucket[key] = nxt
+        if curr is not self.head:
+            curr.keys.remove(key)
+            self._remove_if_empty(curr)
+
+    def dec(self, key: str) -&gt; None:
+        curr = self.key_bucket.get(key)
+        if curr is None:
+            return
+        curr.keys.remove(key)
+        if curr.count == 1:
+            del self.key_bucket[key]
+        else:
+            target_count = curr.count - 1
+            prv = curr.prev
+            assert prv is not None
+            if prv is self.head or prv.count != target_count:
+                new_b = _Bucket(target_count)
+                self._insert_after(prv, new_b)
+                prv = new_b
+            prv.keys.add(key)
+            self.key_bucket[key] = prv
+        self._remove_if_empty(curr)
+
+    def get_max_key(self) -&gt; str:
+        assert self.tail.prev is not None
+        return &quot;&quot; if self.tail.prev is self.head else next(iter(self.tail.prev.keys))
+
+    def get_min_key(self) -&gt; str:
+        assert self.head.next is not None
+        return &quot;&quot; if self.head.next is self.tail else next(iter(self.head.next.keys))</code></pre></div>
+<blockquote class="callout callout-gold"><div class="callout-tag">★ Interview Gold</div><p><strong>Senior Follow-Up (<code>RandomizedCollection</code> with Duplicates):</strong> Change <code>pos</code> from <code>dict[int, int]</code> to <code>dict[int, set[int]]</code>. On <code>remove(val)</code>, grab any <code>idx = pos[val].pop()</code>, swap with <code>last_val = arr[-1]</code>, add <code>idx</code> to <code>pos[last_val]</code> and discard <code>len(arr) - 1</code> from <code>pos[last_val]</code> — still strict <span class="math-inline">$O(1)$</span>!</p></blockquote>
+<hr />
+<h2 id="3-worked-production-examples-code">3. Worked Production Examples &amp; Code<a class="anchor" href="#3-worked-production-examples-code">#</a></h2>
+<h3 id="example-1-minimum-window-substring-google-meta-classic">Example 1: Minimum Window Substring (Google / Meta Classic)<a class="anchor" href="#example-1-minimum-window-substring-google-meta-classic">#</a></h3>
+<p><strong>Problem:</strong> Given strings <code>s</code> and <code>t</code>, return the shortest substring of <code>s</code> containing every character of <code>t</code> (with duplicates). Time: <span class="math-inline">$O(|s| + |t|)$</span>.</p>
+<p><strong>Senior Optimization:</strong> Don&#x27;t compare two full frequency maps inside the <code>while</code> loop (<span class="math-inline">$O(|\Sigma|)$</span> per step). Track a single integer <code>formed</code> counting how many <em>unique</em> characters currently meet their required count — making validity checks true <strong><span class="math-inline">$O(1)$</span></strong>!</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import Counter
+
+def min_window(s: str, t: str) -&gt; str:
+    if not s or not t or len(t) &gt; len(s):
+        return &quot;&quot;
+
+    need = Counter(t)
+    required = len(need)  # Unique characters that must reach target count
+    window: dict[str, int] = {}
+    formed = 0
+
+    best_len = float(&quot;inf&quot;)
+    best_start = 0
+    left = 0
+
+    for right, ch in enumerate(s):
+        if ch in need:
+            window[ch] = window.get(ch, 0) + 1
+            if window[ch] == need[ch]:
+                formed += 1
+
+        # Shrink as tightly as possible while the window remains valid
+        while formed == required:
+            if right - left + 1 &lt; best_len:
+                best_len = right - left + 1
+                best_start = left
+
+            left_ch = s[left]
+            if left_ch in need:
+                if window[left_ch] == need[left_ch]:
+                    formed -= 1
+                window[left_ch] -= 1
+            left += 1
+
+    return &quot;&quot; if best_len == float(&quot;inf&quot;) else s[best_start : best_start + best_len]</code></pre></div>
+<hr />
+<h3 id="example-2-largest-rectangle-in-histogram-monotonic-stack-mastery">Example 2: Largest Rectangle in Histogram (Monotonic Stack Mastery)<a class="anchor" href="#example-2-largest-rectangle-in-histogram-monotonic-stack-mastery">#</a></h3>
+<p><strong>Problem:</strong> Given bar heights <code>heights</code>, find the area of the largest rectangle. <strong>Mental Model:</strong> For each bar <code>h</code>, imagine extending left and right until hitting a strictly shorter bar. Using an <strong>increasing monotonic stack</strong>, the moment a shorter bar <code>heights[i]</code> arrives, it defines the <strong>exact right boundary</strong> for every taller bar popped from the stack — and the new stack top defines its <strong>exact left boundary</strong>! Adding a sentinel <code>0</code> at the end flushes all remaining bars cleanly with zero duplicate cleanup code!</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def largest_rectangle_area(heights: list[int]) -&gt; int:
+    stack: list[int] = []  # Monotonically increasing bar indices
+    max_area = 0
+
+    # Append sentinel 0 to force-pop every remaining bar at the end
+    for i, h in enumerate(heights + [0]):
+        while stack and heights[stack[-1]] &gt; h:
+            height = heights[stack.pop()]
+            # If stack is empty, bar extends all the way back to index 0
+            width = i if not stack else (i - stack[-1] - 1)
+            max_area = max(max_area, height * width)
+        stack.append(i)
+
+    return max_area</code></pre></div>
+<ul><li><strong>Complexity:</strong> <strong><span class="math-inline">$O(N)$</span> time</strong>, <strong><span class="math-inline">$O(N)$</span> space</strong>. Each index is pushed once and popped once.</li><li><strong>Follow-up Connection:</strong> <em>&quot;Maximal Rectangle of 1s in a 2D Binary Matrix&quot;</em> reduces directly to calling <code>largest_rectangle_area</code> once per row (<span class="math-inline">$O(R \cdot C)$</span>)!</li></ul>
+<hr />
+<h2 id="4-the-gauntlet-tier-1-interview-questions">4. The Gauntlet (Tier-1 Interview Questions)<a class="anchor" href="#4-the-gauntlet-tier-1-interview-questions">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-shortest-subarray-with-sum-ge-k-with-negative-numbers" data-srs-card="06-linear-window-monotonic.html#question-1-shortest-subarray-with-sum-ge-k-with-negative-numbers"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Shortest Subarray With Sum <span class="math-inline">$\ge K$</span> (With Negative Numbers!)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google Hard):</strong> <em>Given an integer array <code>nums</code> (which may contain <strong>negative</strong> integers) and integer <code>k</code>, return the length of the shortest non-empty subarray with sum <span class="math-inline">$\ge k$</span>, or <code>-1</code>.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>What the Interviewer Is Probing:</strong> Recognizing why standard Sliding Window fails on negatives, and combining <strong>Prefix Sums + Monotonic Deque</strong>!</li><li><strong>Model L5 Walkthrough:</strong><ol><li>Compute prefix sums <code>P[0..N]</code> where <code>sum(nums[i..j-1]) = P[j] - P[i]</code>. We want the smallest <code>j - i</code> where <code>P[j] - P[i] &gt;= k</code>.</li><li>Maintain a <strong>monotonically increasing deque</strong> of candidate starting indices <code>i</code>:<ul><li><strong>Why pop from the FRONT when <code>P[j] - P[dq[0]] &gt;= k</code>?</strong> Because any future <code>j&#x27; &gt; j</code> would only give a <em>longer</em> subarray <code>j&#x27; - dq[0] &gt; j - dq[0]</code>, so <code>dq[0]</code> has already achieved its best possible answer and can be discarded!</li><li><strong>Why pop from the BACK when <code>P[j] &lt;= P[dq[-1]]</code>?</strong> Because <code>j</code> is both <strong>further right</strong> (gives shorter subarrays!) AND has a <strong>smaller/equal prefix sum</strong> (easier to achieve <code>P[future] - P[j] &gt;= k</code>), so <code>dq[-1]</code> is strictly dominated and useless!</li></ul></li><li><strong>Complexity:</strong> <span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(N)$</span> space.</li></ol></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import deque
+
+def shortest_subarray(nums: list[int], k: int) -&gt; int:
+    n = len(nums)
+    prefix = [0] * (n + 1)
+    for i, x in enumerate(nums):
+        prefix[i + 1] = prefix[i] + x
+
+    dq: deque[int] = deque()  # Stores candidate start indices with increasing prefix values
+    best = n + 1
+
+    for j in range(n + 1):
+        # 1. Try shrinking from the front: any valid match is optimal for dq[0]
+        while dq and prefix[j] - prefix[dq[0]] &gt;= k:
+            best = min(best, j - dq.popleft())
+        # 2. Maintain monotonic increasing prefix sums in dq
+        while dq and prefix[j] &lt;= prefix[dq[-1]]:
+            dq.pop()
+        dq.append(j)
+
+    return best if best &lt;= n else -1</code></pre></div>
+<p><strong>Dry-Run Trace (<code>nums = [2, -1, 2], k = 3</code> → <code>prefix = [0, 2, 1, 3]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">j=0 (P=0): dq=[]       -&gt; push 0               -&gt; dq=[0(0)]
+j=1 (P=2): 2-0&lt;3; 2&gt;0  -&gt; push 1               -&gt; dq=[0(0), 1(2)]
+j=2 (P=1): 1-0&lt;3; 1&lt;=2 -&gt; pop back 1! push 2   -&gt; dq=[0(0), 2(1)]
+j=3 (P=3): 3-0&gt;=3!     -&gt; best=min(4, 3-0)=3, pop front 0 -&gt; 3-1&lt;3 -&gt; push 3 -&gt; dq=[2(1), 3(3)]
+Result: 3 (full array [2, -1, 2])</code></pre></div></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Red Flags:</strong> Trying to patch Sliding Window by shrinking when <code>curr_sum &lt; 0</code> (fails on <code>[84, -37, 32, 40, 95], k = 167</code>!).</li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-1-shortest-subarray-with-sum-ge-k-with-negative-numbers', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-1-shortest-subarray-with-sum-ge-k-with-negative-numbers', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-1-shortest-subarray-with-sum-ge-k-with-negative-numbers', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-binary-search-on-answer-split-array-minimize-max-worker-load" data-srs-card="06-linear-window-monotonic.html#question-2-binary-search-on-answer-split-array-minimize-max-worker-load"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Binary Search on Answer — Split Array / Minimize Max Worker Load</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Meta / Amazon):</strong> <em>You have <code>N</code> video transcoding jobs with sizes <code>jobs[i]</code> that must be processed <strong>contiguously</strong> across <code>K</code> workers. Assign contiguous slices to minimize the maximum total load on any single worker.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Recognize the Signature:</strong> <em>&quot;Minimize the maximum&quot;</em> + monotonic feasibility! If <code>K</code> workers can finish with max load <code>cap</code>, they can certainly finish with <code>cap + 1</code>.</li><li><strong>Search Space:</strong> <code>lo = max(jobs)</code> (every single job must fit on at least one worker), <code>hi = sum(jobs)</code> (1 worker takes everything).</li><li><strong>Greedy Feasibility Check <code>can_split(cap)</code> in <span class="math-inline">$O(N)$</span>:</strong> Pack jobs sequentially into the current worker until adding the next job exceeds <code>cap</code>, then start a new worker. Return <code>workers_used &lt;= K</code>.</li><li><strong>Complexity:</strong> <strong><span class="math-inline">$O(N \log(\sum \text{jobs}))$</span></strong> time, <strong><span class="math-inline">$O(1)$</span></strong> space!</li></ol></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def minimize_max_worker_load(jobs: list[int], k: int) -&gt; int:
+    def can_split(cap: int) -&gt; bool:
+        workers, curr = 1, 0
+        for job in jobs:
+            if curr + job &gt; cap:
+                workers += 1
+                curr = job
+                if workers &gt; k:
+                    return False
+            else:
+                curr += job
+        return True
+
+    left, right = max(jobs), sum(jobs)
+    while left &lt; right:
+        mid = left + (right - left) // 2
+        if can_split(mid):
+            right = mid      # mid is feasible; try smaller max load
+        else:
+            left = mid + 1   # mid too tight; need larger cap
+    return left</code></pre></div>
+<p><strong>Dry-Run Trace (<code>jobs = [7, 2, 5, 10, 8], k = 2</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Init: left = max = 10, right = sum = 32
+Iter 1: mid = 21 -&gt; greedy packs [7,2,5]=14, [10,8]=18 -&gt; 2 workers &lt;= 2 (True)  -&gt; right = 21
+Iter 2: mid = 15 -&gt; packs [7,2,5]=14, [10]=10, [8]=8  -&gt; 3 workers &gt; 2  (False) -&gt; left  = 16
+Iter 3: mid = 18 -&gt; packs [7,2,5]=14, [10,8]=18       -&gt; 2 workers &lt;= 2 (True)  -&gt; right = 18
+Iter 4: mid = 17 -&gt; packs [7,2,5]=14, [10]=10, [8]=8  -&gt; 3 workers &gt; 2  (False) -&gt; left  = 18
+Converged: left == right == 18!</code></pre></div></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Interviewer Curveball:</strong> <em>&quot;What if jobs don&#x27;t have to be contiguous?&quot;</em><ul><li><strong>L5 Answer:</strong> &quot;Now it becomes <strong>NP-Complete</strong> (Multiway Number Partitioning)! For small <span class="math-inline">$N \le 12$</span>, use Backtracking with symmetry pruning (sort jobs descending, skip identical worker loads); for large <span class="math-inline">$N$</span> in production, use the <strong>LPT (Longest Processing Time First) Greedy approximation</strong> with a Min-Heap (<span class="math-inline">$4/3$</span>-approximation)!&quot;</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-2-binary-search-on-answer-split-array-minimize-max-worker-load', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-2-binary-search-on-answer-split-array-minimize-max-worker-load', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-2-binary-search-on-answer-split-array-minimize-max-worker-load', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-sliding-window-maximum-real-time-anomaly-detection" data-srs-card="06-linear-window-monotonic.html#question-3-sliding-window-maximum-real-time-anomaly-detection"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Sliding Window Maximum — Real-Time Anomaly Detection</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian / Amazon):</strong> <em>Given a stream of latency measurements <code>nums</code> and window size <code>k</code>, output the maximum latency in every sliding window of size <code>k</code>.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Naive heap with lazy deletion works in <span class="math-inline">$O(N \log N)$</span>, which is a great v1 to mention — then immediately optimize to <strong><span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(K)$</span> space</strong> using a <strong>Monotonic Decreasing Deque</strong> storing indices:<ol><li>Evict expired front index if <code>dq[0] &lt;= i - k</code>.</li><li>Pop all back indices whose values are <code>&lt;= nums[i]</code> (they will never be max again).</li><li>Append <code>i</code>. Once <code>i &gt;= k - 1</code>, record <code>nums[dq[0]]</code>.</li></ol></li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import deque
+
+def sliding_window_max(nums: list[int], k: int) -&gt; list[int]:
+    if not nums or k &lt;= 0:
+        return []
+    dq: deque[int] = deque()  # Indices with strictly decreasing nums[idx]
+    out: list[int] = []
+
+    for i, x in enumerate(nums):
+        if dq and dq[0] &lt;= i - k:
+            dq.popleft()  # Out of current window [i-k+1 .. i]
+        while dq and nums[dq[-1]] &lt;= x:
+            dq.pop()      # Older smaller/equal values can never beat x
+        dq.append(i)
+        if i &gt;= k - 1:
+            out.append(nums[dq[0]])
+    return out</code></pre></div>
+<p><strong>Dry-Run Trace (<code>nums = [1, 3, -1, -3, 5, 3], k = 3</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">i=0 (1):  dq=[0(1)]
+i=1 (3):  pop 0 (1&lt;=3) -&gt; dq=[1(3)]
+i=2 (-1): dq=[1(3), 2(-1)]                  -&gt; out=[3]
+i=3 (-3): dq=[1(3), 2(-1), 3(-3)]           -&gt; out=[3, 3]
+i=4 (5):  evict 1 (1&lt;=4-3); pop 3,2 (&lt;=5) -&gt; dq=[4(5)] -&gt; out=[3, 3, 5]
+i=5 (3):  dq=[4(5), 5(3)]                   -&gt; out=[3, 3, 5, 5]</code></pre></div></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Interviewer Curveball:</strong> <em>&quot;What if the input is a distributed stream arriving slightly out-of-order (up to 5 seconds late)?&quot;</em><ul><li><strong>L5 Answer:</strong> &quot;A monotonic deque assumes strict arrival order. For out-of-order event streams, we bucket timestamps into discrete time panes (e.g., 1-second tumbling sub-windows) and combine them with a watermark + segment tree / max-heap across panes!&quot;</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-3-sliding-window-maximum-real-time-anomaly-detection', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-3-sliding-window-maximum-real-time-anomaly-detection', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-3-sliding-window-maximum-real-time-anomaly-detection', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-peak-concurrent-meetings-free-time-intervals-sweep-line" data-srs-card="06-linear-window-monotonic.html#question-4-peak-concurrent-meetings-free-time-intervals-sweep-line"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Peak Concurrent Meetings &amp; Free Time Intervals (Sweep Line)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Microsoft):</strong> <em>Given schedules of <code>N</code> employees (each a list of sorted <code>[start, end]</code> busy intervals), find: (a) peak concurrent meetings across the company, and (b) all common free intervals across everyone.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>(a) Peak Concurrency (Sweep Line):</strong> Convert every <code>[start, end]</code> into two events <code>(start, +1)</code> and <code>(end, -1)</code>. Sort events — <strong>CRITICAL TIE-BREAKER:</strong> if a meeting ends at <code>t=10</code> and another starts at <code>t=10</code>, process <code>(10, -1)</code> <strong>BEFORE</strong> <code>(10, +1)</code> so back-to-back meetings don&#x27;t count as overlapping! Scan and track <code>max(active)</code>. <strong><span class="math-inline">$O(M \log M)$</span></strong>.</li><li><strong>(b) Common Free Time:</strong> Using the exact same Sweep Line: whenever <code>active</code> drops to <code>0</code> at time <code>t1</code> and next rises from <code>0</code> to <code>1</code> at time <code>t2</code> (with <code>t1 &lt; t2</code>), <code>[t1, t2]</code> is a common free interval! (Or K-way merge the sorted employee schedules with a Min-Heap in <span class="math-inline">$O(M \log N)$</span> without re-sorting already-sorted schedules!)</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def sweep_meetings(schedules: list[list[tuple[int, int]]]) -&gt; tuple[int, list[tuple[int, int]]]:
+    events: list[tuple[int, int]] = []
+    for emp in schedules:
+        for start, end in emp:
+            events.append((start, 1))
+            events.append((end, -1))
+    # Python tuple sort naturally orders (t, -1) BEFORE (t, +1) on ties!
+    events.sort()
+
+    active = peak = 0
+    free_slots: list[tuple[int, int]] = []
+    free_start: int | None = None
+
+    for t, delta in events:
+        if active == 0 and delta == 1 and free_start is not None and free_start &lt; t:
+            free_slots.append((free_start, t))
+            free_start = None
+        active += delta
+        peak = max(peak, active)
+        if active == 0:
+            free_start = t
+
+    return peak, free_slots</code></pre></div>
+<p><strong>Dry-Run Trace (<code>schedules = [[(1, 3), (6, 7)], [(2, 4)], [(2, 5), (9, 12)]]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Sorted events: (1,+1), (2,+1), (2,+1), (3,-1), (4,-1), (5,-1), (6,+1), (7,-1), (9,+1), (12,-1)
+t=1..2: active rises 1 -&gt; 2 -&gt; 3 (peak=3)
+t=3..5: active drops 2 -&gt; 1 -&gt; 0  =&gt; free_start = 5
+t=6,+1: active==0 &amp; 5&lt;6           =&gt; record free slot (5, 6)! active=1
+t=7,-1: active drops to 0         =&gt; free_start = 7
+t=9,+1: active==0 &amp; 7&lt;9           =&gt; record free slot (7, 9)! active=1
+Result: peak = 3, common free_slots = [(5, 6), (7, 9)]</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-4-peak-concurrent-meetings-free-time-intervals-sweep-line', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-4-peak-concurrent-meetings-free-time-intervals-sweep-line', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-4-peak-concurrent-meetings-free-time-intervals-sweep-line', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-subarray-sum-divisible-by-k-modular-prefix-sum" data-srs-card="06-linear-window-monotonic.html#question-5-subarray-sum-divisible-by-k-modular-prefix-sum"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Subarray Sum Divisible by <code>K</code> (Modular Prefix Sum)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>Count the number of contiguous subarrays whose sum is divisible by <code>k</code> (array contains negative numbers).</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><code>(P[j] - P[i]) % k == 0</code> iff <code>P[j] % k == P[i] % k</code>!</li><li>Track frequency of remainders <code>rem = prefix_sum % k</code> (in Java/C++/Go, normalize negative modulo via <code>((prefix % k) + k) % k</code> — Python&#x27;s <code>%</code> already returns <code>[0, k-1]</code>!).</li><li>Initialize <code>counts = {0: 1}</code>. For each element, <code>ans += counts[rem]; counts[rem] += 1</code>.</li><li><strong>Complexity:</strong> <span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(\min(N, K))$</span> space.</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import defaultdict
+
+def subarrays_div_by_k(nums: list[int], k: int) -&gt; int:
+    rem_counts: dict[int, int] = defaultdict(int)
+    rem_counts[0] = 1  # Empty prefix has remainder 0
+    prefix = 0
+    ans = 0
+
+    for x in nums:
+        prefix += x
+        rem = ((prefix % k) + k) % k  # Explicit normalization safe across all languages
+        ans += rem_counts[rem]
+        rem_counts[rem] += 1
+    return ans</code></pre></div>
+<p><strong>Dry-Run Trace (<code>nums = [4, 5, 0, -2, -3, 1], k = 5</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Init: rem_counts = {0: 1}, ans = 0
+x= 4: prefix= 4, rem=4 -&gt; ans += 0 -&gt; rem_counts={0:1, 4:1}
+x= 5: prefix= 9, rem=4 -&gt; ans += 1 -&gt; rem_counts={0:1, 4:2}   ([5])
+x= 0: prefix= 9, rem=4 -&gt; ans += 2 -&gt; rem_counts={0:1, 4:3}   ([5,0], [0])
+x=-2: prefix= 7, rem=2 -&gt; ans += 0 -&gt; rem_counts={0:1, 4:3, 2:1}
+x=-3: prefix= 4, rem=4 -&gt; ans += 3 -&gt; rem_counts={0:1, 4:4, 2:1} (+3 subarrays ending here!)
+x= 1: prefix= 5, rem=0 -&gt; ans += 1 -&gt; rem_counts={0:2, 4:4, 2:1} (whole prefix [4..1])
+Total = 7 subarrays!</code></pre></div></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Red Flags:</strong> Forgetting negative modulo behavior in Java/Go (<code>-1 % 5 == -1</code>, NOT <code>4</code>!). Calling this out proactively is strong Senior signal.</li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-5-subarray-sum-divisible-by-k-modular-prefix-sum', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-5-subarray-sum-divisible-by-k-modular-prefix-sum', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('06-linear-window-monotonic.html#question-5-subarray-sum-divisible-by-k-modular-prefix-sum', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-6-quick-reference-checklist">Chapter 6 Quick-Reference Checklist<a class="anchor" href="#chapter-6-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Before applying Sliding Window, did I verify the monotonicity condition (no sneaky negative numbers)?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I use the single half-open <code>first_true</code> binary search template so off-by-one infinite loops are impossible?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Sweep Line interval problems, did I check boundary tie-breaking (<code>end</code> before <code>start</code> at equal timestamps)?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Monotonic Stack/Deque, am I storing indices, checking strict vs. non-strict comparison for duplicates, and explaining why total work is <span class="math-inline">$O(N)$</span>?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I implement <code>RandomizedSet</code> (swap-with-last) and <code>AllOne</code> (HashMap + DLL of frequency buckets) in strict <span class="math-inline">$O(1)$</span> without bugs?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Pattern Picker:</strong> Non-negative subarray → <strong>Sliding Window</strong>; exact sum w/ negatives → <strong>Prefix Sum + HashMap <code>{0:1}</code></strong>; shortest sum <span class="math-inline">$\ge K$</span> w/ negatives → <strong>Prefix Sum + Monotonic Increasing Deque</strong>!</li><li><strong>Universal Binary Search:</strong> Always search for <strong>first <code>True</code> in <code>FFF...TTT</code></strong> with half-open <code>[left, right)</code> (<code>right = mid</code> vs <code>left = mid + 1</code>) — mathematically impossible to infinite-loop!</li><li><strong>Sweep Line &amp; Monotonic Stack:</strong> Store <strong>indices</strong> in monotonic stacks (add sentinel <code>0</code> to flush); sort interval end-events <code>(t, -1)</code> <strong>before</strong> start-events <code>(t, +1)</code> on ties!</li><li><strong>O(1) Composite Craft:</strong> <code>RandomizedSet</code> = Array + <code>val→idx</code> Map (swap-with-last delete); <code>AllOne</code> = <code>key→Bucket</code> Map + Doubly Linked List of frequency buckets with sentinels.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="05-complexity-cache.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 5: Complexity, Amortized &amp; Cache</span></a>
+        <a class="pager-card next" href="07-trees-tries-heaps.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 7: Trees, Tries &amp; Heaps</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models</a><a class="lvl-3" href="#21-decision-tree-picking-the-right-linear-pattern-in-15-seconds">2.1 Decision Tree: Picking the Right Linear Pattern in 15 Seconds</a><a class="lvl-3" href="#22-sliding-window-the-exact-invariant-template">2.2 Sliding Window — The Exact Invariant Template</a><a class="lvl-3" href="#23-prefix-sums-difference-arrays-sweep-line">2.3 Prefix Sums, Difference Arrays &amp; Sweep Line</a><a class="lvl-3" href="#24-monotonic-stack-monotonic-deque">2.4 Monotonic Stack &amp; Monotonic Deque</a><a class="lvl-3" href="#25-binary-search-one-bug-free-template-to-rule-them-all">2.5 Binary Search — One Bug-Free Template to Rule Them All</a><a class="lvl-3" href="#26-linked-lists-o1-composite-data-structures-randomizedset-allone">2.6 Linked Lists &amp; $O(1)$ Composite Data Structures (RandomizedSet &amp; AllOne)</a><a class="lvl-2" href="#3-worked-production-examples-code">3. Worked Production Examples &amp; Code</a><a class="lvl-3" href="#example-1-minimum-window-substring-google-meta-classic">Example 1: Minimum Window Substring (Google / Meta Classic)</a><a class="lvl-3" href="#example-2-largest-rectangle-in-histogram-monotonic-stack-mastery">Example 2: Largest Rectangle in Histogram (Monotonic Stack Mastery)</a><a class="lvl-2" href="#4-the-gauntlet-tier-1-interview-questions">4. The Gauntlet (Tier-1 Interview Questions)</a><a class="lvl-3" href="#question-1-shortest-subarray-with-sum-ge-k-with-negative-numbers">Question 1: Shortest Subarray With Sum $\ge K$ (With Negative Numbers!)</a><a class="lvl-3" href="#question-2-binary-search-on-answer-split-array-minimize-max-worker-load">Question 2: Binary Search on Answer — Split Array / Minimize Max Worker Load</a><a class="lvl-3" href="#question-3-sliding-window-maximum-real-time-anomaly-detection">Question 3: Sliding Window Maximum — Real-Time Anomaly Detection</a><a class="lvl-3" href="#question-4-peak-concurrent-meetings-free-time-intervals-sweep-line">Question 4: Peak Concurrent Meetings &amp; Free Time Intervals (Sweep Line)</a><a class="lvl-3" href="#question-5-subarray-sum-divisible-by-k-modular-prefix-sum">Question 5: Subarray Sum Divisible by K (Modular Prefix Sum)</a><a class="lvl-3" href="#chapter-6-quick-reference-checklist">Chapter 6 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 19: Production RAG, Vector Search &amp; Hybrid Retrieval — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part V</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link active" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">19</div>
+        <div class="chapter-kicker">◆ Part V • AI Systems, LLMs &amp; Agentic Architecture</div>
+        <h1>Chapter 19: Production RAG, Vector Search &amp; Hybrid Retrieval</h1>
+        <p class="chapter-epigraph"><em>&quot;Building a toy RAG demo takes 20 minutes. Building a production enterprise RAG engine across 100 million Confluence pages, Jira tickets, and code files — with zero permission leaks, exact ID recall, live freshness, and verifiable citations — is a true Senior Systems Engineering challenge.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~11 min read</span>
+          <span>•</span>
+          <span>2,406 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Atlassian P40</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> An enterprise AI copilot indexed all company Confluence pages into a vector DB and applied permission checks <strong>after</strong> retrieving the Top-10 chunks. Result: junior employees either got empty answers (all 10 chunks filtered out!) or leaked snippets of an unannounced layoff memo. Production RAG is an information-retrieval + AuthZ systems problem.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Dimension</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Retrieval Strategy</strong></td><td style="text-align:left">&quot;Embed chunks into Pinecone and pass top-5 cosine matches to the LLM.&quot;</td><td style="text-align:left">Knows pure vector search <strong>fails on exact IDs, error codes, and rare acronyms</strong> → designs <strong>Hybrid Retrieval (BM25 + Dense Vector + Reciprocal Rank Fusion + Cross-Encoder Reranking)</strong>.</td></tr><tr><td style="text-align:left"><strong>Vector Index Internals</strong></td><td style="text-align:left">Treats vector DBs as magic black boxes.</td><td style="text-align:left">Contrasts <strong>HNSW</strong> (fast, high recall, RAM-heavy) vs. <strong>IVF-PQ</strong> (compressed, lower RAM) vs. <strong>DiskANN</strong> (NVMe billion-scale) and knows how metadata filters interact with ANN graph traversal!</td></tr><tr><td style="text-align:left"><strong>Enterprise Permissions (ACLs)</strong></td><td style="text-align:left">Ignores access control OR filters <em>after</em> retrieving top-5 (leaking existence or returning 0 results!).</td><td style="text-align:left">Enforces <strong>Query-Time ACL Pre-Filtering / Bitmap Pushdown</strong> integrated with <strong>ReBAC / Zanzibar</strong>, plus <strong>Security Group ID indirection</strong> so revoking 1 user doesn&#x27;t require re-indexing 500K vectors!</td></tr><tr><td style="text-align:left"><strong>Ingestion &amp; Freshness</strong></td><td style="text-align:left">Runs a naive nightly batch script re-embedding everything from scratch.</td><td style="text-align:left">Builds <strong>Structure-Aware Chunking</strong> (headings/AST + contextual headers) fed by <strong>CDC (Change Data Capture)</strong> with content-hash diffing so edits reflect in seconds at minimal embedding cost!</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models<a class="anchor" href="#2-core-mechanics-mental-models">#</a></h2>
+<h3 id="21-how-vector-indexes-actually-work-under-the-hood">2.1 How Vector Indexes Actually Work Under the Hood<a class="anchor" href="#21-how-vector-indexes-actually-work-under-the-hood">#</a></h3>
+<p>A modern embedding model maps text into a high-dimensional float vector (e.g., <code>1,536</code> or <code>3,072</code> dimensions). At 100M vectors, brute-force exact cosine similarity takes <code>100M × 1536</code> multiply-adds per query (seconds!). Real vector engines use <strong>ANN (Approximate Nearest Neighbor)</strong> indexes:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Vector Index</th><th style="text-align:left">Core Data Structure</th><th style="text-align:left">Memory Footprint</th><th style="text-align:left">Query Latency &amp; Recall</th><th style="text-align:left">Best Fit</th></tr></thead><tbody><tr><td style="text-align:left"><strong>HNSW</strong> <em>(pgvector, Qdrant, OpenSearch, Weaviate)</em></td><td style="text-align:left">Multi-layer <strong>Navigable Small-World Graph</strong> (like a probabilistic SkipList in <span class="math-inline">$D$</span>-dimensional space!).</td><td style="text-align:left"><strong>High</strong> (Vectors + graph edges live in RAM; 10M × 1536-dim FP32 ≈ <strong>~70–90 GB RAM</strong> — cut 4× with Scalar/Binary Quantization!).</td><td style="text-align:left"><strong>Sub-10ms, 95–99% recall</strong>; supports dynamic incremental inserts.</td><td style="text-align:left">Default production choice up to ~50M–100M vectors per cluster.</td></tr><tr><td style="text-align:left"><strong>IVF-PQ</strong> <em>(FAISS, Milvus)</em></td><td style="text-align:left">K-Means partitions space into <strong>Voronoi Cells</strong> (search only nearest <code>nprobe</code> cells) + <strong>Product Quantization</strong> compresses vectors into tiny codebook bytes.</td><td style="text-align:left"><strong>Very Low</strong> (10×–30× compression!).</td><td style="text-align:left">Fast, lower recall (80–90% unless reranked with full vectors!).</td><td style="text-align:left">Billion-scale memory-constrained workloads with rescoring.</td></tr><tr><td style="text-align:left"><strong>DiskANN (Vamana)</strong> <em>(Microsoft Research / Azure)</em></td><td style="text-align:left">SSD-optimized low-diameter graph storing compressed vectors in RAM and full vectors + adjacency lists on <strong>NVMe SSD</strong>.</td><td style="text-align:left"><strong>Low RAM</strong> (fits 1B vectors on 1 NVMe box!).</td><td style="text-align:left">~5–15ms on NVMe with &gt;95% recall.</td><td style="text-align:left">Cost-efficient billion-scale enterprise search!</td></tr></tbody></table></div>
+<hr />
+<h3 id="22-the-3-stage-hybrid-retrieval-funnel-why-pure-vector-search-fails">2.2 The 3-Stage Hybrid Retrieval Funnel (Why Pure Vector Search Fails!)<a class="anchor" href="#22-the-3-stage-hybrid-retrieval-funnel-why-pure-vector-search-fails">#</a></h3>
+<div class="widget-mount" data-widget="hybrid-rag"></div>
+<p>Try asking a pure dense-embedding model: <em>&quot;What caused <code>ERR_PG_55P03</code> in <code>PROJ-4812</code>?&quot;</em> Dense embeddings capture <em>semantic vibes</em> (&quot;database error in a project ticket&quot;) and return 5 irrelevant database tickets while missing <code>PROJ-4812</code> completely!</p>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Q[&quot;User Query +&lt;br/&gt;User ACL Groups&quot;] --&gt; Rewrite[&quot;1. Query Understanding&lt;br/&gt;(Intent + Coreference Resolution&lt;br/&gt;from Chat History + ACL Expansion)&quot;]
+    Rewrite --&gt; Sparse[&quot;2a. Sparse Lexical Search&lt;br/&gt;(BM25 / Inverted Index)&lt;br/&gt;Top 50 — Exact IDs &amp; Terms!&quot;]
+    Rewrite --&gt; Dense[&quot;2b. Dense Vector Search&lt;br/&gt;(HNSW + Pre-Filtered ACLs)&lt;br/&gt;Top 50 — Semantic Concepts!&quot;]
+    Sparse --&gt; RRF[&quot;3. Reciprocal Rank Fusion&lt;br/&gt;(RRF k=60 — Rank-based,&lt;br/&gt;zero score-scale brittleness)&quot;]
+    Dense --&gt; RRF
+    RRF -- &quot;Top 30–50 Merged Candidates&quot; --&gt; Rerank[&quot;4. Cross-Encoder Reranker&lt;br/&gt;(Joint (Query, Chunk) Attention)&lt;br/&gt;Precision Top 5–8 Chunks&quot;]
+    RRF -. &quot;Expand to Parent Section&lt;br/&gt;if needed&quot; .-&gt; Rerank
+    Rerank --&gt; LLM[&quot;5. Grounded Generation&lt;br/&gt;(Prompt + Inline [doc_id] Citations&lt;br/&gt;+ &#x27;Say I Don&#x27;t Know&#x27; Guard)&quot;]">flowchart LR
+    Q[&quot;User Query +&lt;br/&gt;User ACL Groups&quot;] --&gt; Rewrite[&quot;1. Query Understanding&lt;br/&gt;(Intent + Coreference Resolution&lt;br/&gt;from Chat History + ACL Expansion)&quot;]
+    Rewrite --&gt; Sparse[&quot;2a. Sparse Lexical Search&lt;br/&gt;(BM25 / Inverted Index)&lt;br/&gt;Top 50 — Exact IDs &amp; Terms!&quot;]
+    Rewrite --&gt; Dense[&quot;2b. Dense Vector Search&lt;br/&gt;(HNSW + Pre-Filtered ACLs)&lt;br/&gt;Top 50 — Semantic Concepts!&quot;]
+    Sparse --&gt; RRF[&quot;3. Reciprocal Rank Fusion&lt;br/&gt;(RRF k=60 — Rank-based,&lt;br/&gt;zero score-scale brittleness)&quot;]
+    Dense --&gt; RRF
+    RRF -- &quot;Top 30–50 Merged Candidates&quot; --&gt; Rerank[&quot;4. Cross-Encoder Reranker&lt;br/&gt;(Joint (Query, Chunk) Attention)&lt;br/&gt;Precision Top 5–8 Chunks&quot;]
+    RRF -. &quot;Expand to Parent Section&lt;br/&gt;if needed&quot; .-&gt; Rerank
+    Rerank --&gt; LLM[&quot;5. Grounded Generation&lt;br/&gt;(Prompt + Inline [doc_id] Citations&lt;br/&gt;+ &#x27;Say I Don&#x27;t Know&#x27; Guard)&quot;]</div></div>
+<h4 id="why-each-stage-exists-state-this-crisp-rationale-in-interviews">Why Each Stage Exists (State This Crisp Rationale in Interviews!)<a class="anchor" href="#why-each-stage-exists-state-this-crisp-rationale-in-interviews">#</a></h4>
+<ol><li><strong>Bi-Encoder (Stage 2b) vs. Cross-Encoder (Stage 4):</strong><ul><li>A <em>Bi-Encoder</em> embeds Query and Document <strong>separately</strong> (so docs can be pre-indexed offline — blazing fast recall across 100M docs, but misses subtle token-level interactions!).</li><li>A <em>Cross-Encoder Reranker</em> feeds <code>[Query + Document]</code> <strong>together</strong> through full self-attention (way too slow across 100M docs, but takes only ~30–60ms on the Top 40 candidates and boosts precision/MRR by <strong>+15–30%</strong>!).</li></ul></li><li><strong>Reciprocal Rank Fusion (RRF):</strong> BM25 returns unbounded positive scores (<code>0..42.7</code>), while Cosine Similarity returns <code>[-1, 1]</code>. Adding raw scores breaks whenever distributions shift! RRF ignores raw scores and fuses purely by <strong>rank</strong>: $$\text{RRF}(d) = \sum_{s \in \{\text{BM25}, \text{Dense}\}} \frac{1}{60 + \text{rank}_s(d)}$$</li><li><strong>Contextual Chunking &amp; Small-to-Big Retrieval:</strong><ul><li>Naive fixed 500-character splitting cuts sentences, code functions, and Markdown tables in half, stripping out <em>which document</em> the paragraph belongs to (<em>&quot;Revenue grew 18% YoY&quot;</em> — whose revenue? Which quarter?!).</li><li><strong>Senior Fix:</strong> Split along <strong>document structure</strong> (AST functions for code, headings/paragraphs for docs), <strong>prepend a Contextual Header</strong> (<code>&quot;[Doc: Q4 2026 Earnings | Section: Cloud Margin] Revenue grew 18% YoY...&quot;</code>) before embedding, AND optionally retrieve tiny precise child chunks while passing their <strong>parent section</strong> to the LLM for coherent context!</li></ul></li></ol>
+<hr />
+<h3 id="23-enterprise-acl-permission-aware-rag-atlassian-google-microsoft-1-trap">2.3 Enterprise ACL &amp; Permission-Aware RAG (Atlassian / Google / Microsoft #1 Trap!)<a class="anchor" href="#23-enterprise-acl-permission-aware-rag-atlassian-google-microsoft-1-trap">#</a></h3>
+<p>Suppose Bob asks an internal Confluence Copilot: <em>&quot;What are the Q4 layoff severance terms?&quot;</em> Bob is NOT in HR. <strong>Leaking even 1 sentence of an unauthorized document is a P0 security breach!</strong></p>
+<h4 id="why-naive-filtering-approaches-break">Why Naive Filtering Approaches Break:<a class="anchor" href="#why-naive-filtering-approaches-break">#</a></h4>
+<ul><li><strong>Post-Filtering (<code>retrieve top 10 → drop unauthorized</code>):</strong> If 10 HR docs match best and Bob isn&#x27;t authorized for any of them, Bob gets <strong>0 results</strong> even though 3 public policy docs exist at rank #11–13!</li><li><strong>Storing Raw <code>user_ids</code> on Every Vector Chunk:</strong> If Alice leaves the <code>Engineering</code> group (which has access to 2,000,000 docs), updating <code>user_ids</code> on 2 million vector chunks takes hours — leaving a massive <strong>revocation security hole!</strong></li></ul>
+<h4 id="the-production-l5-pattern-indirection-pre-filtering-final-live-check">The Production L5 Pattern (Indirection + Pre-Filtering + Final Live Check):<a class="anchor" href="#the-production-l5-pattern-indirection-pre-filtering-final-live-check">#</a></h4>
+<ol><li><strong>Store Role/Group/ACL Principal IDs</strong> (e.g., <code>acl: [&quot;group:eng&quot;, &quot;space:platform&quot;, &quot;public&quot;]</code>) — NOT individual user IDs! — on every indexed chunk.</li><li><strong>At Query Time (Step 1):</strong> Query the AuthZ service (e.g., <strong>Google Zanzibar / OpenFGA</strong> / Group Cache) to resolve Bob&#x27;s <strong>current</strong> active principal tokens (<code>[&quot;user:bob&quot;, &quot;group:eng&quot;, &quot;team:payments&quot;]</code>) in <code>&lt; 5 ms</code>.</li><li><strong>Filtered ANN Search (Pre-Filtering):</strong> Pass <code>acl INTERSECTS bob_principals</code> directly into the vector + BM25 engine&#x27;s <strong>bitmap pre-filter</strong> (Qdrant/OpenSearch/Vespa evaluate the bitmap <em>during</em> HNSW graph traversal so unauthorized nodes are never returned and Top-50 is 100% authorized!).</li><li><strong>Final Authoritative AuthZ Re-Check (Defense-in-Depth):</strong> Before passing the final Top 5–8 chunks to the LLM, verify those 8 <code>doc_id</code>s against live Zanzibar/source-of-truth ACLs to close any sub-second CDC lag window!</li></ol>
+<hr />
+<h2 id="3-worked-production-code-hybrid-rrf-retrieval-grounded-citations-python">3. Worked Production Code: Hybrid RRF Retrieval + Grounded Citations (Python)<a class="anchor" href="#3-worked-production-code-hybrid-rrf-retrieval-grounded-citations-python">#</a></h2>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from dataclasses import dataclass
+from typing import Sequence
+
+@dataclass(frozen=True)
+class Chunk:
+    chunk_id: str
+    doc_id: str
+    title: str
+    text: str
+    acl_principals: frozenset[str]
+
+def reciprocal_rank_fusion(
+    ranked_lists: Sequence[Sequence[str]],
+    k: int = 60,
+    weights: Sequence[float] | None = None,
+) -&gt; list[tuple[str, float]]:
+    &quot;&quot;&quot;
+    Combines multiple ranked chunk_id lists (e.g., BM25 + Dense Vector) using
+    Reciprocal Rank Fusion (RRF). Immune to score-scale mismatch across engines.
+    &quot;&quot;&quot;
+    if weights is None:
+        weights = [1.0] * len(ranked_lists)
+
+    scores: dict[str, float] = {}
+    for list_weight, ranked_ids in zip(weights, ranked_lists):
+        for rank_idx, chunk_id in enumerate(ranked_ids, start=1):
+            scores[chunk_id] = scores.get(chunk_id, 0.0) + list_weight / (k + rank_idx)
+
+    return sorted(scores.items(), key=lambda item: item[1], reverse=True)
+
+
+def build_grounded_context(
+    top_chunks: Sequence[Chunk],
+    user_principals: frozenset[str],
+    max_chars: int = 16_000,
+) -&gt; tuple[str, dict[str, Chunk]]:
+    &quot;&quot;&quot;
+    Final defense-in-depth ACL gate + structured XML citation framing so the LLM
+    cites verifiable [cite:1] IDs and cannot fabricate unseen documents.
+    &quot;&quot;&quot;
+    citation_map: dict[str, Chunk] = {}
+    blocks: list[str] = []
+    used_chars = 0
+
+    for chunk in top_chunks:
+        # Final authoritative permission check before any token enters the LLM prompt!
+        if not (chunk.acl_principals &amp; user_principals):
+            continue
+        if used_chars + len(chunk.text) &gt; max_chars:
+            break
+
+        cite_idx = str(len(citation_map) + 1)
+        citation_map[cite_idx] = chunk
+        block = (
+            f&#x27;&lt;source id=&quot;{cite_idx}&quot; doc_id=&quot;{chunk.doc_id}&quot; title=&quot;{chunk.title}&quot;&gt;\n&#x27;
+            f&quot;{chunk.text}\n&quot;
+            &quot;&lt;/source&gt;&quot;
+        )
+        blocks.append(block)
+        used_chars += len(block)
+
+    return &quot;\n\n&quot;.join(blocks), citation_map</code></pre></div>
+<hr />
+<h2 id="4-the-gauntlet-tier-1-production-rag-questions">4. The Gauntlet (Tier-1 Production RAG Questions)<a class="anchor" href="#4-the-gauntlet-tier-1-production-rag-questions">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-our-rag-accuracy-dropped-from-88-to-72-is-it-retrieval-or-the-llm" data-srs-card="19-production-rag.html#question-1-our-rag-accuracy-dropped-from-88-to-72-is-it-retrieval-or-the-llm"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>&quot;Our RAG Accuracy Dropped From 88% to 72% — Is It Retrieval or the LLM?&quot;</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Atlassian):</strong> <em>Users report the Knowledge Copilot is hallucinating more this week. How do you systematically isolate whether the failure is in Ingestion, Retrieval, or Generation?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough (Never Guess — Instrument the Funnel!):</strong><ol><li><strong>Measure Retrieval Independently (<code>Recall@K</code> &amp; <code>MRR</code>):</strong> On your offline golden query set <code>(query, expected_doc_ids)</code>, check whether the ground-truth chunk appeared in Top 50 (Recall) and Top 5 after reranking (Precision/MRR).<ul><li><em>If Recall@50 dropped:</em> Bug is in <strong>Ingestion/Chunking/Embeddings/ACL filter</strong> (e.g., silent embedding model version mismatch between query &amp; index, broken HTML table parser, or stale CDC pipeline!).</li><li><em>If Recall@50 is high (95%) but Recall@5 is low (60%):</em> Bug is in <strong>RRF weights or Reranker</strong>!</li></ul></li><li><strong>Measure Generation Independently (<code>Faithfulness / Groundedness</code>):</strong> Feed the <em>exact</em> gold chunks to the LLM. If it still hallucinates, the bug is in the <strong>System Prompt, Context Ordering (&quot;Lost in the Middle&quot;), or LLM model update</strong>!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('19-production-rag.html#question-1-our-rag-accuracy-dropped-from-88-to-72-is-it-retrieval-or-the-llm', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('19-production-rag.html#question-1-our-rag-accuracy-dropped-from-88-to-72-is-it-retrieval-or-the-llm', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('19-production-rag.html#question-1-our-rag-accuracy-dropped-from-88-to-72-is-it-retrieval-or-the-llm', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-zero-downtime-embedding-model-upgrade-across-50m-vectors" data-srs-card="19-production-rag.html#question-2-zero-downtime-embedding-model-upgrade-across-50m-vectors"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Zero-Downtime Embedding Model Upgrade Across 50M Vectors</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Microsoft / Meta):</strong> <em>You want to migrate from <code>embedding-v1 (1536d)</code> to a much better <code>embedding-v2 (1024d)</code> across 50M indexed documents with zero downtime.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Hard Constraint:</strong> Vectors from two different embedding models live in <strong>completely incompatible vector spaces</strong> — you can NEVER mix v1 and v2 vectors in the same index!</li><li><strong>Blue/Green Dual-Write Migration:</strong><ol><li>Provision a new parallel index (<code>docs_v2</code>).</li><li>Enable <strong>Dual-Write</strong> on the live CDC ingestion pipeline (new/edited docs are embedded with both <code>v1</code> and <code>v2</code>).</li><li>Run a <strong>throttled offline backfill</strong> over the 50M historical docs (using cheap async Batch Embedding APIs + content-hash caching).</li><li>Run <strong>Shadow Queries</strong> comparing <code>v2</code> vs. <code>v1</code> latency and golden-set <code>Recall@10</code>!</li><li>Atomically flip query traffic to <code>docs_v2</code> via Feature Flag, monitor for 48 hours, then decommission <code>docs_v1</code>!</li></ol></li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('19-production-rag.html#question-2-zero-downtime-embedding-model-upgrade-across-50m-vectors', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('19-production-rag.html#question-2-zero-downtime-embedding-model-upgrade-across-50m-vectors', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('19-production-rag.html#question-2-zero-downtime-embedding-model-upgrade-across-50m-vectors', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-handling-lost-in-the-middle-multi-hop-questions" data-srs-card="19-production-rag.html#question-3-handling-lost-in-the-middle-multi-hop-questions"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Handling &quot;Lost in the Middle&quot; &amp; Multi-Hop Questions</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>When you stuff 20 retrieved chunks into the prompt, the LLM consistently misses facts placed in chunks #8–#14 — and fails questions requiring info from TWO separate documents (e.g., &quot;Compare Alice&#x27;s Q3 OKRs with the Architecture RFC she authored&quot;).</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Fix 1 (&quot;Lost in the Middle&quot;):</strong> Research shows transformers attend most strongly to the <strong>beginning and end</strong> of long prompts. Keep retrieved context tight (<strong>Top 5–8 high-precision reranked chunks</strong>, not 25 noisy ones!) and place the highest-ranked chunks at the edges!</li><li><strong>Fix 2 (Multi-Hop Queries → Query Decomposition / Agentic RAG):</strong> A single embedding search for a compound question averages two topics and retrieves neither well! Use a lightweight <strong>Query Planner / Multi-Query Step</strong> that decomposes the prompt into independent sub-queries (<code>[&quot;Alice Q3 OKRs&quot;, &quot;Architecture RFC authored by Alice&quot;]</code>), retrieves in parallel, and merges before synthesis!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('19-production-rag.html#question-3-handling-lost-in-the-middle-multi-hop-questions', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('19-production-rag.html#question-3-handling-lost-in-the-middle-multi-hop-questions', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('19-production-rag.html#question-3-handling-lost-in-the-middle-multi-hop-questions', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-why-did-filtered-hnsw-search-suddenly-return-only-2-results-or-crawl-to-800ms" data-srs-card="19-production-rag.html#question-4-why-did-filtered-hnsw-search-suddenly-return-only-2-results-or-crawl-to-800ms"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Why Did Filtered HNSW Search Suddenly Return Only 2 Results (or Crawl to 800ms)?</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Qdrant / OpenSearch / Vector Infra Round):</strong> <em>A tenant with only 1,000 docs inside a shared 50M-vector HNSW index gets terrible recall and 800ms latency when filtering <code>WHERE tenant_id = &#x27;small_co&#x27;</code>. Explain why and fix it.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Root Cause (Graph Disconnection Under High Selectivity):</strong> In an HNSW graph spanning 50M vectors, <code>small_co</code>&#x27;s 1,000 vectors make up <strong>0.002%</strong> of graph nodes! Walking the HNSW graph while skipping 99.998% of non-matching neighbors either disconnects the search (returning <code>&lt; K</code> results!) or degrades into scanning huge portions of the graph!</li><li><strong>Fixes:</strong><ul><li><strong>Adaptive Fallback to Exact Scan:</strong> When the metadata bitmap cardinality is small (<code>&lt; 5,000</code> matching docs), <strong>skip the HNSW graph entirely</strong> and run SIMD brute-force cosine similarity over just those 1,000 vectors in <code>&lt; 1 ms</code> with <strong>100% exact recall</strong>!</li><li><strong>Tenant-Aware Partitioning (Multi-Tenant Index Sharding):</strong> Isolate large enterprise tenants into dedicated per-tenant HNSW sub-indexes, and group small tenants into compact payload-indexed collections (e.g., Qdrant&#x27;s <code>is_tenant=true</code> per-tenant HNSW subgraphs!).</li></ul></li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('19-production-rag.html#question-4-why-did-filtered-hnsw-search-suddenly-return-only-2-results-or-crawl-to-800ms', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('19-production-rag.html#question-4-why-did-filtered-hnsw-search-suddenly-return-only-2-results-or-crawl-to-800ms', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('19-production-rag.html#question-4-why-did-filtered-hnsw-search-suddenly-return-only-2-results-or-crawl-to-800ms', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-live-freshness-a-user-edits-a-confluence-page-and-immediately-asks-the-copilot-about-it" data-srs-card="19-production-rag.html#question-5-live-freshness-a-user-edits-a-confluence-page-and-immediately-asks-the-copilot-about-it"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Live Freshness — A User Edits a Confluence Page and Immediately Asks the Copilot About It!</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian):</strong> <em>A user updates a runbook in Confluence and 3 seconds later asks Rovo Copilot about the new port number — yet gets the old answer. How do you guarantee sub-5-second RAG freshness without burning millions on re-embedding?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Event-Driven CDC Pipeline:</strong> Confluence DB commit → Transactional Outbox / Debezium CDC → Kafka <code>doc_updates</code> → Incremental Indexer (sub-2s end-to-end!).</li><li><strong>Chunk-Level Hash Diffing:</strong> Re-chunk the edited doc, compute <code>SHA-256(chunk_text)</code> per chunk, and <strong>ONLY re-embed &amp; upsert the 1–2 chunks that actually changed</strong> (skipping 98% of unchanged chunks — cuts embedding cost &amp; latency by 50x!).</li><li><strong>Read-Your-Writes Shortcut (For Active Open Doc):</strong> When the user asks a question <em>while viewing a specific page</em>, inject the live current page content directly into working context alongside RAG results!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('19-production-rag.html#question-5-live-freshness-a-user-edits-a-confluence-page-and-immediately-asks-the-copilot-about-it', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('19-production-rag.html#question-5-live-freshness-a-user-edits-a-confluence-page-and-immediately-asks-the-copilot-about-it', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('19-production-rag.html#question-5-live-freshness-a-user-edits-a-confluence-page-and-immediately-asks-the-copilot-about-it', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-19-quick-reference-checklist">Chapter 19 Quick-Reference Checklist<a class="anchor" href="#chapter-19-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Can I contrast <strong>HNSW</strong>, <strong>IVF-PQ</strong>, and <strong>DiskANN</strong> across RAM, recall, and billion-scale cost?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I always combine <strong>BM25 + Dense Vector + RRF + Cross-Encoder Reranking</strong> instead of pure vector search?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I design <strong>ACL-Aware Enterprise RAG</strong> using principal/group indirection + pre-filtering + live Zanzibar check without leaking data or forcing massive re-indexing on user revocation?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I know how to diagnose Retrieval (<code>Recall@K</code>, <code>MRR</code>) vs. Generation (<code>Faithfulness</code>) independently and perform zero-downtime embedding migrations?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Vector Index Trade-Offs:</strong> <strong>HNSW</strong> = fastest/highest recall but RAM-heavy; <strong>IVF-PQ</strong> = 10×–30× compressed RAM at slight recall drop; <strong>DiskANN (Vamana)</strong> = billion-scale on NVMe SSDs!</li><li><strong>3-Stage Hybrid Retrieval Funnel:</strong> Pure embeddings fail exact IDs (<code>ERR_4092</code>, SKUs)! Always run <strong>BM25 + Dense Vector → Reciprocal Rank Fusion (RRF, <span class="math-inline">$k=60$</span>) → Cross-Encoder Reranker (Top 100 → Top 5)</strong>!</li><li><strong>ACL-Aware RAG (Zero Leaks!):</strong> Never post-filter Top-K! Use <strong>Pre-Filtering</strong> on indexed <code>acl_principals</code> (<code>group_ids</code> indirection so 1 group membership change doesn&#x27;t re-index 10M vectors!) + final real-time Zanzibar/AuthZ verify before generation!</li><li><strong>Ops &amp; Evals:</strong> Measure Retrieval (<code>Recall@K</code>, <code>MRR</code>) separately from Generation (<code>Faithfulness</code>); do zero-downtime embedding upgrades via dual-write shadow index + blue/green swap.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="18-llm-inference.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 18: LLM Inference &amp; Economics</span></a>
+        <a class="pager-card next" href="20-agentic-systems.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 20: Agentic Systems &amp; Sandboxing</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models</a><a class="lvl-3" href="#21-how-vector-indexes-actually-work-under-the-hood">2.1 How Vector Indexes Actually Work Under the Hood</a><a class="lvl-3" href="#22-the-3-stage-hybrid-retrieval-funnel-why-pure-vector-search-fails">2.2 The 3-Stage Hybrid Retrieval Funnel (Why Pure Vector Search Fails!)</a><a class="lvl-3" href="#23-enterprise-acl-permission-aware-rag-atlassian-google-microsoft-1-trap">2.3 Enterprise ACL &amp; Permission-Aware RAG (Atlassian / Google / Microsoft #1 Trap!)</a><a class="lvl-2" href="#3-worked-production-code-hybrid-rrf-retrieval-grounded-citations-python">3. Worked Production Code: Hybrid RRF Retrieval + Grounded Citations (Python)</a><a class="lvl-2" href="#4-the-gauntlet-tier-1-production-rag-questions">4. The Gauntlet (Tier-1 Production RAG Questions)</a><a class="lvl-3" href="#question-1-our-rag-accuracy-dropped-from-88-to-72-is-it-retrieval-or-the-llm">Question 1: &quot;Our RAG Accuracy Dropped From 88% to 72% — Is It Retrieval or the LLM?&quot;</a><a class="lvl-3" href="#question-2-zero-downtime-embedding-model-upgrade-across-50m-vectors">Question 2: Zero-Downtime Embedding Model Upgrade Across 50M Vectors</a><a class="lvl-3" href="#question-3-handling-lost-in-the-middle-multi-hop-questions">Question 3: Handling &quot;Lost in the Middle&quot; &amp; Multi-Hop Questions</a><a class="lvl-3" href="#question-4-why-did-filtered-hnsw-search-suddenly-return-only-2-results-or-crawl-to-800ms">Question 4: Why Did Filtered HNSW Search Suddenly Return Only 2 Results (or Crawl to 800ms)?</a><a class="lvl-3" href="#question-5-live-freshness-a-user-edits-a-confluence-page-and-immediately-asks-the-copilot-about-it">Question 5: Live Freshness — A User Edits a Confluence Page and Immediately Asks the Copilot About It!</a><a class="lvl-3" href="#chapter-19-quick-reference-checklist">Chapter 19 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appendix C: The 12-Week Tier-1 Senior Battle Plan — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part VI</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link active" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">C</div>
+        <div class="chapter-kicker">◆ Part VI • Senior Tie-Breakers &amp; Appendices</div>
+        <h1>Appendix C: The 12-Week Tier-1 Senior Battle Plan</h1>
+        <p class="chapter-epigraph"><em>&quot;Cramming 400 random LeetCode problems in 3 weeks burns you out and still leaves you exposed in System Design, LLD, Concurrency, AI Systems, and Behavioral rounds. Senior offers are won with deliberate, balanced, high-signal repetition over 12 focused weeks.&quot;</em>  <em>Looking for a full <strong>1-Year Master Plan (<code>Jan 1, 2027 → Jan 1, 2028</code>)</strong> combining this entire book with a <strong>Research/Publications Roadmap, Open-Source Proof, Warm Referral Networking, and a 6-Month Mock-Interview Buffer</strong>? Jump to <a href="appendix-d-1yr-master-plan.html">Appendix D: The 1-Year Research, Networking &amp; Master Plan</a>!</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~4 min read</span>
+          <span>•</span>
+          <span>794 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Atlassian P40</span><span class="company-pill">Meta E5</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <h2 id="1-the-working-engineer-cadence-1012-hours-week">1. The Working-Engineer Cadence (10–12 Hours / Week)<a class="anchor" href="#1-the-working-engineer-cadence-1012-hours-week">#</a></h2>
+<p>Designed specifically for full-time Senior engineers with real day jobs:</p>
+<ul><li><strong>Weekdays (Mon–Fri, 60–90 min/day):</strong> 1 deep chapter section OR 2 timed coding problems (with strict 25-min timer + vocalizing invariants out loud!) + 1 Gauntlet review.</li><li><strong>Saturdays (3 hours):</strong> 1 full <strong>45-minute timed System Design or LLD simulation</strong> on a blank whiteboard/Excalidraw (record yourself or pair with a peer!), followed by deep review against Parts III–V.</li><li><strong>Sundays (2 hours):</strong> Spaced repetition of missed problems + refining 1–2 <strong>S.T.A.R.L.</strong> behavioral stories + light reading/rest.</li></ul>
+<hr />
+<h2 id="2-week-by-week-execution-roadmap">2. Week-by-Week Execution Roadmap<a class="anchor" href="#2-week-by-week-execution-roadmap">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Phase</th><th style="text-align:center">Weeks</th><th style="text-align:left">Book Focus</th><th style="text-align:left">Practical Drills &amp; Weekly Milestone</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Phase 1: Systems Bedrock</strong></td><td style="text-align:center"><strong>Weeks 1–2</strong></td><td style="text-align:left"><strong>Prologue + Part I</strong> (Ch 1–4: OS, Network, DB, Distributed)</td><td style="text-align:left">Read Ch 1–4 deeply + play with all 4 Interactive Labs. Write <strong>BoundedBlockingQueue (Java)</strong>, <strong>WorkerPool (Go)</strong>, and <strong>Consistent Hash Ring (Go)</strong> from scratch!</td></tr><tr><td style="text-align:left"><strong>Phase 2: DSA Pattern Mastery</strong></td><td style="text-align:center"><strong>Weeks 3–5</strong></td><td style="text-align:left"><strong>Part II</strong> (Ch 5–9: Complexity, Linear, Trees/Heaps, Graphs, DP/Greedy)</td><td style="text-align:left">Master <strong>~60 curated pattern-representative problems</strong> (NOT 400 random ones!): 12 Linear/Window/Monotonic/BS, 12 Trees/Tries/Heaps, 16 Graphs, 14 DP/Greedy, 6 Scale/Streaming.</td></tr><tr><td style="text-align:left"><strong>Phase 3: Craft, LLD &amp; Code Review</strong></td><td style="text-align:center"><strong>Weeks 6–7</strong></td><td style="text-align:left"><strong>Ch 10 + Part III</strong> (Ch 11–13: Practical Craft, SOLID, Concurrency APIs, 5 LLD Blueprints)</td><td style="text-align:left">Code all 5 blueprints from memory in a clean IDE under a 45-min timer (Rate Limiter, LRU+TTL, Path Router, Delayed Scheduler, Feature Flags/LLM Gateway) + run <code>S.C.A.L.E.</code> PR audits!</td></tr><tr><td style="text-align:left"><strong>Phase 4: Global HLD Mastery</strong></td><td style="text-align:center"><strong>Weeks 8–9</strong></td><td style="text-align:left"><strong>Part IV</strong> (Ch 14–17: 45-Min Framework, Building Blocks, 9 Case Studies)</td><td style="text-align:left">Practice <strong>6 full timed 45-min whiteboards</strong> (Rate Limiter, Job Scheduler, Chat, News Feed, Payment Ledger, Collaborative Editor). Master the 60-second math step!</td></tr><tr><td style="text-align:left"><strong>Phase 5: 2026 AI Systems + Tie-Breakers</strong></td><td style="text-align:center"><strong>Weeks 10–11</strong></td><td style="text-align:left"><strong>Part V &amp; Part VI</strong> (Ch 18–24: LLM Inference, Hybrid RAG, Agents/Sandboxing, Evals, Observability, Zanzibar, Behavioral)</td><td style="text-align:left">Drill <strong>2 full AI HLD whiteboards</strong> (Enterprise ACL Copilot + Cloud Coding Agent) + finalize your <strong>8-Story S.T.A.R.L. Behavioral Matrix</strong> tailored to your target companies!</td></tr><tr><td style="text-align:left"><strong>Phase 6: Live Loop Calibration</strong></td><td style="text-align:center"><strong>Week 12</strong></td><td style="text-align:left"><strong>Appendices A &amp; B + Mock Loops</strong></td><td style="text-align:left">Complete <strong>4 realistic full-length mock interviews</strong> (1 Coding, 1 Practical/LLD, 1 HLD/AI HLD, 1 Behavioral/Debugging). Review error logs; taper intensity 48 hours before onsite!</td></tr></tbody></table></div>
+<hr />
+<h2 id="3-target-company-final-week-emphasis-tuning">3. Target-Company Final-Week Emphasis Tuning<a class="anchor" href="#3-target-company-final-week-emphasis-tuning">#</a></h2>
+<p>In the final 7 days before a specific loop, shift your review weight to match that company&#x27;s exact rubric:</p>
+<ul><li><strong>Google (L5):</strong> 45% Hard Graphs/DP/Binary Search + 35% Large-Scale Distributed/AI HLD (Spanner, Zanzibar, Consistency, Scale Math) + 20% Googleyness/Ambiguity.</li><li><strong>Atlassian (P40/50):</strong> 35% Practical Multi-Part Data Structures (Router, Rate Limiter, File Collections) + 30% Clean Extensible Code Design (LLD) + 20% System Design (Multi-tenant SaaS/Collab/RAG) + 15% Values Stories.</li><li><strong>Microsoft (L63/64):</strong> 30% Clean Practical Coding &amp; Concurrency + 35% LLD + HLD Synthesis (Cloud/AI Copilot) + 20% Debugging/Code Review + 15% Growth Mindset / AA Prep.</li><li><strong>Meta (E5):</strong> 45% High-Velocity Bug-Free Dry-Run DSA (2 problems in 45 min!) + 40% Self-Driven Product/Infra HLD + 15% Cross-Team Impact Stories.</li><li><strong>Amazon (L6):</strong> 25% Coding + 25% LLD/HLD + <strong>50% L6-Scope Leadership Principles</strong> (drill every story 4 levels deep on metrics &amp; trade-offs!).</li></ul>
+<hr />
+<h2 id="4-the-final-72-hour-pre-interview-checklist">4. The Final 72-Hour Pre-Interview Checklist<a class="anchor" href="#4-the-final-72-hour-pre-interview-checklist">#</a></h2>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span><strong>72 Hours Out:</strong> Do one final pass over <a href="appendix-a-math.html">Appendix A</a> (latency/scale/GPU numbers) and <a href="appendix-b-patterns.html">Appendix B</a> (pattern triggers).</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span><strong>48 Hours Out:</strong> Read through your <strong>8 S.T.A.R.L. Behavioral Stories</strong> aloud once (check each stays under 3 minutes with clear <em>&quot;I&quot;</em> actions and hard metrics).</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span><strong>24 Hours Out:</strong> <strong>STOP learning brand-new hard algorithms!</strong> Sleep 8 hours — sleep deprivation drops working-memory &amp; debugging precision by 30%.</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span><strong>30 Minutes Before:</strong> Test mic, camera, screen sharing, Excalidraw/whiteboard tab, and IDE; keep a glass of water and a scratchpad next to your keyboard.</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span><strong>First 60 Seconds of Every Round:</strong> Take a calm breath, clarify constraints &amp; invariants aloud, narrate your trade-offs like a peer Senior Engineer — and trust the signal you built!</span></label></li></ul>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="appendix-b-patterns.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Appendix B: Algorithm Pattern Selector</span></a>
+        <a class="pager-card next" href="appendix-d-1yr-master-plan.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-working-engineer-cadence-1012-hours-week">1. The Working-Engineer Cadence (10–12 Hours / Week)</a><a class="lvl-2" href="#2-week-by-week-execution-roadmap">2. Week-by-Week Execution Roadmap</a><a class="lvl-2" href="#3-target-company-final-week-emphasis-tuning">3. Target-Company Final-Week Emphasis Tuning</a><a class="lvl-2" href="#4-the-final-72-hour-pre-interview-checklist">4. The Final 72-Hour Pre-Interview Checklist</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

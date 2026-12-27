@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 16: HLD Case Studies — Core Infrastructure — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part IV</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link active" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">16</div>
+        <div class="chapter-kicker">◆ Part IV • High-Level System Design</div>
+        <h1>Chapter 16: HLD Case Studies — Core Infrastructure</h1>
+        <p class="chapter-epigraph"><em>&quot;Infrastructure System Design interviews (Google, Amazon, Stripe, Cloudflare, Microsoft) strip away UI fluff and test pure distributed systems judgment: low latency, fault tolerance, hot keys, consensus, and clean operational degradation.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~21 min read</span>
+          <span>•</span>
+          <span>4,467 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> At 3:00 AM, a single quiet regional Kafka partition received zero ad clicks for 20 minutes — and froze <strong>every real-time analytics dashboard across the entire company</strong> because Flink&#x27;s global watermark equals <code>min(all partitions)</code>. Infrastructure HLD interviews reward engineers who know these exact production failure edges.</p></blockquote>
+<h2 id="case-study-1-global-distributed-rate-limiter-10m-rps-edge-gateway">Case Study 1: Global Distributed Rate Limiter (10M RPS Edge Gateway)<a class="anchor" href="#case-study-1-global-distributed-rate-limiter-10m-rps-edge-gateway">#</a></h2>
+<p><strong>Target Loops:</strong> Stripe, Cloudflare, Atlassian, Amazon, Google</p>
+<h3 id="1-scope-scale-math">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math">#</a></h3>
+<ul><li><strong>Goal:</strong> Enforce configurable per-client / per-API-key rate limits globally across 20 edge PoPs at <strong>10M RPS peak</strong> with <strong><code>&lt; 5 ms</code> p99 added overhead</strong> and <strong>99.99% availability</strong>.</li><li><strong>Math:</strong> 10M RPS across 20 regions ≈ <code>500K RPS/region</code>. A single Redis node caps at <code>~100K ops/s</code> → <strong>therefore</strong> we need a <strong>sharded Redis Cluster per region</strong> (~8–10 shards with headroom) PLUS <strong>local token batching</strong> for hot keys!</li><li><strong>Key Storage:</strong> 50M active keys × 64 bytes ≈ <code>3.2 GB RAM</code> total (easily fits in Redis RAM!).</li></ul>
+<h3 id="2-api-contract-data-model">2. API Contract &amp; Data Model<a class="anchor" href="#2-api-contract-data-model">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">POST /v1/ratelimit/check
+Content-Type: application/json
+{ &quot;client_id&quot;: &quot;org_42&quot;, &quot;route&quot;: &quot;POST:/v1/orders&quot;, &quot;cost&quot;: 1 }
+
+200 OK | 429 Too Many Requests
+X-RateLimit-Limit: 1000
+X-RateLimit-Remaining: 412
+Retry-After: 4</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Control Plane Rule Store (PostgreSQL, cached in Envoy via xDS)
+CREATE TABLE rate_limit_rules (
+    rule_id        UUID PRIMARY KEY,
+    scope_type     VARCHAR(16) NOT NULL CHECK (scope_type IN (&#x27;ORG&#x27;, &#x27;API_KEY&#x27;, &#x27;IP&#x27;)),
+    route_pattern  VARCHAR(128) NOT NULL,
+    capacity       INT NOT NULL CHECK (capacity &gt; 0),
+    refill_per_sec NUMERIC(10,2) NOT NULL,
+    fail_mode      VARCHAR(12) NOT NULL DEFAULT &#x27;OPEN&#x27; CHECK (fail_mode IN (&#x27;OPEN&#x27;, &#x27;CLOSED&#x27;)),
+    updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (scope_type, route_pattern)
+);
+-- Hot Redis Key Layout (Hash-tagged for single-slot cluster atomicity):
+-- rl:{org_42}:POST:/v1/orders  -&gt; HASH { tokens: 412.5, last_refill_ms: 1735344000123 }  TTL = 2 * window</code></pre></div>
+<h3 id="3-high-level-architecture">3. High-Level Architecture<a class="anchor" href="#3-high-level-architecture">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Client[&quot;Global Clients&quot;] --&gt; Edge[&quot;L7 API Gateway Fleet&lt;br/&gt;(Envoy + Local Limiter Cache)&quot;]
+    Edge -- &quot;1. Fast Path: Check Local&lt;br/&gt;Token Batch / Hot-Key Cache&quot; --&gt; App[&quot;Upstream Services&quot;]
+    Edge -- &quot;2. Atomic Redis Lua Script&lt;br/&gt;(Batch Refill / Sliding Counter)&quot; --&gt; Redis[&quot;Regional Redis Cluster&lt;br/&gt;(Sharded by hash(client_id))&quot;]
+    Redis -. &quot;Async CRDT/Delta Gossip&lt;br/&gt;(Every 1–2s for Global Limits)&quot; .-&gt; PeerRedis[&quot;Other Regions&#x27; Redis&quot;]
+    Admin[&quot;Control Plane / Rule UI&quot;] --&gt; ConfigDB[&quot;Rule Store (Postgres/etcd)&quot;]
+    ConfigDB -- &quot;Push via xDS / PubSub&quot; --&gt; Edge">flowchart LR
+    Client[&quot;Global Clients&quot;] --&gt; Edge[&quot;L7 API Gateway Fleet&lt;br/&gt;(Envoy + Local Limiter Cache)&quot;]
+    Edge -- &quot;1. Fast Path: Check Local&lt;br/&gt;Token Batch / Hot-Key Cache&quot; --&gt; App[&quot;Upstream Services&quot;]
+    Edge -- &quot;2. Atomic Redis Lua Script&lt;br/&gt;(Batch Refill / Sliding Counter)&quot; --&gt; Redis[&quot;Regional Redis Cluster&lt;br/&gt;(Sharded by hash(client_id))&quot;]
+    Redis -. &quot;Async CRDT/Delta Gossip&lt;br/&gt;(Every 1–2s for Global Limits)&quot; .-&gt; PeerRedis[&quot;Other Regions&#x27; Redis&quot;]
+    Admin[&quot;Control Plane / Rule UI&quot;] --&gt; ConfigDB[&quot;Rule Store (Postgres/etcd)&quot;]
+    ConfigDB -- &quot;Push via xDS / PubSub&quot; --&gt; Edge</div></div>
+<h3 id="3-senior-deep-dives-where-l5-offers-are-won">3. Senior Deep Dives (Where L5 Offers Are Won)<a class="anchor" href="#3-senior-deep-dives-where-l5-offers-are-won">#</a></h3>
+<ol><li><strong>Atomic Execution Without Race Conditions (Redis Lua Script):</strong><ul><li>Never do <code>GET → compute in app → SET</code> (race condition drops counts!). Execute a <strong>Sliding Window Counter</strong> or <strong>Token Bucket</strong> inside a single <strong>Redis Lua script</strong> (runs atomically on Redis&#x27;s single thread in 1 RTT!).</li><li><strong>Sliding Window Counter Formula (Best Memory-vs-Accuracy Trade-Off):</strong> <code>est_count = prev_window_count * (1 - elapsed_fraction) + curr_window_count</code> — uses only <strong>2 integers per key</strong> (<span class="math-inline">$O(1)$</span> RAM!) with <code>&lt; 0.01%</code> approximation error!</li></ul></li><li><strong>Eliminating the Redis Hop for 100K RPS Hot Keys (Local Token Batching):</strong><ul><li>If a mega-tenant sends 200K RPS, hitting 1 Redis shard melts it! Each Envoy pod maintains a <strong>local token buffer</strong> — instead of requesting <code>1</code> token per call from Redis, it claims a <strong>batch of <code>K=50</code> tokens</strong> (dynamically scaled by request rate!) and decrements locally in <strong>100 nanoseconds</strong>!</li></ul></li><li><strong>Global Multi-Region Limits (PACELC Trade-Off):</strong><ul><li>Synchronous cross-continent Redis calls add 150ms RTT (violates <code>&lt; 5ms</code> SLA!).</li><li><strong>Solution:</strong> Enforce limits <strong>locally per region</strong> and asynchronously broadcast usage deltas every 500ms–2s (or dynamically allocate regional quota slices based on live regional traffic share!). Accept slight temporary overshoot (e.g., 5–10% across regions during bursts) in exchange for <code>&lt; 2ms</code> latency!</li></ul></li><li><strong>Failure Mode — Fail-Open vs. Fail-Closed:</strong><ul><li>Redis cluster unreachable? <strong>Fail-Open</strong> (allow traffic with conservative local per-pod fallback cap!) for core revenue paths (<code>/checkout</code>), and <strong>Fail-Closed</strong> (<code>429/503</code>) for security-critical auth/password endpoints (<code>/login</code>)!</li></ul></li></ol>
+<hr />
+<h2 id="case-study-2-distributed-job-scheduler-delayed-task-engine-100m-jobsday">Case Study 2: Distributed Job Scheduler &amp; Delayed Task Engine (100M Jobs/Day)<a class="anchor" href="#case-study-2-distributed-job-scheduler-delayed-task-engine-100m-jobsday">#</a></h2>
+<p><strong>Target Loops:</strong> Google, Uber, Microsoft, Amazon EventBridge, Atlassian</p>
+<h3 id="1-scope-scale-math-1">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math-1">#</a></h3>
+<ul><li><strong>Goal:</strong> Schedule one-shot (<code>run_at</code>) and recurring (<code>cron</code>) jobs; execute <strong>at-least-once</strong> within <code>±2 seconds</code> of target time; support retries, priorities, and horizontal scaling to <strong>100M jobs/day</strong> (~1,200 avg jobs/sec, <strong>10K jobs/sec peak</strong> at top-of-the-hour <code>:00</code> spikes!).</li><li><strong>Storage:</strong> 100M jobs/day × 1 KB × 30-day retention ≈ <code>3 TB</code> → sharded time-bucketed relational store (Postgres / CockroachDB / DynamoDB).</li></ul>
+<h3 id="2-api-contract-partitioned-job-store-ddl">2. API Contract &amp; Partitioned Job Store DDL<a class="anchor" href="#2-api-contract-partitioned-job-store-ddl">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">POST /v1/jobs
+Idempotency-Key: inv-2026-09-8841
+{ &quot;tenant_id&quot;: &quot;t_9&quot;, &quot;queue&quot;: &quot;CRITICAL&quot;, &quot;run_at&quot;: &quot;2026-12-28T09:00:00Z&quot;, &quot;cron&quot;: null, &quot;payload&quot;: {...} }
+
+202 Accepted  { &quot;job_id&quot;: &quot;job_01J...&quot;, &quot;status&quot;: &quot;SCHEDULED&quot; }</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Time-bucketed PostgreSQL table (1-minute bucket + 16-way salt prevents single-page lock hot spots)
+CREATE TABLE scheduled_jobs (
+    minute_bucket    BIGINT NOT NULL,                -- FLOOR(EXTRACT(EPOCH FROM run_at) / 60)
+    shard_salt       SMALLINT NOT NULL,              -- 0..15
+    job_id           UUID NOT NULL,
+    tenant_id        UUID NOT NULL,
+    idempotency_key  VARCHAR(128) NOT NULL,
+    priority         SMALLINT NOT NULL DEFAULT 1,    -- 0=CRITICAL, 1=DEFAULT, 2=BULK
+    status           VARCHAR(16) NOT NULL CHECK (status IN (&#x27;PENDING&#x27;,&#x27;QUEUED&#x27;,&#x27;RUNNING&#x27;,&#x27;DONE&#x27;,&#x27;DLQ&#x27;)),
+    run_at           TIMESTAMPTZ NOT NULL,
+    lease_until      TIMESTAMPTZ,
+    fencing_token    BIGINT NOT NULL DEFAULT 0,
+    attempts         SMALLINT NOT NULL DEFAULT 0,
+    payload          JSONB NOT NULL,
+    PRIMARY KEY (minute_bucket, shard_salt, job_id),
+    UNIQUE (tenant_id, idempotency_key, minute_bucket)
+) PARTITION BY RANGE (minute_bucket);
+
+CREATE INDEX idx_jobs_poll ON scheduled_jobs (minute_bucket, shard_salt, status, run_at)
+    WHERE status IN (&#x27;PENDING&#x27;, &#x27;QUEUED&#x27;);</code></pre></div>
+<h3 id="3-high-level-architecture-1">3. High-Level Architecture<a class="anchor" href="#3-high-level-architecture-1">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    API[&quot;Submission API&lt;br/&gt;(Idempotency-Key)&quot;] --&gt; DB[(&quot;Sharded Job Store&lt;br/&gt;Partitioned by (time_bucket, shard_id)&quot;)]
+    Poller[&quot;Time-Bucket Pollers&lt;br/&gt;(Leased per Shard via etcd)&quot;] -- &quot;Poll next 60s window&lt;br/&gt;FOR UPDATE SKIP LOCKED&quot; --&gt; DB
+    Poller -- &quot;Enqueue Ready Jobs&lt;br/&gt;(High / Normal / Low Priority)&quot; --&gt; Q[&quot;Kafka / SQS&lt;br/&gt;Priority Queues&quot;]
+    Q --&gt; Workers[&quot;Stateless Worker Fleet&lt;br/&gt;(Heartbeat Lease + Fencing Token)&quot;]
+    Workers -- &quot;Status + Next Cron Run&quot; --&gt; DB
+    Workers -- &quot;Failed &gt; Max Retries&quot; --&gt; DLQ[&quot;Dead-Letter Queue + Alerts&quot;]">flowchart LR
+    API[&quot;Submission API&lt;br/&gt;(Idempotency-Key)&quot;] --&gt; DB[(&quot;Sharded Job Store&lt;br/&gt;Partitioned by (time_bucket, shard_id)&quot;)]
+    Poller[&quot;Time-Bucket Pollers&lt;br/&gt;(Leased per Shard via etcd)&quot;] -- &quot;Poll next 60s window&lt;br/&gt;FOR UPDATE SKIP LOCKED&quot; --&gt; DB
+    Poller -- &quot;Enqueue Ready Jobs&lt;br/&gt;(High / Normal / Low Priority)&quot; --&gt; Q[&quot;Kafka / SQS&lt;br/&gt;Priority Queues&quot;]
+    Q --&gt; Workers[&quot;Stateless Worker Fleet&lt;br/&gt;(Heartbeat Lease + Fencing Token)&quot;]
+    Workers -- &quot;Status + Next Cron Run&quot; --&gt; DB
+    Workers -- &quot;Failed &gt; Max Retries&quot; --&gt; DLQ[&quot;Dead-Letter Queue + Alerts&quot;]</div></div>
+<h3 id="3-senior-deep-dives">3. Senior Deep Dives<a class="anchor" href="#3-senior-deep-dives">#</a></h3>
+<ol><li><strong>Why Polling <code>WHERE run_at &lt;= NOW()</code> Fails at 100M Rows (Time-Bucket Sharding!):</strong><ul><li>A single giant table indexed on <code>run_at</code> causes lock contention and massive table bloat.</li><li><strong>Solution:</strong> Partition jobs by <strong>minute time-buckets + random salt</strong> <code>(minute_bucket = floor(run_at / 60s), salt = 0..15)</code>. Each Poller leases a bucket shard, fetches due jobs in bulk using <code>FOR UPDATE SKIP LOCKED</code> (updating <code>status = &#x27;QUEUED&#x27;, lease_until = NOW() + 60s</code>), and pushes them into priority queues!</li></ul></li><li><strong>Preventing Duplicate Execution &amp; Zombie Workers:</strong><ul><li>What if Worker A runs a 90-second job while its lease expires at 60 seconds, so Worker B starts the exact same job?</li><li><strong>Two-Part Fix:</strong> (a) Worker A sends a periodic <strong>Heartbeat</strong> every 20s to extend its lease; (b) every execution attempt increments a monotonic <strong><code>attempt_fencing_token</code></strong> passed to downstream idempotent handlers (if Worker A wakes up late, its stale token is rejected!).</li></ul></li><li><strong>Surviving Top-of-the-Hour <code>:00</code> Cron Thundering Herds:</strong><ul><li>40% of user cron jobs schedule at <code>00:00</code> sharp! <strong>Fixes:</strong> (1) Support <strong>cron jitter</strong> (<code>0 * * * * ~5m</code> spreads execution cleanly), (2) <strong>Pre-fetch</strong> jobs 30 seconds ahead into worker memory delay wheels, (3) Separate <strong>Priority Queues</strong> (<code>CRITICAL</code>, <code>DEFAULT</code>, <code>BULK</code>) with weighted fair dequeuing so 500K bulk report jobs never starve a 10ms billing webhook!</li></ul></li><li><strong>Preventing Cron Missed-Run Storms:</strong> When scheduling the next occurrence of a recurring job, update the current row to <code>COMPLETED</code> and insert the next run in the <strong>same single ACID transaction</strong> using a deterministic <code>idempotency_key = hash(job_id, scheduled_epoch)</code>!</li></ol>
+<hr />
+<h2 id="case-study-3-distributed-key-value-store-dynamo-cassandra-vs-spanner-trade-offs">Case Study 3: Distributed Key-Value Store (Dynamo / Cassandra vs. Spanner Trade-Offs)<a class="anchor" href="#case-study-3-distributed-key-value-store-dynamo-cassandra-vs-spanner-trade-offs">#</a></h2>
+<p><strong>Target Loops:</strong> Google L5, Amazon L6, Meta E5, Microsoft Azure</p>
+<h3 id="1-scope-core-decision">1. Scope &amp; Core Decision<a class="anchor" href="#1-scope-core-decision">#</a></h3>
+<ul><li><strong>Goal:</strong> Store petabytes of <code>(key, value)</code> pairs (<code>&lt; 1 MB</code> values), <code>1M+ ops/sec</code>, high availability (<code>99.99%</code>), linear horizontal scalability, tunable consistency.</li><li><strong>Core Architectural Split to State Upfront:</strong><ul><li><strong>Path A (AP / Eventual — Dynamo / Cassandra):</strong> Consistent Hashing Ring + Virtual Nodes + Quorum (<span class="math-inline">$N=3, W=2, R=2$</span>) + LSM-Tree node engine. Ultra-low latency, survives multi-AZ partitions, handles conflicts via Vector Clocks / CRDTs.</li><li><strong>Path B (CP / Linearizable — Spanner / CockroachDB / TiKV):</strong> Range-partitioned shards (<strong>Tablets / Ranges</strong>) where <strong>each shard is its own 3-node Raft Consensus Group</strong>! Guarantees strict linearizability &amp; distributed transactions (via 2PC across Raft groups).</li></ul></li></ul>
+<h3 id="2-api-contract-storage-schema-cassandra-dynamo-style">2. API Contract &amp; Storage Schema (Cassandra / Dynamo Style)<a class="anchor" href="#2-api-contract-storage-schema-cassandra-dynamo-style">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">protobuf</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-protobuf">service KeyValueStore {
+  rpc Get(GetRequest) returns (GetResponse);       // consistency: ONE | QUORUM | ALL
+  rpc Put(PutRequest) returns (PutResponse);       // includes vector_clock / context token
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+}</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Wide-Column / Cassandra Equivalent Schema (Partitioned by consistent-hashed key)
+CREATE KEYSPACE kv_prod WITH replication = {
+  &#x27;class&#x27;: &#x27;NetworkTopologyStrategy&#x27;, &#x27;us-east&#x27;: 3, &#x27;eu-west&#x27;: 3
+};
+CREATE TABLE kv_prod.entries (
+    key_hash       BLOB,          -- Partition Key (Murmur3 token on Consistent Hash Ring)
+    sub_key        TEXT,          -- Clustering Key (sorted inside SSTables)
+    value_bytes    BLOB,
+    vector_clock   MAP&lt;TEXT, BIGINT&gt;,
+    tombstone_ts   BIGINT,
+    PRIMARY KEY ((key_hash), sub_key)
+) WITH gc_grace_seconds = 864000  -- 10-day tombstone retention prevents zombie resurrection!
+  AND compaction = { &#x27;class&#x27;: &#x27;LeveledCompactionStrategy&#x27; };</code></pre></div>
+<h3 id="3-high-level-architecture-leaderless-dynamo-style-node-internals">3. High-Level Architecture (Leaderless Dynamo-Style Node Internals)<a class="anchor" href="#3-high-level-architecture-leaderless-dynamo-style-node-internals">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart TB
+    Client[&quot;Client&quot;] --&gt; Coord[&quot;Coordinator Node&lt;br/&gt;(Consistent Hash Ring + VNodes)&quot;]
+    Coord -- &quot;Write (W=2 of N=3)&quot; --&gt; N1[&quot;Replica 1 (AZ-a)&lt;br/&gt;WAL + MemTable + SSTables&quot;]
+    Coord -- &quot;Write&quot; --&gt; N2[&quot;Replica 2 (AZ-b)&lt;br/&gt;WAL + MemTable + SSTables&quot;]
+    Coord -- &quot;Write (Down!)&quot; --&gt; N3[&quot;Replica 3 (AZ-c)&lt;br/&gt;(Hinted Handoff Standby)&quot;]
+    N1 -. &quot;Anti-Entropy Sync&lt;br/&gt;(Merkle Tree Diff)&quot; .- N2">flowchart TB
+    Client[&quot;Client&quot;] --&gt; Coord[&quot;Coordinator Node&lt;br/&gt;(Consistent Hash Ring + VNodes)&quot;]
+    Coord -- &quot;Write (W=2 of N=3)&quot; --&gt; N1[&quot;Replica 1 (AZ-a)&lt;br/&gt;WAL + MemTable + SSTables&quot;]
+    Coord -- &quot;Write&quot; --&gt; N2[&quot;Replica 2 (AZ-b)&lt;br/&gt;WAL + MemTable + SSTables&quot;]
+    Coord -- &quot;Write (Down!)&quot; --&gt; N3[&quot;Replica 3 (AZ-c)&lt;br/&gt;(Hinted Handoff Standby)&quot;]
+    N1 -. &quot;Anti-Entropy Sync&lt;br/&gt;(Merkle Tree Diff)&quot; .- N2</div></div>
+<h3 id="3-senior-deep-dives-1">3. Senior Deep Dives<a class="anchor" href="#3-senior-deep-dives-1">#</a></h3>
+<ol><li><strong>Cluster Membership &amp; Failure Detection (Gossip Protocol):</strong><ul><li>No central SPOF registry! Every second, each node exchanges heartbeat tables with 2–3 random peers (<strong>Gossip</strong> — propagates state to 1,000 nodes in <span class="math-inline">$O(\log N)$</span> rounds!). Use <strong>Phi Accrual Failure Detector</strong> (continuous suspicion score <span class="math-inline">$\phi$</span> based on heartbeat jitter rather than a brittle hard timeout!).</li></ul></li><li><strong>Fast Synchronization After Outages (Merkle Trees):</strong><ul><li>When Replica 3 comes back online after 2 hours, scanning 500 GB of keys to find 1,200 missed writes would saturate the network!</li><li>Instead, each node maintains a <strong>Merkle Tree (Hash Tree)</strong> over its key range: peers compare root hashes → recurse <em>only</em> down differing subtrees → pinpoint the exact 1,200 missing keys in <strong><span class="math-inline">$O(\log N)$</span> bandwidth</strong>!</li></ul></li><li><strong>Storage Engine Per Node (WAL + LSM-Tree + Bloom Filters):</strong><ul><li>Refer directly to Chapter 3: sequential WAL <code>fsync()</code> → RAM MemTable → immutable SSTables + Bloom Filters + Leveled Compaction.</li></ul></li><li><strong>Handling Permanent Deletes (Tombstones &amp; GC Grace Period):</strong><ul><li>If Replica 3 was offline when a <code>DELETE</code> happened and compaction immediately erased the tombstone on R1/R2, Replica 3 would <strong>resurrect the deleted zombie key</strong> during anti-entropy sync!</li><li><strong>Fix:</strong> Keep tombstones for <code>gc_grace_seconds</code> (e.g., 10 days) and run anti-entropy repair within that window!</li></ul></li></ol>
+<hr />
+<h2 id="case-study-4-global-search-autocomplete-typeahead-50-ms-p99">Case Study 4: Global Search Autocomplete / Typeahead (<code>&lt; 50 ms</code> p99)<a class="anchor" href="#case-study-4-global-search-autocomplete-typeahead-50-ms-p99">#</a></h2>
+<p><strong>Target Loops:</strong> Google, Amazon, Meta, Atlassian</p>
+<h3 id="1-scope-scale-math-2">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math-2">#</a></h3>
+<ul><li><strong>Goal:</strong> Return <strong>Top 5–10 query completions</strong> as the user types every keystroke (<code>&lt; 50 ms</code> p99 end-to-end!), supporting <strong>50M DAU</strong>, ~10 searches/day × 5 keystrokes/search = <strong>2.5B autocomplete requests/day</strong> (<code>~30K avg RPS</code>, <strong><code>100K peak RPS</code></strong>).</li><li><strong>Storage:</strong> 100M unique historical queries × ~30 bytes ≈ <code>3 GB</code> raw text → <strong>Trie with Top-10 precomputed per prefix node</strong> fits easily in <strong>~20–40 GB RAM</strong> (sharded across a few in-memory nodes!).</li></ul>
+<h3 id="2-api-contract-trie-snapshot-metadata-schema">2. API Contract &amp; Trie Snapshot Metadata Schema<a class="anchor" href="#2-api-contract-trie-snapshot-metadata-schema">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">GET /v1/autocomplete?q=sys&amp;locale=en-US&amp;limit=5
+Cache-Control: public, max-age=300  (for prefixes &lt;= 3 chars at Edge CDN)
+
+200 OK
+{ &quot;prefix&quot;: &quot;sys&quot;, &quot;suggestions&quot;: [
+    { &quot;query&quot;: &quot;system design interview&quot;, &quot;score&quot;: 98420 },
+    { &quot;query&quot;: &quot;system design primer&quot;,    &quot;score&quot;: 71200 }
+]}</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Offline Aggregated Phrase Weights (PostgreSQL / BigQuery source for immutable Trie snapshots)
+CREATE TABLE autocomplete_phrases (
+    locale         VARCHAR(10) NOT NULL,
+    phrase         VARCHAR(64) NOT NULL,
+    decayed_score  DOUBLE PRECISION NOT NULL,  -- Exponential decay: score * e^(-lambda * dt)
+    is_blocked     BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at     TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (locale, phrase)
+);</code></pre></div>
+<h3 id="3-high-level-architecture-decoupled-read-path-vs-offlinestreaming-build-path">3. High-Level Architecture (Decoupled Read Path vs. Offline/Streaming Build Path)<a class="anchor" href="#3-high-level-architecture-decoupled-read-path-vs-offlinestreaming-build-path">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    User[&quot;User Keystroke&lt;br/&gt;(Debounced 100ms +&lt;br/&gt;Browser Local Cache)&quot;] --&gt; CDN[&quot;Edge CDN / PoP&lt;br/&gt;(Caches top 1–3 char prefixes!)&quot;]
+    CDN -- &quot;Cache Miss&quot; --&gt; TrieSvc[&quot;Stateless Prefix Read Fleet&lt;br/&gt;(Sharded In-Memory Trie /&lt;br/&gt;Precomputed Top-K per Node)&quot;]
+
+    SearchLogs[&quot;Completed Search Events&lt;br/&gt;(Kafka)&quot;] --&gt; Agg[&quot;Streaming + Batch Aggregator&lt;br/&gt;(Exponential Decay Weights +&lt;br/&gt;Toxic/PII Filter)&quot;]
+    Agg --&gt; Snap[&quot;Immutable Trie Snapshot&lt;br/&gt;(S3 / Object Store)&quot;]
+    Snap -- &quot;Atomic Blue/Green Swap&lt;br/&gt;Every 15–60 min&quot; --&gt; TrieSvc">flowchart LR
+    User[&quot;User Keystroke&lt;br/&gt;(Debounced 100ms +&lt;br/&gt;Browser Local Cache)&quot;] --&gt; CDN[&quot;Edge CDN / PoP&lt;br/&gt;(Caches top 1–3 char prefixes!)&quot;]
+    CDN -- &quot;Cache Miss&quot; --&gt; TrieSvc[&quot;Stateless Prefix Read Fleet&lt;br/&gt;(Sharded In-Memory Trie /&lt;br/&gt;Precomputed Top-K per Node)&quot;]
+
+    SearchLogs[&quot;Completed Search Events&lt;br/&gt;(Kafka)&quot;] --&gt; Agg[&quot;Streaming + Batch Aggregator&lt;br/&gt;(Exponential Decay Weights +&lt;br/&gt;Toxic/PII Filter)&quot;]
+    Agg --&gt; Snap[&quot;Immutable Trie Snapshot&lt;br/&gt;(S3 / Object Store)&quot;]
+    Snap -- &quot;Atomic Blue/Green Swap&lt;br/&gt;Every 15–60 min&quot; --&gt; TrieSvc</div></div>
+<h3 id="3-senior-deep-dives-2">3. Senior Deep Dives<a class="anchor" href="#3-senior-deep-dives-2">#</a></h3>
+<ol><li><strong>Why We NEVER Mutate the Live Serving Trie Per Search:</strong><ul><li>Mutating a shared Trie on 100K writes/sec causes lock contention, GC pauses, and corrupts read p99!</li><li><strong>Solution:</strong> Separate <strong>Read Path</strong> (read-only, lock-free immutable Trie snapshot loaded into RAM!) from <strong>Write/Aggregation Path</strong> (sample logs at 1–10%, aggregate with <strong>Exponential Time Decay</strong> so breaking news trends fast without erasing evergreen queries, build a fresh Trie snapshot offline/nearline, and <strong>atomically pointer-swap</strong> into serving nodes!).</li></ul></li><li><strong>Client &amp; Edge Optimizations (Cuts Backend Traffic by 80%!):</strong><ul><li><strong>Debounce</strong> keystrokes by <code>100ms</code> (don&#x27;t fire on every character while typing fast!).</li><li><strong>Browser &amp; CDN Caching:</strong> 1-char and 2-char prefixes (<code>&quot;a&quot;</code>, <code>&quot;am&quot;</code>, <code>&quot;ama&quot;</code>) account for huge traffic and rarely change minute-to-minute — cache at CDN (<code>Cache-Control: max-age=300</code>)!</li><li><strong>Cap Prefix Length:</strong> Only index prefixes up to <strong>30–50 characters</strong> (99% of autocomplete happens in the first 15 chars!).</li></ul></li><li><strong>Sharding the Trie Without Skew:</strong><ul><li>Naive sharding by first letter (<code>&#x27;a&#x27;</code> → Shard 1, <code>&#x27;z&#x27;</code> → Shard 26) creates massive skew (<code>&#x27;s&#x27;</code> has 50× more queries than <code>&#x27;x&#x27;</code>)!</li><li><strong>Fix:</strong> <strong>Range-Shard by Historical Prefix Volume</strong> (<code>&quot;aa&quot;–&quot;am&quot;</code> → Shard 1, <code>&quot;an&quot;–&quot;az&quot;</code> → Shard 2, <code>&quot;x&quot;–&quot;z&quot;</code> → Shard 16) using a tiny ZooKeeper/etcd routing map!</li></ul></li><li><strong>Safety, Personalization &amp; Typo Tolerance:</strong><ul><li>Run a <strong>Blocklist / Safety Classifier</strong> during snapshot build (and an emergency instant-delete override table in Redis for sudden PR/legal takedowns!).</li><li>Merge <strong>Global Top-K</strong> with <strong>User Personal History</strong> (tiny per-user Redis ZSET) + <strong>Regional/Language Shards</strong>!</li></ul></li></ol>
+<hr />
+<h2 id="case-study-5-real-time-ad-click-analytics-aggregation-pipeline-apache-flink-watermarks">Case Study 5: Real-Time Ad-Click Analytics &amp; Aggregation Pipeline (Apache Flink + Watermarks)<a class="anchor" href="#case-study-5-real-time-ad-click-analytics-aggregation-pipeline-apache-flink-watermarks">#</a></h2>
+<p><strong>Target Loops:</strong> Google Ads, Meta Ads, Amazon Ads, Uber, TikTok, Confluent</p>
+<h3 id="1-scope-scale-math-3">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math-3">#</a></h3>
+<ul><li><strong>Goal:</strong> Ingest global ad clicks, compute <strong>1-minute tumbling aggregations</strong> (clicks, spend, unique users per <code>campaign_id</code> / <code>country</code>) with <strong><code>&lt; 5 seconds</code> dashboard freshness</strong>, <strong>billing-grade accuracy (no double-counting!)</strong>, and handle mobile events arriving <strong>up to 2 minutes late</strong> out of order.</li><li><strong>Scale Math:</strong> <code>1M peak clicks/sec</code> (~<code>30B clicks/day</code>), <code>~200 bytes/event</code> = <strong><code>200 MB/s</code> peak ingestion</strong> (~<code>6 TB/day</code> raw). Aggregated 1-minute metrics across 10M active ads shrink data by <strong>~1,000×</strong>!</li></ul>
+<h3 id="2-api-contract-olap-storage-ddl-clickhouse-pinot">2. API Contract &amp; OLAP Storage DDL (ClickHouse / Pinot)<a class="anchor" href="#2-api-contract-olap-storage-ddl-clickhouse-pinot">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">POST /v1/events/click  (Edge Collector — returns 204 immediately after Kafka ack)
+{ &quot;click_id&quot;: &quot;clk_01J...&quot;, &quot;ad_id&quot;: &quot;ad_901&quot;, &quot;campaign_id&quot;: &quot;cmp_44&quot;,
+  &quot;user_id&quot;: &quot;u_77&quot;, &quot;event_time_ms&quot;: 1735344012450, &quot;cpc_micros&quot;: 450000 }
+
+GET /v1/analytics/campaigns/cmp_44?from=2026-12-28T00:00Z&amp;to=2026-12-28T01:00Z&amp;granularity=1m
+200 OK  { &quot;buckets&quot;: [ { &quot;window_start&quot;: &quot;...&quot;, &quot;clicks&quot;: 14820, &quot;spend_usd&quot;: 6669.00 } ] }</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- ClickHouse Real-Time OLAP Table (Columnar MergeTree partitioned by day, sorted by query filter keys!)
+CREATE TABLE ad_click_metrics_1m (
+    window_start   DateTime,
+    advertiser_id  UInt64,
+    campaign_id    UInt64,
+    ad_id          UInt64,
+    country        LowCardinality(String),
+    click_count    UInt64,
+    spend_micros   UInt64,
+    version_ts     UInt64   -- Monotonic timestamp so late-data corrections overwrite cleanly
+) ENGINE = ReplacingMergeTree(version_ts)
+PARTITION BY toYYYYMMDD(window_start)
+ORDER BY (advertiser_id, campaign_id, window_start, ad_id, country);</code></pre></div>
+<h3 id="3-high-level-architecture-2">3. High-Level Architecture<a class="anchor" href="#3-high-level-architecture-2">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Edge[&quot;Ad Edge Collectors&lt;br/&gt;(Bot Filter + Signature Verify)&quot;] -- &quot;Partition by campaign_id&lt;br/&gt;(or salted hot campaigns)&quot; --&gt; Kafka[&quot;Kafka Raw Clicks&lt;br/&gt;(128+ Partitions, 7d Retention)&quot;]
+    Kafka --&gt; Flink[&quot;Apache Flink Cluster&lt;br/&gt;1. Dedupe (click_id in RocksDB)&lt;br/&gt;2. Event-Time 1m Tumbling Window&lt;br/&gt;3. Watermarks + Late Side Output&quot;]
+    Flink -- &quot;Chandy-Lamport Checkpoints&lt;br/&gt;(Every 30s)&quot; --&gt; S3CP[(&quot;S3 Checkpoint Store&quot;)]
+    Flink -- &quot;Upsert Aggregated Windows&lt;br/&gt;(Idempotent Write)&quot; --&gt; OLAP[(&quot;ClickHouse / Apache Pinot&lt;br/&gt;Real-Time Dashboard OLAP&quot;)]
+    Kafka -- &quot;Raw Immutable Archive&quot; --&gt; Lake[(&quot;S3 Iceberg / Parquet&lt;br/&gt;Hourly Billing Reconciliation&quot;)]">flowchart LR
+    Edge[&quot;Ad Edge Collectors&lt;br/&gt;(Bot Filter + Signature Verify)&quot;] -- &quot;Partition by campaign_id&lt;br/&gt;(or salted hot campaigns)&quot; --&gt; Kafka[&quot;Kafka Raw Clicks&lt;br/&gt;(128+ Partitions, 7d Retention)&quot;]
+    Kafka --&gt; Flink[&quot;Apache Flink Cluster&lt;br/&gt;1. Dedupe (click_id in RocksDB)&lt;br/&gt;2. Event-Time 1m Tumbling Window&lt;br/&gt;3. Watermarks + Late Side Output&quot;]
+    Flink -- &quot;Chandy-Lamport Checkpoints&lt;br/&gt;(Every 30s)&quot; --&gt; S3CP[(&quot;S3 Checkpoint Store&quot;)]
+    Flink -- &quot;Upsert Aggregated Windows&lt;br/&gt;(Idempotent Write)&quot; --&gt; OLAP[(&quot;ClickHouse / Apache Pinot&lt;br/&gt;Real-Time Dashboard OLAP&quot;)]
+    Kafka -- &quot;Raw Immutable Archive&quot; --&gt; Lake[(&quot;S3 Iceberg / Parquet&lt;br/&gt;Hourly Billing Reconciliation&quot;)]</div></div>
+<h3 id="4-senior-deep-dives-where-l5-offers-are-won">4. Senior Deep Dives (Where L5 Offers Are Won)<a class="anchor" href="#4-senior-deep-dives-where-l5-offers-are-won">#</a></h3>
+<ol><li><strong>Event-Time vs. Processing-Time &amp; Watermarks (The #1 Streaming Concept!):</strong><ul><li>Never window by server <strong>Processing Time</strong>! If a mobile user clicks an ad inside a subway tunnel and reconnects 45 seconds later, Processing Time assigns the click to the wrong minute and breaks billing reconciliation.</li><li>Use <strong>Event-Time</strong> with a <strong>Bounded-Out-Of-Orderness Watermark</strong>: <span class="math-inline">$W(t) = \max(\text{seen\_event\_time}) - L$</span> (e.g., <span class="math-inline">$L = 15\text{s}$</span>). When <span class="math-inline">$W(t)$</span> passes a window&#x27;s end time (<code>10:01:00</code>), Flink triggers and emits the window result!</li><li><strong>Late Data Handling:</strong> Events arriving <em>after</em> the watermark (e.g., 2 minutes late) are NOT silently dropped! Route them via <strong>Allowed Lateness</strong> (re-emit an updated <code>version_ts</code> upsert into <code>ReplacingMergeTree</code>) or a <strong>Late Side Output</strong> merged during hourly batch reconciliation!</li></ul></li><li><strong>End-to-End Exactly-Once Semantics (Chandy-Lamport Checkpoints):</strong><ul><li>How does Flink survive a node crash without double-counting clicks? Every 30 seconds, Flink injects <strong>Checkpoint Barriers</strong> into the Kafka stream. When each operator receives barriers from all upstream partitions, it asynchronously snapshots its <strong>RocksDB keyed state</strong> (in-flight window counters + <code>click_id</code> dedup map) alongside the exact Kafka consumer offsets to S3!</li><li>Downstream sinks use <strong>Idempotent Upserts</strong> keyed by <code>(window_start, ad_id, country)</code> (or Two-Phase Commit sinks) so replaying from the last checkpoint produces bit-identical totals!</li></ul></li><li><strong>Click Fraud &amp; Duplicate Suppression at 1M RPS:</strong><ul><li>Double-taps and replay bots send duplicate <code>click_id</code>s. Store seen <code>click_id</code>s in Flink&#x27;s local <strong>RocksDB state with a 15-minute TTL</strong> (with an in-memory Bloom Filter in front of RocksDB SSTables) — handles 1M lookups/sec with sub-millisecond local NVMe access!</li></ul></li><li><strong>Solving Hot-Campaign Skew (Super Bowl Ad = 300K Clicks/Sec on 1 Partition!):</strong><ul><li>Keying directly by <code>campaign_id</code> melts a single Flink task slot during a viral campaign!</li><li><strong>Fix (Two-Stage Pre-Aggregation / Local-Global Combine):</strong> Stage 1 keys by <code>(campaign_id, salt 0..63)</code> to aggregate 64× in parallel, then Stage 2 sums the 64 partial counts per minute (only 64 tiny rows/min!) by <code>campaign_id</code>!</li></ul></li></ol>
+<hr />
+<h2 id="case-study-6-distributed-web-crawler-10b-pagesmonth-mercator-architecture">Case Study 6: Distributed Web Crawler (10B Pages/Month — Mercator Architecture)<a class="anchor" href="#case-study-6-distributed-web-crawler-10b-pagesmonth-mercator-architecture">#</a></h2>
+<p><strong>Target Loops:</strong> Google, Microsoft Bing, Perplexity/AI Search, Common Crawl, Atlassian</p>
+<h3 id="1-scope-scale-math-4">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math-4">#</a></h3>
+<ul><li><strong>Goal:</strong> Crawl and refresh <strong>10 Billion web pages/month</strong>, respecting <code>robots.txt</code> and per-host politeness limits, avoiding infinite spider traps, and eliminating duplicate content.</li><li><strong>Scale Math:</strong> <span class="math-inline">$10^{10} / (2.5 \times 10^6\text{ s/month}) \approx \mathbf{4{,}000\text{ pages/sec avg}}$</span>, <strong><code>10,000 pages/sec peak</code></strong>. At <code>500 KB</code> avg HTML → <strong><code>5 GB/s</code> peak ingress bandwidth</strong> (~<strong>5 PB/month</strong> raw storage!).</li></ul>
+<h3 id="2-api-contract-crawl-frontier-metadata-ddls">2. API Contract &amp; Crawl Frontier / Metadata DDLs<a class="anchor" href="#2-api-contract-crawl-frontier-metadata-ddls">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">POST /v1/crawl/seeds
+{ &quot;urls&quot;: [&quot;https://docs.example.com/&quot;], &quot;priority&quot;: 10, &quot;recrawl_interval_sec&quot;: 86400 }
+
+GET /v1/crawl/status?url_hash=sha256_hex
+200 OK  { &quot;last_fetched_at&quot;: &quot;2026-12-28T00:00Z&quot;, &quot;http_status&quot;: 200, &quot;simhash&quot;: &quot;0x8a3f...&quot;, &quot;s3_key&quot;: &quot;...&quot; }</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Cassandra / ScyllaDB Seen-URL &amp; Crawl State Store (Keyed by URL hash for O(1) dedup)
+CREATE TABLE crawler.url_metadata (
+    url_hash          BLOB PRIMARY KEY,      -- SHA-256 of canonicalized URL
+    canonical_url     TEXT,
+    host              TEXT,
+    last_fetched_ts   BIGINT,
+    next_crawl_ts     BIGINT,
+    etag              TEXT,                  -- Supports conditional GET (If-None-Match -&gt; 304!)
+    content_simhash   BIGINT,                -- 64-bit locality-sensitive hash for near-dedup
+    http_status       INT,
+    s3_blob_uri       TEXT
+);
+
+-- Host Politeness &amp; robots.txt Metadata (PostgreSQL + Local Worker Cache)
+CREATE TABLE host_policies (
+    host              VARCHAR(255) PRIMARY KEY,
+    crawl_delay_ms    INT NOT NULL DEFAULT 1000,
+    robots_rules      TEXT NOT NULL,
+    robots_expires_at TIMESTAMPTZ NOT NULL,
+    next_allowed_ts   BIGINT NOT NULL
+);</code></pre></div>
+<h3 id="3-high-level-architecture-mercator-frontier-design">3. High-Level Architecture (Mercator Frontier Design)<a class="anchor" href="#3-high-level-architecture-mercator-frontier-design">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Seeds[&quot;Seed URLs&quot;] --&gt; Frontier[&quot;URL Frontier (Mercator)&lt;br/&gt;1. Front Queues (Priority 1..K)&lt;br/&gt;2. Back Queues (1 Queue per Host&lt;br/&gt;   + Min-Heap of next_allowed_ts)&quot;]
+    Frontier --&gt; Fetcher[&quot;Async HTML Fetcher Fleet&lt;br/&gt;(Local DNS Cache + robots.txt Cache)&quot;]
+    Fetcher --&gt; Parse[&quot;Content Parser &amp;&lt;br/&gt;SimHash Near-Dedup&quot;]
+    Parse -- &quot;Unique HTML&quot; --&gt; Archive[(&quot;S3 / HDFS Web Archive&lt;br/&gt;(WARC Blobs)&quot;)]
+    Parse -- &quot;Extracted Outlinks&quot; --&gt; Filter[&quot;URL Canonicalizer +&lt;br/&gt;Spider-Trap Filter +&lt;br/&gt;Sharded RocksDB/Bloom URL Dedup&quot;]
+    Filter -- &quot;Unseen URLs&quot; --&gt; Frontier">flowchart LR
+    Seeds[&quot;Seed URLs&quot;] --&gt; Frontier[&quot;URL Frontier (Mercator)&lt;br/&gt;1. Front Queues (Priority 1..K)&lt;br/&gt;2. Back Queues (1 Queue per Host&lt;br/&gt;   + Min-Heap of next_allowed_ts)&quot;]
+    Frontier --&gt; Fetcher[&quot;Async HTML Fetcher Fleet&lt;br/&gt;(Local DNS Cache + robots.txt Cache)&quot;]
+    Fetcher --&gt; Parse[&quot;Content Parser &amp;&lt;br/&gt;SimHash Near-Dedup&quot;]
+    Parse -- &quot;Unique HTML&quot; --&gt; Archive[(&quot;S3 / HDFS Web Archive&lt;br/&gt;(WARC Blobs)&quot;)]
+    Parse -- &quot;Extracted Outlinks&quot; --&gt; Filter[&quot;URL Canonicalizer +&lt;br/&gt;Spider-Trap Filter +&lt;br/&gt;Sharded RocksDB/Bloom URL Dedup&quot;]
+    Filter -- &quot;Unseen URLs&quot; --&gt; Frontier</div></div>
+<h3 id="4-senior-deep-dives">4. Senior Deep Dives<a class="anchor" href="#4-senior-deep-dives">#</a></h3>
+<ol><li><strong>The Mercator URL Frontier (Priority + Politeness Without Starvation!):</strong><ul><li>A single global FIFO queue either violates <strong>politeness</strong> (100 workers hit <code>example.com</code> simultaneously → IP banned!) or violates <strong>priority</strong> (low-value spam pages drown out high-PageRank news sites).</li><li><strong>Mercator Two-Layer Solution:</strong><ul><li><strong>Front Queues (<span class="math-inline">$F_1 \dots F_K$</span>):</strong> Classify URLs by priority/freshness (e.g., news homepage = High, deep blog archive = Low). A biased selector pulls more often from high-priority queues.</li><li><strong>Back Queues (<span class="math-inline">$B_1 \dots B_M$</span>):</strong> Each back queue holds URLs for <strong>strictly ONE hostname</strong> (<code>nytimes.com</code>), paired with a <strong>Min-Heap keyed by <code>next_allowed_fetch_time</code></strong>! After fetching 1 page from <code>nytimes.com</code>, re-insert its queue into the heap at <code>now + crawl_delay_ms</code> — <strong>mathematically guarantees politeness</strong> while keeping all 10,000 fetcher slots saturated across different hosts!</li></ul></li></ul></li><li><strong>Eliminating the DNS Resolution Bottleneck:</strong><ul><li>Standard OS <code>getaddrinfo()</code> is synchronous and blocks threads for 20–100ms! At 10K pages/sec, public DNS resolvers throttle you immediately.</li><li><strong>Fix:</strong> Run a dedicated <strong>local caching async DNS resolver</strong> (Unbound / CoreDNS) inside every crawler cluster with TTL caching and pinned IP pools!</li></ul></li><li><strong>Near-Duplicate Content Detection (SimHash — Avoiding 30% Boilerplate Waste!):</strong><ul><li>~29% of the web is duplicate or near-duplicate pages (same article with different ad banners or URL tracking params <code>?utm_source=...</code>). Exact MD5/SHA-256 misses 1-byte differences!</li><li><strong>Fix (Google&#x27;s SimHash):</strong> Tokenize page shingles → compute a <strong>64-bit SimHash fingerprint</strong> where near-identical documents differ in <strong><span class="math-inline">$\le 3$</span> bits (Hamming distance <span class="math-inline">$\le 3$</span>)</strong>. Split the 64-bit hash into <strong>4 × 16-bit bands</strong> (Pigeonhole Principle: if two hashes differ in <span class="math-inline">$\le 3$</span> bits, at least one 16-bit band matches <strong>identically</strong>!) → <span class="math-inline">$O(1)$</span> lookup across billions of documents!</li></ul></li><li><strong>URL Normalization &amp; Spider-Trap Defenses:</strong><ul><li>Canonicalize URLs before dedup (lowercase host, strip <code>#fragment</code>, sort query params, strip <code>utm_*</code> tracking params).</li><li>Block infinite <strong>Spider Traps</strong> (<code>/calendar/2026/12/28/next/next/...</code>, infinite session IDs, huge paths) via max URL length (<code>2048</code>), max path depth (<code>12</code>), max pages-per-domain quota, and repeating path-segment detection!</li></ul></li></ol>
+<hr />
+<h2 id="4-the-gauntlet-infrastructure-case-study-curveballs">4. The Gauntlet (Infrastructure Case-Study Curveballs)<a class="anchor" href="#4-the-gauntlet-infrastructure-case-study-curveballs">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-rate-limiter-handling-graphql-ai-endpoints-where-1-request-costs-1000x-another" data-srs-card="16-hld-infra-cases.html#question-1-rate-limiter-handling-graphql-ai-endpoints-where-1-request-costs-1000x-another"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Rate Limiter — Handling GraphQL / AI Endpoints Where 1 Request Costs 1,000x Another</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Stripe / Atlassian / OpenAI):</strong> <em>A flat &quot;100 requests/min&quot; rate limiter fails when one <code>/graphql</code> query fetches 1 field and another joins 50 tables (or one LLM prompt uses 100K tokens). How do you evolve the architecture?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Switch from <strong>Request Counting (RPM)</strong> to <strong>Cost-Based Token Buckets</strong>!</li><li>Compute query complexity score statically <em>before</em> execution (AST depth/field weight for GraphQL; <code>input_tokens + max_output_tokens</code> for LLMs), deduct <code>cost</code> permits atomically via Lua, and <strong>reconcile/refund</strong> the difference once actual execution cost is measured!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('16-hld-infra-cases.html#question-1-rate-limiter-handling-graphql-ai-endpoints-where-1-request-costs-1000x-another', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('16-hld-infra-cases.html#question-1-rate-limiter-handling-graphql-ai-endpoints-where-1-request-costs-1000x-another', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('16-hld-infra-cases.html#question-1-rate-limiter-handling-graphql-ai-endpoints-where-1-request-costs-1000x-another', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-job-scheduler-preventing-one-tenant-from-starving-everyone-else" data-srs-card="16-hld-infra-cases.html#question-2-job-scheduler-preventing-one-tenant-from-starving-everyone-else"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Job Scheduler — Preventing One Tenant From Starving Everyone Else</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian / AWS):</strong> <em>Tenant A schedules 2 million webhook jobs at 9:00 AM. Tenant B schedules 5 urgent password-reset emails at 9:00:01 AM. Under a shared FIFO queue, Tenant B waits 25 minutes. Fix it.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li>Separate <strong>SLA Priority Tiers</strong> (<code>P0: Auth/Transactional</code> vs. <code>P2: Bulk Webhooks</code>) into isolated queues + dedicated worker pools.</li><li>Within the same tier, apply <strong>Per-Tenant Concurrency Caps + Weighted Fair Queuing (Virtual Queues)</strong> — pull round-robin across active tenants (or use <strong>Shuffle Sharding</strong> across worker pools) so no single tenant can consume &gt;10% of shared worker capacity!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('16-hld-infra-cases.html#question-2-job-scheduler-preventing-one-tenant-from-starving-everyone-else', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('16-hld-infra-cases.html#question-2-job-scheduler-preventing-one-tenant-from-starving-everyone-else', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('16-hld-infra-cases.html#question-2-job-scheduler-preventing-one-tenant-from-starving-everyone-else', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-distributed-kv-store-read-latency-spikes-during-compaction" data-srs-card="16-hld-infra-cases.html#question-3-distributed-kv-store-read-latency-spikes-during-compaction"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Distributed KV Store — Read Latency Spikes During Compaction</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / ScyllaDB):</strong> <em>In your LSM-Tree KV store, p50 read latency is 2ms, but p99 spikes to 180ms every 10 minutes during SSTable compaction. How do you eliminate tail-latency spikes?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>I/O Rate-Limit Compaction</strong> (cap background compaction disk bandwidth to e.g. 20% of NVMe capacity so foreground reads stay prioritized!).</li><li><strong>Hedged Requests (Google &quot;Tail at Scale&quot; Technique!):</strong> If a read to Replica 1 hasn&#x27;t returned within <code>p95</code> (e.g., 8ms), send a speculative duplicate read to Replica 2 and take whichever finishes first! Adds only ~5% extra load while slashing p99 latency by <strong>50–80%</strong>!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('16-hld-infra-cases.html#question-3-distributed-kv-store-read-latency-spikes-during-compaction', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('16-hld-infra-cases.html#question-3-distributed-kv-store-read-latency-spikes-during-compaction', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('16-hld-infra-cases.html#question-3-distributed-kv-store-read-latency-spikes-during-compaction', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-autocomplete-supporting-mid-string-multi-word-fuzzy-matching" data-srs-card="16-hld-infra-cases.html#question-4-autocomplete-supporting-mid-string-multi-word-fuzzy-matching"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Autocomplete — Supporting Mid-String / Multi-Word Fuzzy Matching</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>A strict prefix Trie matches <code>&quot;macbook pro&quot;</code> when typing <code>&quot;mac&quot;</code>, but fails when a user types <code>&quot;pro&quot;</code> or <code>&quot;mabook&quot;</code> (typo). How do you extend it cleanly?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Multi-Word Matching:</strong> Index <strong>word suffixes</strong> (<code>&quot;pro&quot;</code> → <code>&quot;macbook pro&quot;</code>) OR use an Elasticsearch Edge-Ngram / Completion Suggester alongside the Trie.</li><li><strong>Typo Tolerance (<code>edit distance &lt;= 1</code>):</strong> Either run bounded <strong>Levenshtein Automaton DFS</strong> on the Trie (fast for distance 1!) or route 0-result prefix lookups to a secondary <strong>BK-Tree / Fuzzy Spellcheck</strong> fallback index!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('16-hld-infra-cases.html#question-4-autocomplete-supporting-mid-string-multi-word-fuzzy-matching', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('16-hld-infra-cases.html#question-4-autocomplete-supporting-mid-string-multi-word-fuzzy-matching', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('16-hld-infra-cases.html#question-4-autocomplete-supporting-mid-string-multi-word-fuzzy-matching', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-ad-click-analytics-one-idle-kafka-partition-froze-every-flink-window" data-srs-card="16-hld-infra-cases.html#question-5-ad-click-analytics-one-idle-kafka-partition-froze-every-flink-window"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Ad-Click Analytics — One Idle Kafka Partition Froze Every Flink Window!</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Confluent / Uber):</strong> <em>At 3:00 AM, traffic in a small region drops to zero so Kafka Partition #19 receives no events for 20 minutes. Suddenly, ALL 1-minute dashboards across the entire company stop updating! Why?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>A Flink operator&#x27;s global watermark equals <strong><code>min(watermark across ALL input partitions)</code></strong>! Because Partition #19 has no incoming events, its watermark stays frozen at <code>03:00:00</code>, holding back the global watermark for every downstream window!</li><li><strong>L5 Fix:</strong> Configure <strong>Source Idleness Detection</strong> (<code>WatermarkStrategy.withIdleness(Duration.ofSeconds(10))</code>). When a partition stays idle for &gt;10s, Flink temporarily marks it idle and excludes it from the global <code>min()</code> calculation until new events arrive!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('16-hld-infra-cases.html#question-5-ad-click-analytics-one-idle-kafka-partition-froze-every-flink-window', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('16-hld-infra-cases.html#question-5-ad-click-analytics-one-idle-kafka-partition-froze-every-flink-window', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('16-hld-infra-cases.html#question-5-ad-click-analytics-one-idle-kafka-partition-froze-every-flink-window', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-6-web-crawler-javascript-heavy-spas-malicious-infinite-tar-pits" data-srs-card="16-hld-infra-cases.html#question-6-web-crawler-javascript-heavy-spas-malicious-infinite-tar-pits"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 6</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Web Crawler — JavaScript-Heavy SPAs &amp; Malicious Infinite Tar-Pits</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Perplexity):</strong> <em>30% of modern sites return an empty <code>&lt;div id=&quot;root&quot;&gt;&lt;/div&gt;</code> unless JavaScript executes, AND a malicious domain streams 1 byte every 5 seconds forever to tie up your crawler threads. How do you handle both without tanking throughput?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Two-Tier Rendering Pipeline:</strong> Keep 90% of crawls on ultra-fast stateless HTTP/HTML fetchers (10K RPS/cluster). Route only pages detected as JS-shells (or whitelisted SPA domains) to a separate, heavily rate-limited <strong>Headless Chromium Pool</strong> (isolated in microVMs with strict 5s CPU/wall-clock timeouts and ad/tracker domain blocking!).</li><li><strong>Defending Against Slow-Loris / Tar-Pit Servers:</strong> Enforce <strong>BOTH</strong> per-read socket idle timeout (<code>3s</code>) AND an <strong>absolute total request deadline (<code>10s</code>)</strong> PLUS a <strong>max response body cap (<code>5 MB</code>)</strong> — aborting any slow-dripping connection immediately so fetch slots never starve!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('16-hld-infra-cases.html#question-6-web-crawler-javascript-heavy-spas-malicious-infinite-tar-pits', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('16-hld-infra-cases.html#question-6-web-crawler-javascript-heavy-spas-malicious-infinite-tar-pits', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('16-hld-infra-cases.html#question-6-web-crawler-javascript-heavy-spas-malicious-infinite-tar-pits', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-16-quick-reference-checklist">Chapter 16 Quick-Reference Checklist<a class="anchor" href="#chapter-16-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>In Rate Limiter HLD, do I combine Redis Lua scripts, Local Token Batching for hot keys, and explicit Fail-Open vs. Fail-Closed policies?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Job Scheduler HLD, do I use Time-Bucket Sharding + <code>SKIP LOCKED</code> + Lease Heartbeats + Fencing Tokens + Priority isolation?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Distributed KV HLD, can I articulate Gossip, Merkle Trees, Tombstone GC grace periods, and Hedged Requests?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Autocomplete HLD, do I separate the immutable lock-free serving Trie from the offline/streaming exponential-decay builder?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Real-Time Analytics HLD, can I explain Event-Time Watermarks, Late-Data Side Outputs, Idle-Partition Watermark Stalls, Chandy-Lamport Checkpoints, and 2-Stage Hot-Key Combine?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Web Crawler HLD, can I draw the Mercator Front/Back Politeness Frontier, Local Async DNS, 64-bit SimHash 4-band dedup, and Spider-Trap limits?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Rate Limiter (10M RPS):</strong> Sharded Redis + atomic Lua Sliding Counter + <strong>Local Envoy Token Batching</strong> for hot keys + Fail-Open (revenue) vs Fail-Closed (auth).</li><li><strong>Job Scheduler (100M/d):</strong> Minute time-bucket + salt sharding + <code>FOR UPDATE SKIP LOCKED</code> + Heartbeat Leases + <strong>Fencing Tokens</strong> + Priority Queues.</li><li><strong>Distributed KV &amp; Autocomplete:</strong> KV = Consistent Hash + VNodes + Gossip + Merkle Trees + <code>gc_grace_seconds</code> tombstones; Typeahead = immutable RAM Trie snapshots + CDN for 1–3 char prefixes.</li><li><strong>Ad-Click Flink &amp; Web Crawler:</strong> Flink = <strong>Event-Time Watermarks + Source Idleness + Late Side Outputs + Chandy-Lamport Checkpoints</strong>; Crawler = <strong>Mercator Front/Back Politeness Frontier + Local DNS + 64-bit SimHash (4×16b bands)</strong>.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="15-hld-building-blocks.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 15: Core Building Blocks</span></a>
+        <a class="pager-card next" href="17-hld-product-cases.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 17: Case Studies — Products</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#case-study-1-global-distributed-rate-limiter-10m-rps-edge-gateway">Case Study 1: Global Distributed Rate Limiter (10M RPS Edge Gateway)</a><a class="lvl-3" href="#1-scope-scale-math">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-api-contract-data-model">2. API Contract &amp; Data Model</a><a class="lvl-3" href="#3-high-level-architecture">3. High-Level Architecture</a><a class="lvl-3" href="#3-senior-deep-dives-where-l5-offers-are-won">3. Senior Deep Dives (Where L5 Offers Are Won)</a><a class="lvl-2" href="#case-study-2-distributed-job-scheduler-delayed-task-engine-100m-jobsday">Case Study 2: Distributed Job Scheduler &amp; Delayed Task Engine (100M Jobs/Day)</a><a class="lvl-3" href="#1-scope-scale-math-1">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-api-contract-partitioned-job-store-ddl">2. API Contract &amp; Partitioned Job Store DDL</a><a class="lvl-3" href="#3-high-level-architecture-1">3. High-Level Architecture</a><a class="lvl-3" href="#3-senior-deep-dives">3. Senior Deep Dives</a><a class="lvl-2" href="#case-study-3-distributed-key-value-store-dynamo-cassandra-vs-spanner-trade-offs">Case Study 3: Distributed Key-Value Store (Dynamo / Cassandra vs. Spanner Trade-Offs)</a><a class="lvl-3" href="#1-scope-core-decision">1. Scope &amp; Core Decision</a><a class="lvl-3" href="#2-api-contract-storage-schema-cassandra-dynamo-style">2. API Contract &amp; Storage Schema (Cassandra / Dynamo Style)</a><a class="lvl-3" href="#3-high-level-architecture-leaderless-dynamo-style-node-internals">3. High-Level Architecture (Leaderless Dynamo-Style Node Internals)</a><a class="lvl-3" href="#3-senior-deep-dives-1">3. Senior Deep Dives</a><a class="lvl-2" href="#case-study-4-global-search-autocomplete-typeahead-50-ms-p99">Case Study 4: Global Search Autocomplete / Typeahead (&lt; 50 ms p99)</a><a class="lvl-3" href="#1-scope-scale-math-2">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-api-contract-trie-snapshot-metadata-schema">2. API Contract &amp; Trie Snapshot Metadata Schema</a><a class="lvl-3" href="#3-high-level-architecture-decoupled-read-path-vs-offlinestreaming-build-path">3. High-Level Architecture (Decoupled Read Path vs. Offline/Streaming Build Path)</a><a class="lvl-3" href="#3-senior-deep-dives-2">3. Senior Deep Dives</a><a class="lvl-2" href="#case-study-5-real-time-ad-click-analytics-aggregation-pipeline-apache-flink-watermarks">Case Study 5: Real-Time Ad-Click Analytics &amp; Aggregation Pipeline (Apache Flink + Watermarks)</a><a class="lvl-3" href="#1-scope-scale-math-3">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-api-contract-olap-storage-ddl-clickhouse-pinot">2. API Contract &amp; OLAP Storage DDL (ClickHouse / Pinot)</a><a class="lvl-3" href="#3-high-level-architecture-2">3. High-Level Architecture</a><a class="lvl-3" href="#4-senior-deep-dives-where-l5-offers-are-won">4. Senior Deep Dives (Where L5 Offers Are Won)</a><a class="lvl-2" href="#case-study-6-distributed-web-crawler-10b-pagesmonth-mercator-architecture">Case Study 6: Distributed Web Crawler (10B Pages/Month — Mercator Architecture)</a><a class="lvl-3" href="#1-scope-scale-math-4">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-api-contract-crawl-frontier-metadata-ddls">2. API Contract &amp; Crawl Frontier / Metadata DDLs</a><a class="lvl-3" href="#3-high-level-architecture-mercator-frontier-design">3. High-Level Architecture (Mercator Frontier Design)</a><a class="lvl-3" href="#4-senior-deep-dives">4. Senior Deep Dives</a><a class="lvl-2" href="#4-the-gauntlet-infrastructure-case-study-curveballs">4. The Gauntlet (Infrastructure Case-Study Curveballs)</a><a class="lvl-3" href="#question-1-rate-limiter-handling-graphql-ai-endpoints-where-1-request-costs-1000x-another">Question 1: Rate Limiter — Handling GraphQL / AI Endpoints Where 1 Request Costs 1,000x Another</a><a class="lvl-3" href="#question-2-job-scheduler-preventing-one-tenant-from-starving-everyone-else">Question 2: Job Scheduler — Preventing One Tenant From Starving Everyone Else</a><a class="lvl-3" href="#question-3-distributed-kv-store-read-latency-spikes-during-compaction">Question 3: Distributed KV Store — Read Latency Spikes During Compaction</a><a class="lvl-3" href="#question-4-autocomplete-supporting-mid-string-multi-word-fuzzy-matching">Question 4: Autocomplete — Supporting Mid-String / Multi-Word Fuzzy Matching</a><a class="lvl-3" href="#question-5-ad-click-analytics-one-idle-kafka-partition-froze-every-flink-window">Question 5: Ad-Click Analytics — One Idle Kafka Partition Froze Every Flink Window!</a><a class="lvl-3" href="#question-6-web-crawler-javascript-heavy-spas-malicious-infinite-tar-pits">Question 6: Web Crawler — JavaScript-Heavy SPAs &amp; Malicious Infinite Tar-Pits</a><a class="lvl-3" href="#chapter-16-quick-reference-checklist">Chapter 16 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

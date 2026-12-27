@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 9: Dynamic Programming &amp; Greedy Proof Techniques — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part II</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link active" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">09</div>
+        <div class="chapter-kicker">◆ Part II • DSA: Pattern Mastery &amp; Practical Craft</div>
+        <h1>Chapter 9: Dynamic Programming &amp; Greedy Proof Techniques</h1>
+        <p class="chapter-epigraph"><em>&quot;Dynamic Programming is not black magic — it is simply DAG shortest/longest path over a well-defined state space. And Greedy is never a &#x27;vibe&#x27; — if you cannot prove it with a 2-sentence Exchange Argument, assume it&#x27;s wrong and fall back to DP.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~17 min read</span>
+          <span>•</span>
+          <span>3,694 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Microsoft L63</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> A single 50-character input string sent to a production Node.js regex validator (<code>(a+)+b</code>) froze an entire web tier for 45 seconds (<strong>ReDoS catastrophic backtracking</strong>, <span class="math-inline">$O(2^N)$</span>) — whereas a 15-line DP/NFA engine (Google RE2) runs in guaranteed <span class="math-inline">$O(M \cdot N)$</span>. Understanding Backtracking vs. DP vs. Greedy prevents outages and unlocks Google Hard rounds.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<p>DP and Greedy problems are Google&#x27;s and Microsoft&#x27;s favorite filter for algorithmic rigor. Many strong engineers freeze on DP because they try to leap straight to a cryptic 2D bottom-up table instead of deriving the state cleanly.</p>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Topic</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>DP Approach</strong></td><td style="text-align:left">Guesses a 2D array from memory; struggles when constraints shift slightly.</td><td style="text-align:left">Uses the <strong>5-Step Derivation</strong> (Plain-English State → Recurrence → Memoized Top-Down → Bottom-Up Tabulation → Rolling-Array Space Optimization) and reconstructs the actual solution path when asked!</td></tr><tr><td style="text-align:left"><strong>Greedy vs. DP</strong></td><td style="text-align:left">Applies Greedy optimistically (&quot;looks like sorting by biggest works&quot;) and fails on a hidden counterexample.</td><td style="text-align:left">Explicitly tests Greedy with a <strong>small adversarial counterexample</strong> first, and when Greedy <em>does</em> work, states a crisp <strong>Exchange Argument</strong> proof!</td></tr><tr><td style="text-align:left"><strong>State Explosion</strong></td><td style="text-align:left">Doesn&#x27;t check how many states <code>dp(i, j, k)</code> creates before coding.</td><td style="text-align:left">Multiplies state dimensions upfront (<code>N × M × K = 10^8</code> → too big!) and immediately looks for <strong>redundant state variables</strong> or <strong>state-value swapping</strong>!</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models<a class="anchor" href="#2-core-mechanics-mental-models">#</a></h2>
+<h3 id="21-the-5-step-senior-dp-derivation-framework">2.1 The 5-Step Senior DP Derivation Framework<a class="anchor" href="#21-the-5-step-senior-dp-derivation-framework">#</a></h3>
+<p>Never jump straight to bottom-up <code>dp[i][j]</code> loops in an interview unless the recurrence is trivial. Follow this systematic pipeline:</p>
+<ol><li><strong>Define the State in One Unambiguous Sentence:</strong><ul><li><em>Bad:</em> &quot;<code>dp[i][j]</code> is the answer for <code>i</code> and <code>j</code>.&quot;</li><li><em>Senior:</em> &quot;<code>dp(i, j)</code> = minimum edit operations to transform prefix <code>s1[0..i-1]</code> into <code>s2[0..j-1]</code>.&quot;</li><li><strong>Rule:</strong> Every variable that changes the <em>future</em> decisions must be in the state; nothing else!</li></ul></li><li><strong>Write the Recurrence (Choices) &amp; Base Cases:</strong> Enumerate all transitions out of <code>state</code>. Verify the transition graph is a <strong>DAG (no cycles!)</strong>.</li><li><strong>Compute Complexity Before Coding:</strong> <code>Time = (# of unique states) × (work per state)</code>.</li><li><strong>Code Clean Top-Down Memoization (<code>@lru_cache</code> / memo dict) OR Bottom-Up Tabulation:</strong><ul><li>Top-down is far less error-prone for complex recurrences (Tree DP, Bitmask DP, Interval DP) and only computes <em>reachable</em> states.</li><li>Bottom-up eliminates recursion stack overhead and unlocks <strong>Step 5</strong>.</li></ul></li><li><strong>Optimize Space (Rolling Array):</strong> If <code>dp[i]</code> only depends on <code>dp[i-1]</code>, drop the first dimension from <span class="math-inline">$O(N \cdot M)$</span> down to <strong><span class="math-inline">$O(M)$</span></strong> (or even <span class="math-inline">$O(1)$</span> for 1D state machines!).</li></ol>
+<hr />
+<h3 id="22-the-6-core-dp-archetypes-pattern-recognition-table">2.2 The 6 Core DP Archetypes (Pattern Recognition Table)<a class="anchor" href="#22-the-6-core-dp-archetypes-pattern-recognition-table">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Archetype</th><th style="text-align:left">Canonical State</th><th style="text-align:left">Key Insight / Loop Order</th><th style="text-align:left">Iconic Problems</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. Linear / State Machine</strong></td><td style="text-align:left"><code>dp[i][state]</code> (e.g., <code>HOLD</code>, <code>SOLD</code>, <code>COOLDOWN</code>)</td><td style="text-align:left">Often collapses to <strong><span class="math-inline">$O(1)$</span> space</strong> (just 2–3 variables!).</td><td style="text-align:left">House Robber, Stock Trading w/ Cooldown &amp; Fee, Decode Ways</td></tr><tr><td style="text-align:left"><strong>2. Two-Sequence / Grid</strong></td><td style="text-align:left"><code>dp[i][j]</code> for prefixes <code>A[:i], B[:j]</code></td><td style="text-align:left">Compare <code>A[i-1]</code> vs <code>B[j-1]</code> (match vs. insert/delete/replace).</td><td style="text-align:left">Edit Distance (Diff), LCS, Regex / Wildcard Matching</td></tr><tr><td style="text-align:left"><strong>3. Knapsack (0/1 vs Unbounded)</strong></td><td style="text-align:left"><code>dp[i][cap]</code> → rolling <code>dp[cap]</code></td><td style="text-align:left"><strong>0/1 Knapsack:</strong> iterate <code>cap</code> <strong>BACKWARDS</strong> (<code>W → w</code>) so each item is used once! <strong>Unbounded:</strong> iterate <code>cap</code> <strong>FORWARDS</strong> (<code>w → W</code>)!</td><td style="text-align:left">Partition Equal Subset Sum, Coin Change, Target Sum</td></tr><tr><td style="text-align:left"><strong>4. Interval DP</strong></td><td style="text-align:left"><code>dp[l][r]</code> = best answer on subarray <code>nums[l..r]</code></td><td style="text-align:left">Loop by <strong>interval length <code>len = 2..N</code></strong>; try every split point <code>k</code> in <code>[l..r]</code>. Think about the <strong>LAST</strong> action in <code>[l..r]</code>!</td><td style="text-align:left">Burst Balloons, Matrix Chain Multiplication, Minimum Cost to Cut a Stick</td></tr><tr><td style="text-align:left"><strong>5. Tree DP</strong></td><td style="text-align:left"><code>dfs(u) -&gt; (take_u, skip_u)</code></td><td style="text-align:left">Post-order DFS returning a small tuple of states per node!</td><td style="text-align:left">House Robber III, Binary Tree Cameras, Tree Re-Rooting</td></tr><tr><td style="text-align:left"><strong>6. Bitmask DP (<span class="math-inline">$N \le 20$</span>)</strong></td><td style="text-align:left"><code>dp[mask][last]</code></td><td style="text-align:left"><code>mask</code> is an integer bitset of visited/assigned items (<span class="math-inline">$2^N$</span> states).</td><td style="text-align:left">Traveling Salesperson (TSP), Partition to K Equal Subsets, Job Assignment</td></tr></tbody></table></div>
+<blockquote class="callout callout-gold"><div class="callout-tag">★ Interview Gold</div><p><strong>Golden Rule of 0/1 vs. Unbounded Knapsack (1D Space Optimization):</strong><br />- <strong>0/1 (use each item at most once):</strong> <code>for cap in range(target, weight - 1, -1):</code> <em>(Reverse order reads previous row&#x27;s untouched values!)</em><br />- <strong>Unbounded (unlimited copies):</strong> <code>for cap in range(weight, target + 1):</code> <em>(Forward order intentionally reuses updated values from the current item!)</em><br />- <strong>Combinations vs. Permutations (Coin Change 2 vs. Combination Sum IV):</strong><br />  - Outer loop = <code>coins</code>, Inner loop = <code>amount</code> → counts <strong>unique combinations</strong> (<code>1+2</code> same as <code>2+1</code>).<br />  - Outer loop = <code>amount</code>, Inner loop = <code>coins</code> → counts <strong>ordered permutations</strong> (<code>1+2</code> distinct from <code>2+1</code>).</p></blockquote>
+<hr />
+<h3 id="23-greedy-proofs-the-exchange-argument">2.3 Greedy Proofs — The Exchange Argument<a class="anchor" href="#23-greedy-proofs-the-exchange-argument">#</a></h3>
+<p>Before committing to a Greedy algorithm in an interview, run this 30-second sanity check:</p>
+<ol><li><strong>Try to BREAK it first!</strong> Test a tiny 3-element counterexample.<ul><li><em>Example (Coin Change):</em> Coins <code>[1, 3, 4]</code>, Target <code>6</code>. Greedy picks <code>4 + 1 + 1</code> (3 coins), while Optimal is <code>3 + 3</code> (2 coins) → <strong>Greedy FAILS → Use DP!</strong></li></ul></li><li><strong>If you can&#x27;t break it, prove it via the Exchange Argument:</strong><ul><li><em>&quot;Take any optimal solution <code>OPT</code> that differs from my Greedy choice <code>G</code>. Show that swapping <code>OPT</code>&#x27;s decision for <code>G</code> produces a valid solution that is <strong>at least as good</strong> as <code>OPT</code>.&quot;</em></li><li><em>Example (Max Non-Overlapping Intervals — Sort by <strong>Earliest End Time</strong>):</em> Suppose <code>OPT</code>&#x27;s first interval ends later than Greedy&#x27;s earliest-ending interval <code>g_1</code>. Replacing <code>OPT</code>&#x27;s first interval with <code>g_1</code> keeps the count equal (<code>1</code>) and leaves <strong>strictly more (or equal) remaining timeline</strong> for all subsequent intervals! Thus <code>g_1</code> is always part of an optimal solution.</li></ul></li></ol>
+<hr />
+<h3 id="24-backtracking-constraint-space-search-when-you-must-enumerate-all-valid-solutions">2.4 Backtracking &amp; Constraint-Space Search (When You Must Enumerate All Valid Solutions)<a class="anchor" href="#24-backtracking-constraint-space-search-when-you-must-enumerate-all-valid-solutions">#</a></h3>
+<p>When an interview prompt asks for <strong>&quot;all valid combinations / partitions / permutations / board placements&quot;</strong> (usually with <span class="math-inline">$N \le 15\text{–}20$</span>) rather than a single optimal scalar value, you are in <strong>Backtracking</strong> territory — DFS over an implicit <strong>Decision Tree</strong> with aggressive pruning!</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Paradigm</th><th style="text-align:left">Goal</th><th style="text-align:left">Overlapping Subproblems?</th><th style="text-align:left">Canonical Complexity</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Backtracking</strong></td><td style="text-align:left">Enumerate <strong>all</strong> valid solutions (or find 1 valid constraint assignment like Sudoku / N-Queens)</td><td style="text-align:left">No (each leaf is a distinct path)</td><td style="text-align:left"><span class="math-inline">$O(b^d)$</span> pruned heavily by constraints</td></tr><tr><td style="text-align:left"><strong>Dynamic Programming</strong></td><td style="text-align:left">Count / Min / Max over exponentially many paths</td><td style="text-align:left"><strong>Yes</strong> (memoization collapses tree into a DAG)</td><td style="text-align:left"><span class="math-inline">$O(\text{States} \times \text{Transitions})$</span></td></tr><tr><td style="text-align:left"><strong>Greedy</strong></td><td style="text-align:left">Single optimal choice per step with <strong>no</strong> backtracking</td><td style="text-align:left">N/A (proven via Exchange Argument)</td><td style="text-align:left"><span class="math-inline">$O(N \log N)$</span> or <span class="math-inline">$O(N)$</span></td></tr></tbody></table></div>
+<h4 id="the-4-senior-rules-of-bug-free-backtracking">The 4 Senior Rules of Bug-Free Backtracking<a class="anchor" href="#the-4-senior-rules-of-bug-free-backtracking">#</a></h4>
+<ol><li><strong>Choose → Explore → Unchoose (In-Place Mutation):</strong> Mutate <code>path.append(x)</code> / <code>used[i] = True</code>, recurse, then undo <code>path.pop()</code> / <code>used[i] = False</code> — avoids <span class="math-inline">$O(N)$</span> list-copying at every node and only snapshots <code>path[:]</code> at valid leaves!</li><li><strong>Duplicate Elimination Without a <code>set</code>:</strong> Sort the input first! Skip sibling duplicates at the <strong>same tree level</strong> using <strong><code>if i &gt; start and nums[i] == nums[i - 1]: continue</code></strong> (note: <code>i &gt; start</code>, NOT <code>i &gt; 0</code>, so you can still pick identical values at <em>deeper</em> levels!).</li><li><strong>Feasibility &amp; Upper-Bound Pruning:</strong> Break early when <code>remaining &lt; nums[i]</code> (since <code>nums</code> is sorted!), or use <strong>bitmasks</strong> (<code>cols</code>, <code>diag1</code>, <code>diag2</code>) for <span class="math-inline">$O(1)$</span> constraint checks instead of scanning rows/columns!</li><li><strong>Symmetry Breaking (Bin Packing / K-Subset Partition):</strong> Sort items <strong>descending</strong> (fail fast on large items!) and skip placing an item into two empty/equal-load buckets (<code>if buckets[b] == buckets[b - 1]: continue</code>) — often cuts runtime by <strong>1,000x</strong>!</li></ol>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def combination_sum_unique(candidates: list[int], target: int) -&gt; list[list[int]]:
+    &quot;&quot;&quot;All unique combinations summing to target (each element used at most once).&quot;&quot;&quot;
+    candidates.sort()
+    res: list[list[int]] = []
+    path: list[int] = []
+
+    def backtrack(start: int, rem: int) -&gt; None:
+        if rem == 0:
+            res.append(path[:])  # Snapshot ONLY at valid leaves!
+            return
+        for i in range(start, len(candidates)):
+            val = candidates[i]
+            if val &gt; rem:
+                break  # Sorted pruning: all subsequent candidates are even larger!
+            if i &gt; start and candidates[i] == candidates[i - 1]:
+                continue  # Skip sibling duplicates at the SAME recursion depth
+            path.append(val)
+            backtrack(i + 1, rem - val)
+            path.pop()
+
+    backtrack(0, target)
+    return res
+
+def count_n_queens_bitmask(n: int) -&gt; int:
+    &quot;&quot;&quot;Bitmask-pruned N-Queens: O(1) conflict checks per placement via bit ops.&quot;&quot;&quot;
+    full_mask = (1 &lt;&lt; n) - 1
+
+    def dfs(cols: int, d1: int, d2: int) -&gt; int:
+        if cols == full_mask:
+            return 1
+        total = 0
+        # Available safe columns in this row (1-bits = valid slots)
+        avail = full_mask &amp; ~(cols | d1 | d2)
+        while avail:
+            bit = avail &amp; -avail      # Pick lowest available column bit in O(1)
+            avail ^= bit              # Clear that bit
+            total += dfs(cols | bit, (d1 | bit) &lt;&lt; 1, (d2 | bit) &gt;&gt; 1)
+        return total
+
+    return dfs(0, 0, 0)</code></pre></div>
+<hr />
+<h2 id="3-worked-production-examples-code">3. Worked Production Examples &amp; Code<a class="anchor" href="#3-worked-production-examples-code">#</a></h2>
+<h3 id="example-1-edit-distance-reconstructing-the-actual-diff-space-optimized-vs-path-reconstruction">Example 1: Edit Distance + Reconstructing the Actual Diff (Space-Optimized vs. Path Reconstruction)<a class="anchor" href="#example-1-edit-distance-reconstructing-the-actual-diff-space-optimized-vs-path-reconstruction">#</a></h3>
+<p>A classic Senior twist: <em>&quot;Compute the minimum edits to turn <code>word1</code> into <code>word2</code> — and now <strong>return the actual sequence of operations</strong> (<code>KEEP</code>, <code>INSERT</code>, <code>DELETE</code>, <code>REPLACE</code>)!&quot;</em></p>
+<ul><li><strong>Key Senior Trade-Off to Vocalize:</strong> If we only need the <em>count</em>, we optimize space to <strong><span class="math-inline">$O(\min(M, N))$</span></strong> using a single rolling array. If we need <strong>full diff reconstruction</strong>, we keep the <span class="math-inline">$O(M \cdot N)$</span> table and backtrack from <code>(M, N)</code> to <code>(0, 0)</code> (or mention <strong>Hirschberg&#x27;s Algorithm</strong> for divide-and-conquer linear-space reconstruction in real <code>git diff</code> engines!).</li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def edit_distance_with_ops(a: str, b: str) -&gt; tuple[int, list[str]]:
+    m, n = len(a), len(b)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in range(m + 1):
+        dp[i][0] = i  # Delete all i chars of a
+    for j in range(n + 1):
+        dp[0][j] = j  # Insert all j chars of b
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(
+                    dp[i - 1][j],      # Delete a[i-1]
+                    dp[i][j - 1],      # Insert b[j-1]
+                    dp[i - 1][j - 1],  # Replace a[i-1] -&gt; b[j-1]
+                )
+
+    # Backtrack to reconstruct exact edit script
+    ops: list[str] = []
+    i, j = m, n
+    while i &gt; 0 or j &gt; 0:
+        if i &gt; 0 and j &gt; 0 and a[i - 1] == b[j - 1]:
+            ops.append(f&quot;KEEP &#x27;{a[i-1]}&#x27;&quot;)
+            i -= 1
+            j -= 1
+        elif i &gt; 0 and j &gt; 0 and dp[i][j] == dp[i - 1][j - 1] + 1:
+            ops.append(f&quot;REPLACE &#x27;{a[i-1]}&#x27; -&gt; &#x27;{b[j-1]}&#x27;&quot;)
+            i -= 1
+            j -= 1
+        elif i &gt; 0 and dp[i][j] == dp[i - 1][j] + 1:
+            ops.append(f&quot;DELETE &#x27;{a[i-1]}&#x27;&quot;)
+            i -= 1
+        else:
+            ops.append(f&quot;INSERT &#x27;{b[j-1]}&#x27;&quot;)
+            j -= 1
+
+    ops.reverse()
+    return dp[m][n], ops</code></pre></div>
+<hr />
+<h3 id="example-2-state-machine-dp-stock-trading-with-cooldown-on-time-o1-space">Example 2: State-Machine DP — Stock Trading With Cooldown (<span class="math-inline">$O(N)$</span> Time, <span class="math-inline">$O(1)$</span> Space)<a class="anchor" href="#example-2-state-machine-dp-stock-trading-with-cooldown-on-time-o1-space">#</a></h3>
+<p>Draw the state machine FIRST — the recurrence practically writes itself!</p>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="stateDiagram-v2
+    [*] --&gt; REST
+    REST --&gt; REST : Do nothing
+    REST --&gt; HOLD : Buy (-price)
+    HOLD --&gt; HOLD : Keep holding
+    HOLD --&gt; SOLD : Sell (+price)
+    SOLD --&gt; REST : Mandatory 1-day cooldown">stateDiagram-v2
+    [*] --&gt; REST
+    REST --&gt; REST : Do nothing
+    REST --&gt; HOLD : Buy (-price)
+    HOLD --&gt; HOLD : Keep holding
+    HOLD --&gt; SOLD : Sell (+price)
+    SOLD --&gt; REST : Mandatory 1-day cooldown</div></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def max_profit_with_cooldown(prices: list[int]) -&gt; int:
+    if len(prices) &lt; 2:
+        return 0
+
+    hold = -prices[0]  # Max profit ending day i holding a stock
+    sold = 0           # Max profit ending day i having JUST sold today
+    rest = 0           # Max profit ending day i resting (eligible to buy)
+
+    for price in prices[1:]:
+        prev_hold, prev_sold, prev_rest = hold, sold, rest
+        hold = max(prev_hold, prev_rest - price)
+        sold = prev_hold + price
+        rest = max(prev_rest, prev_sold)
+
+    return max(sold, rest)</code></pre></div>
+<ul><li>Notice how <strong>every stock variant</strong> (transaction fee, cooldown, at most <code>K</code> transactions) is just a minor tweak to this exact state machine!</li></ul>
+<hr />
+<h2 id="4-the-gauntlet-tier-1-interview-questions">4. The Gauntlet (Tier-1 Interview Questions)<a class="anchor" href="#4-the-gauntlet-tier-1-interview-questions">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-burst-balloons-interval-dp-thinking-in-reverse" data-srs-card="09-dp-and-greedy.html#question-1-burst-balloons-interval-dp-thinking-in-reverse"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Burst Balloons (Interval DP — Thinking in Reverse!)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google Hard):</strong> <em>Given <code>nums[i]</code> coins on balloon <code>i</code>, bursting balloon <code>i</code> earns <code>nums[i-1] * nums[i] * nums[i+1]</code> coins (out-of-bounds = <code>1</code>) and removes <code>i</code> so neighbors become adjacent. Find the maximum total coins.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>What the Interviewer Is Probing:</strong> Recognizing why thinking about the <strong>FIRST</strong> balloon to burst breaks subproblem independence (neighbors merge across the cut!), whereas thinking about the <strong>LAST</strong> balloon <code>k</code> to burst inside open interval <code>(l, r)</code> keeps left <code>(l, k)</code> and right <code>(k, r)</code> <strong>100% independent</strong>!</li><li><strong>Model L5 Walkthrough:</strong><ul><li>Pad <code>vals = [1] + nums + [1]</code>.</li><li>Define <code>dp[l][r]</code> = max coins from bursting all balloons strictly <strong>between</strong> <code>l</code> and <code>r</code>.</li><li>If <code>k</code> (<code>l &lt; k &lt; r</code>) is the <strong>last</strong> balloon burst in <code>(l, r)</code>, then when <code>k</code> bursts, all balloons inside <code>(l, k)</code> and <code>(k, r)</code> are already gone — so <code>k</code>&#x27;s neighbors are guaranteed to be <code>vals[l]</code> and <code>vals[r]</code>!</li><li>Transition: <code>dp[l][r] = max(dp[l][k] + vals[l]*vals[k]*vals[r] + dp[k][r] for k in range(l + 1, r))</code>.</li><li><strong>Complexity:</strong> <span class="math-inline">$O(N^3)$</span> time, <span class="math-inline">$O(N^2)$</span> space.</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def max_coins(nums: list[int]) -&gt; int:
+    vals = [1] + nums + [1]
+    n = len(vals)
+    dp = [[0] * n for _ in range(n)]
+
+    # Iterate by gap = r - l from 2 up to n - 1
+    for gap in range(2, n):
+        for l in range(0, n - gap):
+            r = l + gap
+            best = 0
+            for k in range(l + 1, r):
+                coins = dp[l][k] + vals[l] * vals[k] * vals[r] + dp[k][r]
+                if coins &gt; best:
+                    best = coins
+            dp[l][r] = best
+    return dp[0][n - 1]</code></pre></div>
+<p><strong>Dry-Run Trace (<code>nums = [3, 1, 5]</code> → <code>vals = [1, 3, 1, 5, 1]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">gap=2 (1 balloon inside):
+  dp[0][2]=1*3*1=3 | dp[1][3]=3*1*5=15 | dp[2][4]=1*5*1=5
+gap=3 (2 balloons inside):
+  dp[0][3] (balloons 3,1): k=1 -&gt; 0+1*3*5+15=30; k=2 -&gt; 3+1*1*5+0=8  =&gt; 30
+  dp[1][4] (balloons 1,5): k=2 -&gt; 0+3*1*1+5=8;  k=3 -&gt; 15+3*5*1+0=30 =&gt; 30
+gap=4 (all balloons):
+  dp[0][4]: k=1 -&gt; 0+1*3*1+30=33; k=2 -&gt; 3+1*1*1+5=9; k=3 -&gt; 30+1*5*1+0=35 =&gt; 35!</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('09-dp-and-greedy.html#question-1-burst-balloons-interval-dp-thinking-in-reverse', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('09-dp-and-greedy.html#question-1-burst-balloons-interval-dp-thinking-in-reverse', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('09-dp-and-greedy.html#question-1-burst-balloons-interval-dp-thinking-in-reverse', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-longest-increasing-subsequence-lis-from-on2-dp-to-on-log-n-patience-sorting" data-srs-card="09-dp-and-greedy.html#question-2-longest-increasing-subsequence-lis-from-on2-dp-to-on-log-n-patience-sorting"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Longest Increasing Subsequence (LIS) — From <span class="math-inline">$O(N^2)$</span> DP to <span class="math-inline">$O(N \log N)$</span> Patience Sorting</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Microsoft / Meta / Google):</strong> <em>Find the length of the longest strictly increasing subsequence of <code>nums</code> (<span class="math-inline">$N \le 10^5$</span>).</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Standard DP <code>dp[i] = 1 + max(dp[j] for j &lt; i if nums[j] &lt; nums[i])</code> is <span class="math-inline">$O(N^2)$</span> — times out at <span class="math-inline">$N = 10^5$</span>!</li><li><strong>Greedy + Binary Search (<span class="math-inline">$O(N \log N)$</span>):</strong> Maintain an array <code>tails</code>, where <code>tails[k]</code> = the <strong>smallest possible ending value</strong> of any increasing subsequence of length <code>k + 1</code>.</li><li><code>tails</code> is guaranteed strictly sorted! For each <code>x</code> in <code>nums</code>, binary-search (<code>bisect_left</code>) the first index <code>idx</code> where <code>tails[idx] &gt;= x</code>:<ul><li>If <code>idx == len(tails)</code>, append <code>x</code> (we extended the LIS!).</li><li>Else replace <code>tails[idx] = x</code> (smaller tail makes future extensions strictly easier — classic Exchange Argument!).</li></ul></li><li><strong>Crucial Clarification:</strong> <code>tails</code> has the exact <strong>length</strong> of the LIS, though its final contents may not be a valid subsequence itself (to reconstruct the actual LIS, store <code>parent[i]</code> pointers alongside <code>tail_indices</code>!).</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from bisect import bisect_left
+
+def length_of_lis(nums: list[int]) -&gt; int:
+    tails: list[int] = []
+    for x in nums:
+        idx = bisect_left(tails, x)  # Use bisect_right for non-decreasing subsequence
+        if idx == len(tails):
+            tails.append(x)
+        else:
+            tails[idx] = x
+    return len(tails)</code></pre></div>
+<p><strong>Dry-Run Trace (<code>nums = [10, 9, 2, 5, 3, 7, 101, 18]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">x=10 -&gt; tails=[10]
+x= 9 -&gt; idx=0 -&gt; tails=[9]
+x= 2 -&gt; idx=0 -&gt; tails=[2]
+x= 5 -&gt; idx=1 -&gt; tails=[2, 5]
+x= 3 -&gt; idx=1 -&gt; tails=[2, 3]         (better length-2 tail: 3 &lt; 5!)
+x= 7 -&gt; idx=2 -&gt; tails=[2, 3, 7]
+x=101-&gt; idx=3 -&gt; tails=[2, 3, 7, 101]
+x=18 -&gt; idx=3 -&gt; tails=[2, 3, 7, 18]  -&gt; LIS length = 4!</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('09-dp-and-greedy.html#question-2-longest-increasing-subsequence-lis-from-on2-dp-to-on-log-n-patience-sorting', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('09-dp-and-greedy.html#question-2-longest-increasing-subsequence-lis-from-on2-dp-to-on-log-n-patience-sorting', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('09-dp-and-greedy.html#question-2-longest-increasing-subsequence-lis-from-on2-dp-to-on-log-n-patience-sorting', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-task-scheduler-with-cooldowns-greedy-proof-on-math" data-srs-card="09-dp-and-greedy.html#question-3-task-scheduler-with-cooldowns-greedy-proof-on-math"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Task Scheduler With Cooldowns (Greedy Proof + <span class="math-inline">$O(N)$</span> Math)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Meta / Amazon / Atlassian):</strong> <em>Given CPU tasks <code>[&#x27;A&#x27;,&#x27;A&#x27;,&#x27;A&#x27;,&#x27;B&#x27;,&#x27;B&#x27;,&#x27;B&#x27;]</code> and cooldown <code>n</code> between identical tasks, find the minimum CPU intervals required.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Method 1 (Simulation via Max-Heap + Cooldown Queue):</strong> Always schedule the remaining task with the <strong>highest frequency</strong> (Exchange Argument: delaying the bottleneck task can only stretch total completion time!). <strong><span class="math-inline">$O(T \log 26) = O(T)$</span></strong>.</li><li><strong>Method 2 (Closed-Form <span class="math-inline">$O(N)$</span> Math — Pure Elegance!):</strong><ul><li>Let <code>f_max</code> = highest task frequency, and <code>count_max</code> = how many tasks tie for <code>f_max</code>.</li><li>Frame <code>f_max - 1</code> chunks of length <code>(n + 1)</code> anchored by the most frequent task, plus the final row of <code>count_max</code> tied tasks: $$\text{min\_slots} = (f_{\max} - 1) \times (n + 1) + \text{count}_{\max}$$</li><li>If there are so many other tasks that no idle slots are needed, the answer is simply <code>len(tasks)</code>.</li><li>Final Answer: <strong><code>max(len(tasks), (f_max - 1) * (n + 1) + count_max)</code></strong>!</li></ul></li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import Counter
+
+def least_interval(tasks: list[str], n: int) -&gt; int:
+    freq = Counter(tasks)
+    f_max = max(freq.values())
+    count_max = sum(1 for c in freq.values() if c == f_max)
+    framed = (f_max - 1) * (n + 1) + count_max
+    return max(len(tasks), framed)</code></pre></div>
+<p><strong>Dry-Run Trace (<code>tasks = [&quot;A&quot;,&quot;A&quot;,&quot;A&quot;,&quot;B&quot;,&quot;B&quot;,&quot;B&quot;], n = 2</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">freq = {&#x27;A&#x27;: 3, &#x27;B&#x27;: 3} -&gt; f_max = 3, count_max = 2
+Frames: [A, B, idle] | [A, B, idle] | [A, B]
+framed = (3 - 1) * (2 + 1) + 2 = 2 * 3 + 2 = 8
+Result: max(6, 8) = 8 intervals!</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('09-dp-and-greedy.html#question-3-task-scheduler-with-cooldowns-greedy-proof-on-math', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('09-dp-and-greedy.html#question-3-task-scheduler-with-cooldowns-greedy-proof-on-math', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('09-dp-and-greedy.html#question-3-task-scheduler-with-cooldowns-greedy-proof-on-math', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-jump-game-ii-implicit-bfs-greedy-frontier-in-on" data-srs-card="09-dp-and-greedy.html#question-4-jump-game-ii-implicit-bfs-greedy-frontier-in-on"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Jump Game II (Implicit BFS / Greedy Frontier in <span class="math-inline">$O(N)$</span>)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>Given <code>nums[i]</code> = max jump length from index <code>i</code>, find the minimum number of jumps to reach <code>N - 1</code>.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Don&#x27;t write <span class="math-inline">$O(N^2)$</span> DP! Recognize this as <strong>Level-Order BFS on a 1D array</strong> where each &quot;BFS level&quot; is a contiguous range <code>[curr_start, curr_end]</code>:<ul><li>Track <code>farthest = max(farthest, i + nums[i])</code> as <code>i</code> scans through <code>curr_end</code>.</li><li>When <code>i == curr_end</code>, increment <code>jumps += 1</code> and advance <code>curr_end = farthest</code>!</li></ul></li><li><strong>Complexity:</strong> <strong><span class="math-inline">$O(N)$</span> time, <span class="math-inline">$O(1)$</span> space!</strong></li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def jump_min_steps(nums: list[int]) -&gt; int:
+    jumps = 0
+    curr_end = 0
+    farthest = 0
+    # Stop at len(nums) - 2: once curr_end reaches/passes len(nums) - 1 we&#x27;re done!
+    for i in range(len(nums) - 1):
+        farthest = max(farthest, i + nums[i])
+        if i == curr_end:
+            jumps += 1
+            curr_end = farthest
+            if curr_end &gt;= len(nums) - 1:
+                break
+    return jumps</code></pre></div>
+<p><strong>Dry-Run Trace (<code>nums = [2, 3, 1, 1, 4]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Init: jumps=0, curr_end=0, farthest=0
+i=0 (val=2): farthest=max(0, 0+2)=2; i==curr_end(0) -&gt; jumps=1, curr_end=2
+i=1 (val=3): farthest=max(2, 1+3)=4; i!=curr_end(2)
+i=2 (val=1): farthest=max(4, 2+1)=4; i==curr_end(2) -&gt; jumps=2, curr_end=4 &gt;= 4 -&gt; break!
+Result: 2 jumps (index 0 -&gt; 1 -&gt; 4)!</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('09-dp-and-greedy.html#question-4-jump-game-ii-implicit-bfs-greedy-frontier-in-on', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('09-dp-and-greedy.html#question-4-jump-game-ii-implicit-bfs-greedy-frontier-in-on', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('09-dp-and-greedy.html#question-4-jump-game-ii-implicit-bfs-greedy-frontier-in-on', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-regular-expression-matching-and" data-srs-card="09-dp-and-greedy.html#question-5-regular-expression-matching-and"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Regular Expression Matching (<code>.</code> and <code>*</code>)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Meta / Stripe):</strong> <em>Implement regex matching supporting <code>.</code> (any single char) and <code>*</code> (zero or more of the preceding element) matching the entire string.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>State: <code>dp(i, j)</code> = does <code>s[i:]</code> match <code>p[j:]</code>?</li><li><code>first_match = (i &lt; len(s)) and (p[j] in (s[i], &#x27;.&#x27;))</code>.</li><li><strong>Key Branching When <code>j + 1 &lt; len(p) and p[j + 1] == &#x27;*&#x27;</code>:</strong><ol><li><strong>Zero occurrences:</strong> <code>dp(i, j + 2)</code> (skip <code>x*</code> entirely!)</li><li><strong>One or more occurrences:</strong> <code>first_match and dp(i + 1, j)</code> (consume <code>s[i]</code>, keep <code>x*</code> active!)</li></ol></li><li>Else: <code>first_match and dp(i + 1, j + 1)</code>.</li><li><strong>Complexity:</strong> <span class="math-inline">$O(M \cdot N)$</span> time &amp; space (or <span class="math-inline">$O(N)$</span> space bottom-up).</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from functools import lru_cache
+
+def is_regex_match(s: str, p: str) -&gt; bool:
+    m, n = len(s), len(p)
+
+    @lru_cache(maxsize=None)
+    def dp(i: int, j: int) -&gt; bool:
+        if j == n:
+            return i == m
+        first_match = i &lt; m and p[j] in (s[i], &quot;.&quot;)
+        if j + 1 &lt; n and p[j + 1] == &quot;*&quot;:
+            # Branch 1: zero copies of p[j] | Branch 2: consume one s[i] and keep p[j]*
+            return dp(i, j + 2) or (first_match and dp(i + 1, j))
+        return first_match and dp(i + 1, j + 1)
+
+    return dp(0, 0)</code></pre></div>
+<p><strong>Dry-Run Trace (<code>s = &quot;aab&quot;, p = &quot;c*a*b&quot;</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">dp(0,0) [s=&quot;aab&quot;, p=&quot;c*a*b&quot;]: p[1]==&#x27;*&#x27;, first_match(&#x27;a&#x27;==&#x27;c&#x27;)=False -&gt; skip c* -&gt; dp(0,2)
+dp(0,2) [s=&quot;aab&quot;, p=&quot;a*b&quot;]:   p[3]==&#x27;*&#x27;, first_match(&#x27;a&#x27;==&#x27;a&#x27;)=True  -&gt; try consume -&gt; dp(1,2)
+dp(1,2) [s=&quot;ab&quot;,  p=&quot;a*b&quot;]:   first_match(&#x27;a&#x27;==&#x27;a&#x27;)=True             -&gt; consume -&gt; dp(2,2)
+dp(2,2) [s=&quot;b&quot;,   p=&quot;a*b&quot;]:   first_match(&#x27;b&#x27;==&#x27;a&#x27;)=False            -&gt; skip a* -&gt; dp(2,4)
+dp(2,4) [s=&quot;b&quot;,   p=&quot;b&quot;]:     first_match(&#x27;b&#x27;==&#x27;b&#x27;)=True             -&gt; dp(3,5) == True!</code></pre></div></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Follow-Up (Production Security — ReDoS):</strong> Mention <strong>ReDoS (Catastrophic Backtracking)</strong>! Naive backtracking regex engines without memoization (like Python&#x27;s default <code>re</code> or JS <code>RegExp</code> on <code>(a+)+b</code>) run in <strong><span class="math-inline">$O(2^N)$</span></strong> and allow 50-byte inputs to freeze production servers — whereas DP / NFA engines (<strong>Google RE2</strong>, Go <code>regexp</code>, Rust <code>regex</code>) guarantee linear <span class="math-inline">$O(M \cdot N)$</span> time!</li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('09-dp-and-greedy.html#question-5-regular-expression-matching-and', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('09-dp-and-greedy.html#question-5-regular-expression-matching-and', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('09-dp-and-greedy.html#question-5-regular-expression-matching-and', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-9-quick-reference-checklist">Chapter 9 Quick-Reference Checklist<a class="anchor" href="#chapter-9-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Do I always define <code>dp(state)</code> in one crystal-clear English sentence before writing transitions?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I know the loop direction difference between 0/1 Knapsack (backwards) and Unbounded Knapsack (forwards)?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Before writing Greedy, do I try a 3-element counterexample AND check if an Exchange Argument holds?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Backtracking, do I mutate/unchoose in-place, sort for sibling deduplication (<code>i &gt; start</code>), and prune early?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I optimize space with rolling arrays AND reconstruct the actual solution path when asked?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>5-Step DP Derivation:</strong> 1-sentence state → DAG recurrence + base cases → check <code>States × Work</code> → Top-Down memo or Bottom-Up → rolling-array space optimization (or backtrack table for path!).</li><li><strong>Knapsack Loop Law:</strong> <strong>0/1 Knapsack</strong> iterates <code>cap</code> <strong>backwards</strong> (<code>W → w</code>); <strong>Unbounded</strong> iterates <strong>forwards</strong> (<code>w → W</code>). Outer=<code>coins</code> counts combinations; outer=<code>amount</code> counts permutations!</li><li><strong>Interval DP &amp; LIS:</strong> For Burst Balloons, choose the <strong>LAST</strong> action <code>k</code> in <code>(l, r)</code> so subproblems stay independent; for <span class="math-inline">$O(N \log N)$</span> LIS, binary-search <code>tails</code> with <code>bisect_left</code>.</li><li><strong>Greedy &amp; Backtracking:</strong> Never trust Greedy without a <strong>counterexample check + Exchange Argument</strong>; in Backtracking, mutate/unchoose in-place, sort + skip sibling dupes (<code>i &gt; start and a[i]==a[i-1]</code>), and prune with bitmasks.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="08-graphs-at-scale.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 8: Graphs at Scale</span></a>
+        <a class="pager-card next" href="10-practical-coding-pr-review.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 10: Practical Coding &amp; PR Review</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models</a><a class="lvl-3" href="#21-the-5-step-senior-dp-derivation-framework">2.1 The 5-Step Senior DP Derivation Framework</a><a class="lvl-3" href="#22-the-6-core-dp-archetypes-pattern-recognition-table">2.2 The 6 Core DP Archetypes (Pattern Recognition Table)</a><a class="lvl-3" href="#23-greedy-proofs-the-exchange-argument">2.3 Greedy Proofs — The Exchange Argument</a><a class="lvl-3" href="#24-backtracking-constraint-space-search-when-you-must-enumerate-all-valid-solutions">2.4 Backtracking &amp; Constraint-Space Search (When You Must Enumerate All Valid Solutions)</a><a class="lvl-2" href="#3-worked-production-examples-code">3. Worked Production Examples &amp; Code</a><a class="lvl-3" href="#example-1-edit-distance-reconstructing-the-actual-diff-space-optimized-vs-path-reconstruction">Example 1: Edit Distance + Reconstructing the Actual Diff (Space-Optimized vs. Path Reconstruction)</a><a class="lvl-3" href="#example-2-state-machine-dp-stock-trading-with-cooldown-on-time-o1-space">Example 2: State-Machine DP — Stock Trading With Cooldown ($O(N)$ Time, $O(1)$ Space)</a><a class="lvl-2" href="#4-the-gauntlet-tier-1-interview-questions">4. The Gauntlet (Tier-1 Interview Questions)</a><a class="lvl-3" href="#question-1-burst-balloons-interval-dp-thinking-in-reverse">Question 1: Burst Balloons (Interval DP — Thinking in Reverse!)</a><a class="lvl-3" href="#question-2-longest-increasing-subsequence-lis-from-on2-dp-to-on-log-n-patience-sorting">Question 2: Longest Increasing Subsequence (LIS) — From $O(N^2)$ DP to $O(N \log N)$ Patience Sorting</a><a class="lvl-3" href="#question-3-task-scheduler-with-cooldowns-greedy-proof-on-math">Question 3: Task Scheduler With Cooldowns (Greedy Proof + $O(N)$ Math)</a><a class="lvl-3" href="#question-4-jump-game-ii-implicit-bfs-greedy-frontier-in-on">Question 4: Jump Game II (Implicit BFS / Greedy Frontier in $O(N)$)</a><a class="lvl-3" href="#question-5-regular-expression-matching-and">Question 5: Regular Expression Matching (. and )</a><a class="lvl-3" href="#chapter-9-quick-reference-checklist">Chapter 9 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

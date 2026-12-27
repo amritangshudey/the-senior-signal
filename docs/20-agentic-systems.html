@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 20: Agentic Systems, Tool Use, Memory &amp; Sandboxing — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part V</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link active" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">20</div>
+        <div class="chapter-kicker">◆ Part V • AI Systems, LLMs &amp; Agentic Architecture</div>
+        <h1>Chapter 20: Agentic Systems, Tool Use, Memory &amp; Sandboxing</h1>
+        <p class="chapter-epigraph"><em>&quot;A toy AI agent is a 10-line <code>while True</code> loop calling tools until it gets lucky or burns $40 in an infinite retry storm. A production Tier-1 agent is a <strong>durable, budgeted, checkpointed distributed state machine</strong> running untrusted code inside microVMs with strict least-privilege tool governance.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~12 min read</span>
+          <span>•</span>
+          <span>2,593 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Atlassian P40</span><span class="company-pill">Meta E5</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> An autonomous support agent entered a retry loop calling a flaky Jira tool 140 times in 4 minutes, burning $38 in Frontier tokens and creating 140 duplicate P0 incidents before anyone noticed. In 2026 interviews, production agents are judged on <strong>bounded loops, durability, idempotent tools, and microVM isolation</strong>.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Topic</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Agent Pattern Choice</strong></td><td style="text-align:left">Immediately builds a 6-agent &quot;autonomous crew&quot; for every problem.</td><td style="text-align:left">Picks the <strong>simplest deterministic pattern that works</strong> (Workflow → Single ReAct → Plan-and-Execute → Orchestrator-Worker only when context isolation or parallelism genuinely demands it!).</td></tr><tr><td style="text-align:left"><strong>Tool Execution &amp; Reliability</strong></td><td style="text-align:left">Runs tools blindly in-process with no retries, no idempotency, and raw megabyte outputs stuffed into context.</td><td style="text-align:left">Designs <strong>MCP-standardized, idempotent tools</strong>, enforces output truncation, separates read-only vs. destructive <strong>Human-in-the-Loop approval gates</strong>, and bounds loops with <strong>step/token/time circuit breakers</strong>.</td></tr><tr><td style="text-align:left"><strong>Long-Running Resilience</strong></td><td style="text-align:left">Holds agent loop state in memory inside an HTTP request handler (pod restart loses 8 minutes of work!).</td><td style="text-align:left">Uses <strong>Durable Execution (Temporal / Event-Sourced Checkpoints)</strong> so crashes or 4-hour human approval pauses resume cleanly from Step <span class="math-inline">$K$</span> with zero duplicate side effects!</td></tr><tr><td style="text-align:left"><strong>Code Execution Security</strong></td><td style="text-align:left">Runs AI-generated Python/bash inside <code>exec()</code> or a standard Docker container.</td><td style="text-align:left">Explains why shared-kernel Docker is unsafe against untrusted code → isolates execution in <strong>Firecracker MicroVMs / gVisor</strong> with warm snapshot pools (<code>&lt; 150ms</code> boot) and default-deny network egress!</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models<a class="anchor" href="#2-core-mechanics-mental-models">#</a></h2>
+<h3 id="21-the-agentic-architecture-spectrum-choose-simplicity-first">2.1 The Agentic Architecture Spectrum (Choose Simplicity First!)<a class="anchor" href="#21-the-agentic-architecture-spectrum-choose-simplicity-first">#</a></h3>
+<p>Every extra autonomous hop <strong>multiplies latency, token cost, and compounding error probability</strong> (<span class="math-inline">$0.95^{10} = 59.8\%$</span> end-to-end reliability!). Always start at the left and move right <em>only</em> when ambiguity requires it:</p>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    L1[&quot;1. Deterministic Workflow&lt;br/&gt;Fixed DAG of LLM + Code steps&lt;br/&gt;(Highest reliability, lowest cost)&quot;] --&gt; L2[&quot;2. Single ReAct Agent&lt;br/&gt;Reason → Tool → Observe loop&lt;br/&gt;(Capped steps/tokens/wall-time)&quot;]
+    L2 --&gt; L3[&quot;3. Plan-and-Execute&lt;br/&gt;Frontier Planner emits DAG →&lt;br/&gt;Fast/cheap workers run steps&quot;]
+    L3 --&gt; L4[&quot;4. Orchestrator-Worker&lt;br/&gt;Parallel isolated subagents&lt;br/&gt;(Subagents return clean summaries&lt;br/&gt;so main context stays pristine!)&quot;]">flowchart LR
+    L1[&quot;1. Deterministic Workflow&lt;br/&gt;Fixed DAG of LLM + Code steps&lt;br/&gt;(Highest reliability, lowest cost)&quot;] --&gt; L2[&quot;2. Single ReAct Agent&lt;br/&gt;Reason → Tool → Observe loop&lt;br/&gt;(Capped steps/tokens/wall-time)&quot;]
+    L2 --&gt; L3[&quot;3. Plan-and-Execute&lt;br/&gt;Frontier Planner emits DAG →&lt;br/&gt;Fast/cheap workers run steps&quot;]
+    L3 --&gt; L4[&quot;4. Orchestrator-Worker&lt;br/&gt;Parallel isolated subagents&lt;br/&gt;(Subagents return clean summaries&lt;br/&gt;so main context stays pristine!)&quot;]</div></div>
+<ul><li><strong>When Multi-Agent / Subagents ACTUALLY Make Engineering Sense:</strong><ol><li><strong>Context Window Hygiene (Biggest Real-World Reason!):</strong> Searching 40 files in a repo burns 80K tokens of messy grep/file noise. Delegating research to a subagent isolates those 80K messy tokens in the subagent&#x27;s disposable context; the subagent returns a crisp 500-token summary to the parent!</li><li><strong>Parallel Fan-Out:</strong> Auditing 5 microservices or running 3 independent review lenses (Security, Concurrency, Performance) concurrently cuts wall-clock latency by 3–5×!</li><li><strong>Privilege Isolation:</strong> A read-only researcher subagent has zero write/deploy credentials, limiting blast radius if it reads untrusted web content!</li></ol></li></ul>
+<hr />
+<h3 id="22-tool-calling-mcp-model-context-protocol-idempotency">2.2 Tool Calling, MCP (Model Context Protocol) &amp; Idempotency<a class="anchor" href="#22-tool-calling-mcp-model-context-protocol-idempotency">#</a></h3>
+<div class="widget-mount" data-widget="agent-tracer"></div>
+<p><strong>MCP (Model Context Protocol)</strong> has become the universal USB-C standard connecting AI hosts/agents to external tools, databases, and resources via structured JSON-RPC schemas (local <code>stdio</code> or remote Streamable HTTP + OAuth2).</p>
+<h4 id="5-senior-rules-for-production-agent-tools">5 Senior Rules for Production Agent Tools<a class="anchor" href="#5-senior-rules-for-production-agent-tools">#</a></h4>
+<ol><li><strong>Dynamic / Progressive Tool Discovery (Stop Prompt Bloat!):</strong> Stuffing 150 raw MCP tool schemas into every prompt burns ~30,000 input tokens <em>before the user even says hello</em> AND degrades tool-selection accuracy! Expose a small core set + a <code>search_tools(query)</code> meta-tool (or group tools by task phase) to load schemas lazily.</li><li><strong>Idempotency Keys on Every Mutating Tool:</strong> If an agent calls <code>create_jira_issue</code> or <code>send_slack_message</code> and the network times out, the retry MUST pass a deterministic <code>idempotency_key = hash(run_id, step_index, tool_name)</code> so the agent never spams 4 duplicate tickets!</li><li><strong>Strict Output Truncation &amp; Spill-to-Artifact:</strong> Never return a raw 2 MB <code>kubectl logs</code> dump directly into the LLM message array! Truncate inline output to e.g. 4–8 KB (head + tail), save the full output to a scratch file/blob, and tell the model: <em>&quot;[Truncated: 48,210 lines saved to <code>/scratch/step4.log</code>; use grep/read_range to inspect.]&quot;</em></li><li><strong>Actionable Error Messages:</strong> Returning <code>Error: 400</code> makes an agent blindly repeat the exact same broken call 5 times! Return self-correcting errors: <code>&quot;Error: &#x27;start_date&#x27; must be ISO-8601 YYYY-MM-DD (got &#x27;12/27/26&#x27;).&quot;</code></li><li><strong>Risk-Tiered Tool Governance:</strong> Tag every tool as <code>READ_ONLY</code>, <code>REVERSIBLE_WRITE</code>, or <code>DESTRUCTIVE_EXTERNAL</code>. Automatically pause the workflow and request <strong>Human-in-the-Loop (HITL)</strong> approval before executing destructive tools!</li></ol>
+<hr />
+<h3 id="23-memory-architecture-context-window-compaction">2.3 Memory Architecture &amp; Context Window Compaction<a class="anchor" href="#23-memory-architecture-context-window-compaction">#</a></h3>
+<p>Even with 200K–1M token context windows, <strong>accuracy degrades (&quot;context rot&quot;) and latency/cost explode</strong> as raw conversation history grows past 40–60 turns!</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">diagram / layout</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-plaintext ascii-art">┌─────────────────────────────────────────────────────────────────────────┐
+│                    AGENT MEMORY HIERARCHY                               │
+├──────────────────────┬──────────────────────────────────────────────────┤
+│ 1. Working Memory    │ Active system prompt + recent turns + tool logs. │
+│    (In-Context RAM)  │ Managed via COMPACTION when tokens &gt; 75% budget! │
+├──────────────────────┼──────────────────────────────────────────────────┤
+│ 2. Durable Run State │ Checkpointed step log in Postgres/Temporal.      │
+│    (Crash Recovery)  │ Survives pod restarts &amp; multi-hour HITL pauses!  │
+├──────────────────────┼──────────────────────────────────────────────────┤
+│ 3. Long-Term Memory  │ Cross-session user prefs &amp; verified facts stored │
+│    (Episodic DB/RAG) │ with provenance, TTL, and conflict resolution.   │
+└──────────────────────┴──────────────────────────────────────────────────┘</code></pre></div>
+<h4 id="how-senior-context-compaction-works-without-losing-critical-facts">How Senior Context Compaction Works Without Losing Critical Facts<a class="anchor" href="#how-senior-context-compaction-works-without-losing-critical-facts">#</a></h4>
+<p>When active context hits e.g. 75% of target budget:</p>
+<ol><li><strong>Prune Old Raw Tool Outputs First (Cheapest Win!):</strong> Keep the tool call + a 1-line summary of Step 3&#x27;s 500-line file read while dropping raw file contents from 15 turns ago!</li><li><strong>Structured Rolling Summary:</strong> Summarize older turns into a strict schema (<code>Goal</code>, <code>Confirmed Facts &amp; File Paths</code>, <code>Decisions Made</code>, <code>Open Todos</code>, <code>Errors Already Tried</code>) — preserving exact identifiers/IDs while discarding dead-end chatter!</li><li><strong>Keep Prefix Cache Intact:</strong> Compact only when necessary (in chunky thresholds, not every turn!), because rewriting earlier messages invalidates the GPU&#x27;s <strong>KV Prefix Cache</strong>!</li></ol>
+<hr />
+<h3 id="24-durable-execution-microvm-sandboxing">2.4 Durable Execution &amp; MicroVM Sandboxing<a class="anchor" href="#24-durable-execution-microvm-sandboxing">#</a></h3>
+<h4 id="durable-execution-temporal-event-sourced-workflow-pattern">Durable Execution (Temporal / Event-Sourced Workflow Pattern)<a class="anchor" href="#durable-execution-temporal-event-sourced-workflow-pattern">#</a></h4>
+<p>Why you <strong>never</strong> run a 10-minute autonomous agent inside a stateless REST handler:</p>
+<ul><li>Every LLM call and Tool call is persisted as an <strong>immutable checkpoint record</strong> <code>(run_id, step_seq, type, input, output, token_usage)</code> in durable storage!</li><li>If the worker pod gets OOM-killed at Step 9 — or pauses at Step 5 waiting 2 hours for an engineer to click <em>&quot;Approve PR Merge&quot;</em> — a new worker replays Steps 1–4 from the checkpoint log in milliseconds (zero re-billing to the LLM, zero re-executing tools!) and resumes cleanly at Step 5!</li></ul>
+<h4 id="sandboxed-execution-why-raw-docker-fails-for-untrusted-ai-code">Sandboxed Execution — Why Raw Docker Fails for Untrusted AI Code<a class="anchor" href="#sandboxed-execution-why-raw-docker-fails-for-untrusted-ai-code">#</a></h4>
+<p>When a coding/data-analysis agent runs Python or shell commands generated by an LLM (potentially influenced by untrusted data or prompt injection!):</p>
+<ul><li><strong>Standard Docker Container:</strong> Shares the <strong>host Linux kernel</strong>! One kernel syscall vulnerability (<code>Dirty Pipe</code>, cgroup escape) compromises the host node and every other tenant&#x27;s containers on that machine!</li><li><strong>Tier-1 Production Sandboxes:</strong><ul><li><strong>Firecracker MicroVMs</strong> <em>(AWS Lambda / E2B / Modal)</em>: Full hardware virtualization (<strong>KVM</strong>) with a dedicated minimal guest Linux kernel per sandbox! Boots from a <strong>pre-warmed memory snapshot</strong> in <strong><code>&lt; 150 ms</code></strong> with ~5 MB memory overhead!</li><li><strong>gVisor / Kata Containers:</strong> User-space kernel interception (gVisor) or lightweight VM wrapper inside Kubernetes.</li><li><strong>Mandatory Sandbox Hardening:</strong> Default-deny outbound internet (<code>iptables</code>/proxy allowlist — prevents data exfiltration &amp; crypto-mining!), strict CPU/RAM/disk/PID cgroups, ephemeral auto-destroy TTL (e.g., 15 min idle), and <strong>ZERO host credentials/IMDS metadata access (<code>169.254.169.254</code> blocked!)</strong>.</li></ul></li></ul>
+<hr />
+<h2 id="3-worked-production-code-durable-bounded-agent-executor-python">3. Worked Production Code: Durable Bounded Agent Executor (Python)<a class="anchor" href="#3-worked-production-code-durable-bounded-agent-executor-python">#</a></h2>
+<p>Clean, interview-ready skeleton showing <strong>Event-Sourced Checkpointing, Budget Circuit Breakers, Idempotent Tool Dispatch, Output Truncation, and HITL Approval Pause</strong>:</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from dataclasses import dataclass, field
+from enum import Enum
+import hashlib, json, time
+from typing import Any, Callable, Protocol
+
+class RiskLevel(Enum):
+    READ_ONLY = &quot;read_only&quot;
+    DESTRUCTIVE = &quot;destructive&quot;
+
+class RunStatus(Enum):
+    RUNNING = &quot;running&quot;
+    AWAITING_APPROVAL = &quot;awaiting_approval&quot;
+    COMPLETED = &quot;completed&quot;
+    BUDGET_EXCEEDED = &quot;budget_exceeded&quot;
+
+@dataclass(frozen=True)
+class ToolSpec:
+    name: str
+    risk: RiskLevel
+    handler: Callable[[dict[str, Any], str], str]  # (args, idempotency_key) -&gt; output
+
+@dataclass
+class AgentRunState:
+    run_id: str
+    messages: list[dict[str, Any]]
+    status: RunStatus = RunStatus.RUNNING
+    step_count: int = 0
+    total_tokens: int = 0
+    pending_tool_call: dict[str, Any] | None = None
+    final_answer: str | None = None
+
+class CheckpointStore(Protocol):
+    def save(self, state: AgentRunState) -&gt; None: ...
+    def load(self, run_id: str) -&gt; AgentRunState: ...
+
+class DurableAgentRunner:
+    def __init__(
+        self,
+        llm_step: Callable[[list[dict[str, Any]]], tuple[dict[str, Any], int]],
+        tools: dict[str, ToolSpec],
+        store: CheckpointStore,
+        max_steps: int = 15,
+        max_tokens: int = 80_000,
+        max_wall_sec: float = 120.0,
+        max_tool_chars: int = 6_000,
+    ) -&gt; None:
+        self.llm_step = llm_step
+        self.tools = tools
+        self.store = store
+        self.max_steps = max_steps
+        self.max_tokens = max_tokens
+        self.max_wall_sec = max_wall_sec
+        self.max_tool_chars = max_tool_chars
+
+    def execute(self, run_id: str, approved_pending: bool = False) -&gt; AgentRunState:
+        state = self.store.load(run_id)
+        deadline = time.monotonic() + self.max_wall_sec
+
+        # Resume cleanly if human just approved a paused destructive tool call!
+        if state.status == RunStatus.AWAITING_APPROVAL and state.pending_tool_call:
+            if not approved_pending:
+                return state
+            self._run_tool_and_checkpoint(state, state.pending_tool_call)
+            state.pending_tool_call = None
+            state.status = RunStatus.RUNNING
+            self.store.save(state)
+
+        while state.status == RunStatus.RUNNING:
+            # 1. Hard Circuit Breakers (Stop runaway loops &amp; cost explosions!)
+            if (
+                state.step_count &gt;= self.max_steps
+                or state.total_tokens &gt;= self.max_tokens
+                or time.monotonic() &gt; deadline
+            ):
+                state.status = RunStatus.BUDGET_EXCEEDED
+                self.store.save(state)
+                return state
+
+            # 2. Invoke LLM step + checkpoint immediately
+            reply, tokens_used = self.llm_step(state.messages)
+            state.step_count += 1
+            state.total_tokens += tokens_used
+            state.messages.append(reply)
+
+            tool_call = reply.get(&quot;tool_call&quot;)
+            if not tool_call:
+                state.final_answer = reply.get(&quot;content&quot;, &quot;&quot;)
+                state.status = RunStatus.COMPLETED
+                self.store.save(state)
+                return state
+
+            # 3. Check Risk Governance Gate before executing side effects!
+            spec = self.tools.get(tool_call[&quot;name&quot;])
+            if not spec:
+                state.messages.append({
+                    &quot;role&quot;: &quot;tool&quot;,
+                    &quot;content&quot;: f&quot;Error: Unknown tool &#x27;{tool_call[&#x27;name&#x27;]}&#x27;. Check available tools.&quot;,
+                })
+                self.store.save(state)
+                continue
+
+            if spec.risk == RiskLevel.DESTRUCTIVE:
+                state.pending_tool_call = tool_call
+                state.status = RunStatus.AWAITING_APPROVAL
+                self.store.save(state)  # Pod can now exit safely while human decides!
+                return state
+
+            self._run_tool_and_checkpoint(state, tool_call)
+
+        return state
+
+    def _run_tool_and_checkpoint(self, state: AgentRunState, tool_call: dict[str, Any]) -&gt; None:
+        spec = self.tools[tool_call[&quot;name&quot;]]
+        idem_raw = f&quot;{state.run_id}:{state.step_count}:{spec.name}:{json.dumps(tool_call[&#x27;args&#x27;], sort_keys=True)}&quot;
+        idem_key = hashlib.sha256(idem_raw.encode()).hexdigest()[:24]
+
+        try:
+            raw_out = spec.handler(tool_call[&quot;args&quot;], idem_key)
+        except Exception as exc:
+            raw_out = f&quot;ToolError ({type(exc).__name__}): {exc}. Adjust arguments or try an alternative.&quot;
+
+        # Truncate massive outputs to protect context window &amp; token budget
+        if len(raw_out) &gt; self.max_tool_chars:
+            half = self.max_tool_chars // 2
+            raw_out = f&quot;{raw_out[:half]}\n...[TRUNCATED {len(raw_out) - self.max_tool_chars} chars]...\n{raw_out[-half:]}&quot;
+
+        state.messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;name&quot;: spec.name, &quot;content&quot;: raw_out})
+        self.store.save(state)</code></pre></div>
+<hr />
+<h2 id="4-the-gauntlet-tier-1-agentic-architecture-questions">4. The Gauntlet (Tier-1 Agentic Architecture Questions)<a class="anchor" href="#4-the-gauntlet-tier-1-agentic-architecture-questions">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-designing-a-200-ms-cold-start-sandbox-pool-for-10000-concurrent-coding-agents" data-srs-card="20-agentic-systems.html#question-1-designing-a-200-ms-cold-start-sandbox-pool-for-10000-concurrent-coding-agents"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Designing a <code>&lt; 200 ms</code> Cold-Start Sandbox Pool for 10,000 Concurrent Coding Agents</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Microsoft / Anthropic / OpenAI):</strong> <em>Every user prompt can spin up an isolated Linux environment with Python, Node, and Git to execute untrusted code. Booting a fresh VM from scratch takes 4–8 seconds. How do you achieve <code>&lt; 200 ms</code> startup safely at 10,000 concurrent sessions?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Firecracker MicroVM Snapshots (Memory + Disk CoW):</strong> Pre-boot a clean base VM image (OS + Python/Node/Git already loaded in memory!), pause it, and save its <strong>VM memory snapshot + Copy-on-Write (CoW) rootfs overlay</strong>! Restoring a Firecracker snapshot takes <strong><code>~50–120 ms</code></strong>!</li><li><strong>Pre-Warmed Standby Pool:</strong> Maintain an autoscaling pool of e.g. 5–10% warm idle microVMs across worker hosts so 99% of user requests grab an already-running microVM in <strong><code>&lt; 20 ms</code></strong>!</li><li><strong>Strict Isolation &amp; Cleanup:</strong> Never reuse a dirty microVM across two different users/tenants! Destroy the microVM + CoW overlay upon session expiry so zero state leaks between tenants!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('20-agentic-systems.html#question-1-designing-a-200-ms-cold-start-sandbox-pool-for-10000-concurrent-coding-agents', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('20-agentic-systems.html#question-1-designing-a-200-ms-cold-start-sandbox-pool-for-10000-concurrent-coding-agents', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('20-agentic-systems.html#question-1-designing-a-200-ms-cold-start-sandbox-pool-for-10000-concurrent-coding-agents', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-stopping-an-agent-stuck-in-a-doom-loop-burning-5minute" data-srs-card="20-agentic-systems.html#question-2-stopping-an-agent-stuck-in-a-doom-loop-burning-5minute"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Stopping an Agent Stuck in a &quot;Doom Loop&quot; Burning $5/Minute</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian / Stripe):</strong> <em>An autonomous support agent calls <code>search_tickets(query=&quot;billing&quot;)</code> 18 times in a row with slightly reworded queries, burning 120K tokens before timing out. How do you detect and break doom loops automatically?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Hard Budgets:</strong> Cap <code>max_steps</code>, <code>max_total_tokens</code>, and <code>max_wall_time</code> at the orchestrator layer (never trust the LLM to stop itself!).</li><li><strong>Loop Detector (Deterministic State Hashing):</strong> Track <code>(tool_name, normalized_args)</code> and consecutive identical/error outcomes. If the agent calls the same tool with equivalent args or gets 3 consecutive failures, <strong>inject a steering system intervention</strong> (<em>&quot;You have called <code>search_tickets</code> 3 times with no new results — stop searching and either ask the user for clarification or escalate to a human agent&quot;</em>) OR force-remove that tool from the next turn&#x27;s schema!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('20-agentic-systems.html#question-2-stopping-an-agent-stuck-in-a-doom-loop-burning-5minute', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('20-agentic-systems.html#question-2-stopping-an-agent-stuck-in-a-doom-loop-burning-5minute', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('20-agentic-systems.html#question-2-stopping-an-agent-stuck-in-a-doom-loop-burning-5minute', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-partial-side-effect-failure-mid-plan-booked-flight-failed-hotel" data-srs-card="20-agentic-systems.html#question-3-partial-side-effect-failure-mid-plan-booked-flight-failed-hotel"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Partial Side-Effect Failure Mid-Plan (&quot;Booked Flight, Failed Hotel!&quot;)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>An agent executes a 3-step plan: (1) <code>charge_card</code>, (2) <code>create_reservation</code>, (3) <code>send_confirmation</code>. Step 2 fails permanently. How do you prevent orphaned side effects?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Treat multi-step mutating agent plans like a <strong>Distributed Saga (Chapter 4!)</strong>:<ol><li><strong>Plan &amp; Dry-Run First:</strong> Validate inventory/preconditions with read-only tools <em>before</em> invoking irreversible mutations!</li><li><strong>Register Compensating Actions:</strong> Every <code>REVERSIBLE_WRITE</code> tool pairs with a deterministic rollback tool (<code>refund_charge</code>, <code>cancel_reservation</code>) executed by the <strong>deterministic workflow orchestrator</strong> (don&#x27;t rely on the LLM remembering to refund cleanly on crash!).</li><li><strong>Idempotent Execution Log:</strong> Persist every completed side effect in the checkpoint store so compensating transactions know <em>exactly</em> what committed!</li></ol></li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('20-agentic-systems.html#question-3-partial-side-effect-failure-mid-plan-booked-flight-failed-hotel', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('20-agentic-systems.html#question-3-partial-side-effect-failure-mid-plan-booked-flight-failed-hotel', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('20-agentic-systems.html#question-3-partial-side-effect-failure-mid-plan-booked-flight-failed-hotel', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-why-did-switching-from-1-agent-to-a-5-agent-crew-make-accuracy-worse" data-srs-card="20-agentic-systems.html#question-4-why-did-switching-from-1-agent-to-a-5-agent-crew-make-accuracy-worse"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Why Did Switching From 1 Agent to a 5-Agent &quot;Crew&quot; Make Accuracy WORSE?</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>A team split a working single-agent workflow into 5 specialized agents passing messages back and forth. Latency tripled and accuracy dropped 12%. Explain why.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Telephone-Game Information Loss:</strong> Every handoff between agents compresses nuance into a brief text message — critical details (exact error trace, edge constraints) get dropped between Agent 1 → Agent 2 → Agent 3!</li><li><strong>Compounding Error &amp; Non-Determinism:</strong> 5 sequential probabilistic steps compound errors (<span class="math-inline">$p^5$</span>) and destroy <strong>KV Prefix Cache reuse</strong> (each agent starts a fresh system prompt!).</li><li><strong>When to Merge Back:</strong> Use <strong>1 strong agent with well-designed tools</strong> when shared nuanced context matters; use <strong>subagents strictly for parallel independent tasks or heavy read-only search</strong> where context isolation outweighs handoff overhead!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('20-agentic-systems.html#question-4-why-did-switching-from-1-agent-to-a-5-agent-crew-make-accuracy-worse', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('20-agentic-systems.html#question-4-why-did-switching-from-1-agent-to-a-5-agent-crew-make-accuracy-worse', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('20-agentic-systems.html#question-4-why-did-switching-from-1-agent-to-a-5-agent-crew-make-accuracy-worse', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-long-term-agent-memory-poisoning-stale-facts" data-srs-card="20-agentic-systems.html#question-5-long-term-agent-memory-poisoning-stale-facts"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Long-Term Agent Memory Poisoning &amp; Stale Facts</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>Your coding assistant remembers user preferences across sessions (&quot;always use Python 3.12&quot;, &quot;repo uses Postgres&quot;). Six months later, the team migrates to Go and MySQL — now the agent keeps generating broken Postgres code because of stale memory. How do you design reliable long-term memory?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Never treat long-term memory as an append-only blob of unverified LLM quotes!</li><li>Store <strong>typed structured memory entries</strong> with <code>(key, value, scope [user/repo/org], source_provenance, created_at, last_verified_at, confidence)</code>.</li><li>Run <strong>Contradiction Detection &amp; Upsert</strong> on write (new explicit fact supersedes old fact for the same key), <strong>decay/expire</strong> unverified memories, allow <strong>users to inspect/delete memories transparently</strong>, and always prioritize <strong>live ground-truth repo files (<code>go.mod</code>, <code>package.json</code>)</strong> over cached historical memory!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('20-agentic-systems.html#question-5-long-term-agent-memory-poisoning-stale-facts', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('20-agentic-systems.html#question-5-long-term-agent-memory-poisoning-stale-facts', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('20-agentic-systems.html#question-5-long-term-agent-memory-poisoning-stale-facts', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-20-quick-reference-checklist">Chapter 20 Quick-Reference Checklist<a class="anchor" href="#chapter-20-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Do I always start with the simplest pattern (Deterministic Workflow → Single ReAct) and justify subagents by context isolation or parallelism?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do my agent tools enforce strict schemas, deterministic idempotency keys, output truncation, and risk-tiered HITL approval gates?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I explain why <strong>Durable Execution</strong> (checkpointing every step) is mandatory for long-running or approval-paused agents?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I explain why raw Docker is unsafe for untrusted AI code and how <strong>Firecracker MicroVM snapshot pools</strong> achieve <code>&lt; 150ms</code> secure isolation?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Simplicity Spectrum:</strong> Deterministic Workflow → Router → Single ReAct Agent → Multi-Agent (only when contexts/permissions truly isolate — multi-agent crews often <em>hurt</em> accuracy via telephone-game drift!).</li><li><strong>Hard Execution Budgets:</strong> Enforce <strong>Max Steps</strong>, <strong>Max Token/Dollar Cost</strong>, <strong>Wall-Clock Deadline</strong>, and <strong>Duplicate-Call Doom-Loop Detection</strong> inside the orchestrator!</li><li><strong>Tool &amp; MCP Hygiene:</strong> Strict JSON schemas, <strong>deterministic idempotency keys</strong> on mutating tools, <strong>Human-in-the-Loop approval</strong> for destructive/external actions, and output truncation + context compaction.</li><li><strong>Durability &amp; Sandboxing:</strong> Persist every step in a <strong>Durable Workflow Engine</strong> (Temporal/DB checkpoints) so crashes resume without re-running side effects; execute untrusted AI code in <strong>Firecracker/gVisor MicroVM snapshot pools (&lt; 200ms)</strong> with egress deny-by-default — NEVER raw Docker!</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="19-production-rag.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 19: Production RAG &amp; Hybrid Search</span></a>
+        <a class="pager-card next" href="21-ai-guardrails-evals.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 21: Guardrails, Evals &amp; AI HLD</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models</a><a class="lvl-3" href="#21-the-agentic-architecture-spectrum-choose-simplicity-first">2.1 The Agentic Architecture Spectrum (Choose Simplicity First!)</a><a class="lvl-3" href="#22-tool-calling-mcp-model-context-protocol-idempotency">2.2 Tool Calling, MCP (Model Context Protocol) &amp; Idempotency</a><a class="lvl-3" href="#23-memory-architecture-context-window-compaction">2.3 Memory Architecture &amp; Context Window Compaction</a><a class="lvl-3" href="#24-durable-execution-microvm-sandboxing">2.4 Durable Execution &amp; MicroVM Sandboxing</a><a class="lvl-2" href="#3-worked-production-code-durable-bounded-agent-executor-python">3. Worked Production Code: Durable Bounded Agent Executor (Python)</a><a class="lvl-2" href="#4-the-gauntlet-tier-1-agentic-architecture-questions">4. The Gauntlet (Tier-1 Agentic Architecture Questions)</a><a class="lvl-3" href="#question-1-designing-a-200-ms-cold-start-sandbox-pool-for-10000-concurrent-coding-agents">Question 1: Designing a &lt; 200 ms Cold-Start Sandbox Pool for 10,000 Concurrent Coding Agents</a><a class="lvl-3" href="#question-2-stopping-an-agent-stuck-in-a-doom-loop-burning-5minute">Question 2: Stopping an Agent Stuck in a &quot;Doom Loop&quot; Burning $5/Minute</a><a class="lvl-3" href="#question-3-partial-side-effect-failure-mid-plan-booked-flight-failed-hotel">Question 3: Partial Side-Effect Failure Mid-Plan (&quot;Booked Flight, Failed Hotel!&quot;)</a><a class="lvl-3" href="#question-4-why-did-switching-from-1-agent-to-a-5-agent-crew-make-accuracy-worse">Question 4: Why Did Switching From 1 Agent to a 5-Agent &quot;Crew&quot; Make Accuracy WORSE?</a><a class="lvl-3" href="#question-5-long-term-agent-memory-poisoning-stale-facts">Question 5: Long-Term Agent Memory Poisoning &amp; Stale Facts</a><a class="lvl-3" href="#chapter-20-quick-reference-checklist">Chapter 20 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

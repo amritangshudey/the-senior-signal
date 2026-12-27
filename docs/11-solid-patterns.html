@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 11: Pragmatic SOLID &amp; Patterns That Actually Appear in Interviews — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part III</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link active" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">11</div>
+        <div class="chapter-kicker">◆ Part III • Low-Level Design &amp; Machine Coding</div>
+        <h1>Chapter 11: Pragmatic SOLID &amp; Patterns That Actually Appear in Interviews</h1>
+        <p class="chapter-epigraph"><em>&quot;Nothing screams &#x27;mid-level engineer&#x27; louder in a Low-Level Design round than building an <code>AbstractSingletonProxyFactoryBean</code> before you&#x27;ve written a single working line of business logic. Senior engineers introduce an interface only where requirements genuinely vary.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~12 min read</span>
+          <span>•</span>
+          <span>2,505 words</span>
+          <span>•</span>
+          <span class="company-pill">Atlassian P40</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> A candidate asked to design a Parking Lot spent 25 minutes drawing 14 <code>AbstractFactory</code> and <code>Singleton</code> UML boxes — and never wrote a single working method. Atlassian, Amazon, and Microsoft reject over-engineered ceremony; they hire engineers who isolate the <strong>real axes of change</strong> cleanly.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<p>Atlassian (<strong>Code Design</strong>), Microsoft (<strong>LLD / Practical Architecture</strong>), Amazon (<strong>OOD</strong>), and Stripe test whether you can turn an ambiguous product spec into clean, extensible, maintainable code under a 45-minute clock.</p>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Dimension</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Design Patterns</strong></td><td style="text-align:left">Forces Gang-of-Four patterns everywhere to &quot;show off&quot; (<em>&quot;I&#x27;ll make a Singleton, Factory, Visitor, and Builder&quot;</em>).</td><td style="text-align:left">Uses <strong>only the 5–7 high-ROI patterns</strong> (Strategy, State, Decorator, Chain of Responsibility, Observer, Registry) strictly where a clear <strong>axis of change</strong> exists.</td></tr><tr><td style="text-align:left"><strong>Abstraction Timing</strong></td><td style="text-align:left">Over-engineers 12 empty classes in minute 10 and runs out of time before core logic works.</td><td style="text-align:left">Ships a <strong>clean, cohesive, working v1</strong> by minute 20, with crisp interfaces along the 1–2 obvious extension seams so v2/v3 curveballs slot in cleanly.</td></tr><tr><td style="text-align:left"><strong>Inheritance vs. Composition</strong></td><td style="text-align:left">Builds deep inheritance trees (<code>TimedConcurrentLruCache extends ConcurrentLruCache extends LruCache</code>).</td><td style="text-align:left">Uses <strong>Composition + Decorators + Interfaces</strong> so behaviors mix freely without combinatorial class explosion.</td></tr><tr><td style="text-align:left"><strong>Testability</strong></td><td style="text-align:left">Hardcodes <code>System.currentTimeMillis()</code>, <code>new Random()</code>, or static DB singletons inside business logic.</td><td style="text-align:left">Injects <strong><code>Clock</code>, <code>Store</code>, and <code>Strategy</code> dependencies</strong> through constructors so every edge case is unit-tested deterministically in milliseconds.</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models<a class="anchor" href="#2-core-mechanics-mental-models">#</a></h2>
+<h3 id="21-the-45-minute-senior-lld-pacing-blueprint">2.1 The 45-Minute Senior LLD Pacing Blueprint<a class="anchor" href="#21-the-45-minute-senior-lld-pacing-blueprint">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    P1[&quot;0–5 min&lt;br/&gt;Scope &amp; Change Axes&lt;br/&gt;Clarify 3 core flows +&lt;br/&gt;what might change in v2&quot;] --&gt; P2[&quot;5–12 min&lt;br/&gt;Interfaces &amp; Data Model&lt;br/&gt;Define 3–5 clean entities,&lt;br/&gt;state &amp; thread-safety model&quot;]
+    P2 --&gt; P3[&quot;12–32 min&lt;br/&gt;Clean Working Core&lt;br/&gt;Idiomatic code, edge cases,&lt;br/&gt;no dead abstractions&quot;]
+    P3 --&gt; P4[&quot;32–45 min&lt;br/&gt;Tests &amp; Live Extensions&lt;br/&gt;Handle interviewer&#x27;s v2 twist&lt;br/&gt;+ concurrency/failure review&quot;]">flowchart LR
+    P1[&quot;0–5 min&lt;br/&gt;Scope &amp; Change Axes&lt;br/&gt;Clarify 3 core flows +&lt;br/&gt;what might change in v2&quot;] --&gt; P2[&quot;5–12 min&lt;br/&gt;Interfaces &amp; Data Model&lt;br/&gt;Define 3–5 clean entities,&lt;br/&gt;state &amp; thread-safety model&quot;]
+    P2 --&gt; P3[&quot;12–32 min&lt;br/&gt;Clean Working Core&lt;br/&gt;Idiomatic code, edge cases,&lt;br/&gt;no dead abstractions&quot;]
+    P3 --&gt; P4[&quot;32–45 min&lt;br/&gt;Tests &amp; Live Extensions&lt;br/&gt;Handle interviewer&#x27;s v2 twist&lt;br/&gt;+ concurrency/failure review&quot;]</div></div>
+<p><strong>The Golden Question to Ask Yourself in Minute 4:</strong> <em>&quot;What are the 1–2 things the interviewer is almost guaranteed to change in Minute 30?&quot;</em></p>
+<ul><li>Designing a <strong>Rate Limiter</strong>? → The <strong>algorithm</strong> (Token Bucket vs. Sliding Window) and <strong>key granularity</strong> (User vs. IP vs. API Key) will change → <strong>Strategy interface!</strong></li><li>Designing a <strong>Parking Lot / Pricing Engine</strong>? → <strong>Spot allocation</strong> and <strong>pricing rules</strong> (hourly, surge, weekend flat rate) will change → <strong>Strategy / Chain of Rules!</strong></li><li>Designing an <strong>Order / Elevator / Circuit Breaker</strong>? → <strong>Lifecycle transitions</strong> will grow → <strong>State Machine!</strong></li><li>Designing an <strong>HTTP / AI Gateway</strong>? → <strong>Cross-cutting filters</strong> (Auth, Rate Limit, PII Redaction, Logging) will stack → <strong>Chain of Responsibility / Decorator!</strong></li></ul>
+<hr />
+<h3 id="22-pragmatic-solid-without-academic-dogma">2.2 Pragmatic SOLID — Without Academic Dogma<a class="anchor" href="#22-pragmatic-solid-without-academic-dogma">#</a></h3>
+<p>Memorizing acronyms gets zero points. Applying the underlying engineering trade-offs gets Strong Hire:</p>
+<ol><li><strong>Single Responsibility Principle (SRP) = One Reason to Change:</strong><ul><li>Don&#x27;t mix <em>HTTP parsing</em>, <em>rate-limit math</em>, and <em>Redis persistence</em> in one class. Keep domain logic pure (in-memory, fast to test) and isolate I/O behind thin repository/gateway interfaces.</li></ul></li><li><strong>Open/Closed Principle (OCP) = Add Features by Adding Classes, Not Editing Giant <code>if/else</code> Blocks:</strong><ul><li>When the interviewer says <em>&quot;Now add a Sliding Window Counter algorithm alongside Token Bucket&quot;</em>, you shouldn&#x27;t have to dissect a 200-line <code>if (type == ...)</code> inside <code>RateLimiterService</code>. Register a new <code>RateLimitStrategy</code> implementation!</li></ul></li><li><strong>Liskov Substitution Principle (LSP) = Don&#x27;t Lie in Interfaces:</strong><ul><li>If <code>ReadOnlyCache implements Cache</code> throws <code>UnsupportedOperationException</code> on <code>put()</code>, your abstraction is broken! Split <code>ReadableCache&lt;K, V&gt;</code> and <code>WritableCache&lt;K, V&gt;</code> (Interface Segregation!).</li></ul></li><li><strong>Interface Segregation Principle (ISP) = Tiny, Focused Contracts:</strong><ul><li>Go gets this right natively: <code>io.Reader</code> has <strong>one method</strong> (<code>Read([]byte) (int, error)</code>). A 1-method or 2-method interface is trivial to mock, compose, and decorate.</li></ul></li><li><strong>Dependency Inversion Principle (DIP) = Inject External World Dependencies:</strong><ul><li>Anything non-deterministic or external (<strong>Time/Clock, Randomness, Network, Database, ID Generator</strong>) goes in via constructor injection!</li></ul></li></ol>
+<blockquote class="callout callout-gold"><div class="callout-tag">★ Interview Gold</div><p><strong>Interview Gold:</strong> Calling out <strong>YAGNI (You Ain&#x27;t Gonna Need It)</strong> explicitly is massive Senior signal: <em>&quot;I&#x27;m keeping storage as an in-memory map behind a tiny <code>RuleStore</code> interface for now so we have a clean seam for Redis/Postgres later, without wasting time building a DAO framework today.&quot;</em></p></blockquote>
+<hr />
+<h3 id="23-the-7-design-patterns-that-actually-show-up-in-tier-1-lld-rounds">2.3 The 7 Design Patterns That Actually Show Up in Tier-1 LLD Rounds<a class="anchor" href="#23-the-7-design-patterns-that-actually-show-up-in-tier-1-lld-rounds">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Pattern</th><th style="text-align:left">Exact Interview Trigger</th><th style="text-align:left">Clean Structure</th><th style="text-align:left">Classic L4 Anti-Pattern</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. Strategy</strong></td><td style="text-align:left">Multiple interchangeable algorithms (Rate Limiting, Eviction, Pricing, Routing, Ranking).</td><td style="text-align:left"><code>interface Algorithm { Result execute(Ctx); }</code> injected per rule/key.</td><td style="text-align:left">Giant <code>switch (algoType)</code> duplicated across 4 methods.</td></tr><tr><td style="text-align:left"><strong>2. State</strong></td><td style="text-align:left">Entity moves through strict lifecycle states with different valid transitions (Circuit Breaker, Order, Elevator, Vending Machine).</td><td style="text-align:left">Explicit transition table or <code>State</code> objects validating allowed transitions.</td><td style="text-align:left">5 boolean flags (<code>isPaid</code>, <code>isShipped</code>, <code>isCancelled</code>, <code>isRefunded</code>) creating impossible states!</td></tr><tr><td style="text-align:left"><strong>3. Decorator</strong></td><td style="text-align:left">Stack orthogonal cross-cutting behaviors (<code>Caching</code>, <code>Retrying</code>, <code>Metrics</code>, <code>CircuitBreaker</code>) around a core client.</td><td style="text-align:left"><code>RetryingClient implements Client</code> wrapping another <code>Client</code>.</td><td style="text-align:left">Subclass explosion (<code>RetryingCachedMetricsClient</code>).</td></tr><tr><td style="text-align:left"><strong>4. Chain of Responsibility</strong></td><td style="text-align:left">Ordered pipeline of filters/validators that can inspect, mutate, or short-circuit a request (HTTP middleware, AI Prompt Guardrails).</td><td style="text-align:left"><code>List&lt;Filter&gt;</code> or <code>Filter.handle(req, next)</code> pipeline.</td><td style="text-align:left">One 300-line <code>validateAndProcess()</code> method doing 8 unrelated checks.</td></tr><tr><td style="text-align:left"><strong>5. Observer / Event Bus</strong></td><td style="text-align:left">1 domain action triggers <span class="math-inline">$N$</span> independent reactions (Order Placed → Email + Analytics + Inventory).</td><td style="text-align:left"><code>EventBus.publish(event)</code> with decoupled subscribers.</td><td style="text-align:left">Tight coupling (<code>OrderService</code> directly imports 6 downstream services) OR firing observers while holding a lock!</td></tr><tr><td style="text-align:left"><strong>6. Registry / Factory</strong></td><td style="text-align:left">Instantiate or look up strategies/handlers dynamically from config (<code>&quot;TOKEN_BUCKET&quot;</code> → instance).</td><td style="text-align:left"><code>Map&lt;String, Function&lt;Config, Strategy&gt;&gt;</code> registry.</td><td style="text-align:left">Hardcoded <code>new</code> calls scattered across caller code.</td></tr><tr><td style="text-align:left"><strong>7. Immutable Value Object + Builder</strong></td><td style="text-align:left">Complex config/request objects with many optional params (e.g., <code>RateLimitPolicy</code>, <code>RetryConfig</code>).</td><td style="text-align:left">Java <code>record</code> / Go options pattern <code>WithTimeout(...)</code> validating invariants in constructor.</td><td style="text-align:left">Mutable POJOs with 12 setters allowing half-initialized invalid objects!</td></tr></tbody></table></div>
+<blockquote class="callout callout-trap"><div class="callout-tag">⚠️ Production Trap</div><p><strong>Production Trap — Why <code>Singleton</code> Is Almost Always a Red Flag in Interviews:</strong><br />Global static singletons (<code>Database.getInstance()</code>) hide dependencies, couple all callers to global mutable state, and make parallel unit testing impossible! Instead, create <strong>one instance at application startup (Composition Root)</strong> and pass it via constructor injection!</p></blockquote>
+<hr />
+<h2 id="3-worked-production-example-clean-composable-client-pipeline-java">3. Worked Production Example: Clean Composable Client Pipeline (Java)<a class="anchor" href="#3-worked-production-example-clean-composable-client-pipeline-java">#</a></h2>
+<p>Watch how <strong>Decorator + State Machine (Circuit Breaker) + Dependency Injection (<code>Clock</code>)</strong> solve a real Tier-1 LLD prompt (<em>&quot;Design a resilient outbound HTTP / LLM Client with retries, circuit breaking, and metrics&quot;</em>) in ~95 lines of crystal-clear Java:</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">import java.time.Clock;
+import java.time.Duration;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+
+// 1. Tiny segregated core interface (ISP)
+@FunctionalInterface
+public interface ServiceClient {
+    String call(String payload) throws ServiceException;
+}
+
+class ServiceException extends RuntimeException {
+    private final boolean retryable;
+    ServiceException(String msg, boolean retryable) { super(msg); this.retryable = retryable; }
+    boolean isRetryable() { return retryable; }
+}
+
+// 2. Decorator #1: Exponential Backoff Retry (only retries transient failures!)
+public final class RetryingClient implements ServiceClient {
+    private final ServiceClient delegate;
+    private final int maxAttempts;
+
+    public RetryingClient(ServiceClient delegate, int maxAttempts) {
+        if (maxAttempts &lt; 1) throw new IllegalArgumentException(&quot;maxAttempts &gt;= 1&quot;);
+        this.delegate = delegate;
+        this.maxAttempts = maxAttempts;
+    }
+
+    @Override
+    public String call(String payload) {
+        ServiceException lastErr = null;
+        for (int attempt = 1; attempt &lt;= maxAttempts; attempt++) {
+            try {
+                return delegate.call(payload);
+            } catch (ServiceException ex) {
+                lastErr = ex;
+                if (!ex.isRetryable() || attempt == maxAttempts) throw ex;
+                // In production: inject Sleeper + Full Jitter backoff here
+            }
+        }
+        throw lastErr;
+    }
+}
+
+// 3. Decorator #2: Thread-Safe Circuit Breaker State Machine (CLOSED -&gt; OPEN -&gt; HALF_OPEN)
+public final class CircuitBreakerClient implements ServiceClient {
+    enum State { CLOSED, OPEN, HALF_OPEN }
+
+    private final ServiceClient delegate;
+    private final Clock clock;
+    private final int failureThreshold;
+    private final long openCooldownMs;
+
+    private final AtomicReference&lt;State&gt; state = new AtomicReference&lt;&gt;(State.CLOSED);
+    private final AtomicInteger consecutiveFailures = new AtomicInteger(0);
+    private final AtomicLong openedAtMs = new AtomicLong(0);
+
+    public CircuitBreakerClient(ServiceClient delegate, Clock clock, int failureThreshold, Duration cooldown) {
+        this.delegate = delegate;
+        this.clock = clock;
+        this.failureThreshold = failureThreshold;
+        this.openCooldownMs = cooldown.toMillis();
+    }
+
+    @Override
+    public String call(String payload) {
+        State current = state.get();
+        if (current == State.OPEN) {
+            if (clock.millis() - openedAtMs.get() &gt;= openCooldownMs) {
+                // CAS guarantees ONLY ONE probe thread transitions OPEN -&gt; HALF_OPEN!
+                if (state.compareAndSet(State.OPEN, State.HALF_OPEN)) {
+                    return executeProbe(payload);
+                }
+            }
+            throw new ServiceException(&quot;Circuit OPEN — fast failing&quot;, false);
+        }
+        if (current == State.HALF_OPEN) {
+            // Reject excess traffic while the single probe is in flight
+            throw new ServiceException(&quot;Circuit HALF_OPEN — probe in flight&quot;, false);
+        }
+
+        try {
+            String res = delegate.call(payload);
+            consecutiveFailures.set(0);
+            return res;
+        } catch (ServiceException ex) {
+            if (consecutiveFailures.incrementAndGet() &gt;= failureThreshold) {
+                openedAtMs.set(clock.millis());
+                state.set(State.OPEN);
+            }
+            throw ex;
+        }
+    }
+
+    private String executeProbe(String payload) {
+        try {
+            String res = delegate.call(payload);
+            consecutiveFailures.set(0);
+            state.set(State.CLOSED);
+            return res;
+        } catch (ServiceException ex) {
+            openedAtMs.set(clock.millis());
+            state.set(State.OPEN);
+            throw ex;
+        }
+    }
+}</code></pre></div>
+<p><strong>Notice the Composition Order (Huge Senior Subtlety!):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">// Outer Retry wraps Inner CircuitBreaker? OR Outer CircuitBreaker wraps Inner Retry?
+// Usually: CircuitBreaker -&gt; RetryingClient -&gt; RawHttpClient (so retries trip the breaker cleanly
+// AND an OPEN circuit fast-fails immediately without burning retries!)
+ServiceClient client = new CircuitBreakerClient(
+    new RetryingClient(rawHttpClient, 3),
+    Clock.systemUTC(), 5, Duration.ofSeconds(30)
+);</code></pre></div>
+<p>Calling out <em>decorator ordering</em> (<code>CircuitBreaker</code> vs. <code>Retry</code> vs. <code>Cache</code> vs. <code>Timeout</code>) in a Senior LLD round is instant <strong>Strong Hire</strong> signal!</p>
+<hr />
+<h2 id="4-the-gauntlet-tier-1-lld-judgment-questions">4. The Gauntlet (Tier-1 LLD Judgment Questions)<a class="anchor" href="#4-the-gauntlet-tier-1-lld-judgment-questions">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-decorator-ordering-cache-retry-timeout-and-circuit-breaker" data-srs-card="11-solid-patterns.html#question-1-decorator-ordering-cache-retry-timeout-and-circuit-breaker"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Decorator Ordering — Cache, Retry, Timeout, and Circuit Breaker</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian / Microsoft):</strong> <em>You have 4 client decorators: <code>Caching</code>, <code>Retrying</code>, <code>PerAttemptTimeout</code>, and <code>CircuitBreaker</code>. In what exact order do you wrap them from outermost (closest to caller) to innermost (closest to network), and what breaks if you get it wrong?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Optimal Stack (Outermost → Innermost):</strong><ol><li><strong><code>Caching</code></strong> (outermost — cache hits return in 0.1ms and never touch retries, timeouts, or circuit breakers!).</li><li><strong><code>Retrying</code></strong> (retries transient failures across attempts; respects an overall request deadline).</li><li><strong><code>CircuitBreaker</code></strong> (if the circuit is <code>OPEN</code>, it throws a <strong>non-retryable</strong> <code>CircuitOpenException</code> so <code>Retrying</code> aborts immediately instead of retrying 3 times against a dead downstream!).</li><li><strong><code>PerAttemptTimeout</code></strong> (innermost — bounds each single network call so a hung socket fails fast and counts as a failure in the <code>CircuitBreaker</code>!).</li></ol></li></ul></li></ul></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Interviewer Curveball:</strong> <em>&quot;What if you put <code>CircuitBreaker</code> OUTSIDE <code>Retrying</code> instead?&quot;</em><ul><li><strong>L5 Answer:</strong> &quot;Putting <code>CircuitBreaker</code> outside <code>Retrying</code> means 1 logical request with 3 retries only counts as 1 failure (slower to trip, and if you retry 3 times on a degraded host you still amplify traffic 3x before tripping). Putting <code>CircuitBreaker</code> inside <code>Retrying</code> lets every failed attempt immediately feed the breaker AND stops retries the instant the breaker flips <code>OPEN</code>!&quot;</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('11-solid-patterns.html#question-1-decorator-ordering-cache-retry-timeout-and-circuit-breaker', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('11-solid-patterns.html#question-1-decorator-ordering-cache-retry-timeout-and-circuit-breaker', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('11-solid-patterns.html#question-1-decorator-ordering-cache-retry-timeout-and-circuit-breaker', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-avoiding-boolean-flag-state-explosion-in-an-order-payment-lifecycle" data-srs-card="11-solid-patterns.html#question-2-avoiding-boolean-flag-state-explosion-in-an-order-payment-lifecycle"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Avoiding Boolean-Flag State Explosion in an Order / Payment Lifecycle</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Amazon / Stripe):</strong> <em>An existing <code>Order</code> class has <code>boolean isPaid, isCancelled, isShipped, isRefunded</code>. Engineers keep causing bugs where orders are simultaneously <code>isCancelled = true</code> and <code>isShipped = true</code>. Redesign it.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li>Replace 4 booleans (<span class="math-inline">$2^4 = 16$</span> combinations, 11 of them illegal!) with a single explicit <code>OrderState</code> enum (<code>CREATED</code>, <code>PAID</code>, <code>SHIPPED</code>, <code>DELIVERED</code>, <code>CANCELLED</code>, <code>REFUNDED</code>).</li><li>Encode <strong>allowed transitions explicitly</strong> in a transition map <code>Map&lt;OrderState, Set&lt;OrderState&gt;&gt;</code> (or polymorphic <code>OrderState</code> objects if each state has distinct behavior):<ul><li><code>CREATED → {PAID, CANCELLED}</code></li><li><code>PAID → {SHIPPED, REFUNDED}</code></li><li><code>SHIPPED → {DELIVERED}</code></li></ul></li><li>Centralize mutations inside <code>order.transitionTo(nextState)</code> which validates legality atomically and appends an immutable <code>StateTransitionEvent(from, to, timestamp, actor)</code> for auditability!</li></ol></li></ul></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Red Flags:</strong> Leaving public <code>setStatus(OrderState s)</code> setters exposed so callers can bypass transition validation!</li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('11-solid-patterns.html#question-2-avoiding-boolean-flag-state-explosion-in-an-order-payment-lifecycle', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('11-solid-patterns.html#question-2-avoiding-boolean-flag-state-explosion-in-an-order-payment-lifecycle', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('11-solid-patterns.html#question-2-avoiding-boolean-flag-state-explosion-in-an-order-payment-lifecycle', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-when-does-strategy-beat-inheritance-the-combinatorial-explosion-proof" data-srs-card="11-solid-patterns.html#question-3-when-does-strategy-beat-inheritance-the-combinatorial-explosion-proof"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>When Does Strategy Beat Inheritance? (The Combinatorial Explosion Proof)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian):</strong> <em>Design a notification sender supporting 3 channels (Email, SMS, Push) × 2 formatting styles (Plain, Rich HTML) × 2 delivery modes (Immediate, Batched). A teammate starts creating <code>BatchedRichEmailSender extends RichEmailSender</code>. Push back cleanly.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Inheritance multiplies dimensions: <span class="math-inline">$3 \times 2 \times 2 = 12$</span> classes today; adding Slack + Markdown + Scheduled explodes to <span class="math-inline">$4 \times 3 \times 3 = \mathbf{36}$</span> classes!</li><li><strong>Fix (Bridge / Strategy Composition):</strong> Separate the <strong>3 orthogonal axes</strong> into 3 independent interfaces (<code>Channel</code>, <code>Formatter</code>, <code>DeliveryScheduler</code>) composed inside one <code>NotificationService</code>: <code>3 + 2 + 2 = 7</code> tiny, independently testable classes instead of <span class="math-inline">$3 \times 2 \times 2 = 12$</span>!</li><li>Adding Slack requires adding <strong>1 single <code>SlackChannel</code> class</strong> — zero edits to formatters or schedulers (pure OCP!).</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('11-solid-patterns.html#question-3-when-does-strategy-beat-inheritance-the-combinatorial-explosion-proof', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('11-solid-patterns.html#question-3-when-does-strategy-beat-inheritance-the-combinatorial-explosion-proof', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('11-solid-patterns.html#question-3-when-does-strategy-beat-inheritance-the-combinatorial-explosion-proof', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-designing-extensible-rule-evaluation-pricing-promotions-discount-engine" data-srs-card="11-solid-patterns.html#question-4-designing-extensible-rule-evaluation-pricing-promotions-discount-engine"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Designing Extensible Rule Evaluation (Pricing / Promotions / Discount Engine)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Amazon / Uber / Atlassian):</strong> <em>Design a shopping-cart discount engine supporting percentage off, flat $10 off over $100, Buy-1-Get-1, and &quot;Apply best single discount OR stack non-exclusive coupons.&quot;</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Model every rule via a clean <strong>Specification + Strategy</strong> interface:<ul><li><code>boolean isEligible(Cart cart)</code></li><li><code>Money computeDiscount(Cart cart)</code></li><li><code>boolean isStackable()</code></li></ul></li><li>Separate <strong>Combination Policy</strong> into its own <code>DiscountCombiner</code> strategy (<code>BestSingleCombiner</code>, <code>StackablePriorityCombiner</code>), so switching from &quot;pick highest single discount&quot; to &quot;stackable promo codes with a 30% total cap&quot; is a 1-class swap!</li><li>Always use <strong>integer minor units (cents)</strong> or <code>BigDecimal</code> with explicit rounding mode (<code>HALF_EVEN</code> / <code>FLOOR</code>) — never <code>double</code>!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('11-solid-patterns.html#question-4-designing-extensible-rule-evaluation-pricing-promotions-discount-engine', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('11-solid-patterns.html#question-4-designing-extensible-rule-evaluation-pricing-promotions-discount-engine', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('11-solid-patterns.html#question-4-designing-extensible-rule-evaluation-pricing-promotions-discount-engine', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-refactoring-an-untestable-legacy-service-with-static-dependencies" data-srs-card="11-solid-patterns.html#question-5-refactoring-an-untestable-legacy-service-with-static-dependencies"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Refactoring an Untestable Legacy Service With Static Dependencies</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Microsoft):</strong> <em>You inherit a <code>TokenService</code> calling <code>System.currentTimeMillis()</code>, <code>UUID.randomUUID()</code>, and <code>RedisPool.getStaticClient().set(...)</code> directly inside its methods. How do you make it 100% deterministically testable without breaking existing callers?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Introduce a package-private (or public) constructor accepting <code>Clock</code>, <code>Supplier&lt;String&gt; idGen</code>, and <code>TokenStore</code> interface.</li><li>Keep the existing zero-arg constructor as a thin delegating constructor (<code>this(Clock.systemUTC(), () -&gt; UUID.randomUUID().toString(), RedisTokenStore.defaultInstance())</code>) for <strong>backwards compatibility</strong> during incremental refactoring!</li><li>Now unit tests pass <code>FakeClock</code> + sequential ID generator + in-memory <code>FakeTokenStore</code> — running 500 edge-case tests (exact expiry millisecond, clock drift, duplicate IDs) in <strong>20 milliseconds</strong> with zero flaky <code>Thread.sleep()</code> calls!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('11-solid-patterns.html#question-5-refactoring-an-untestable-legacy-service-with-static-dependencies', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('11-solid-patterns.html#question-5-refactoring-an-untestable-legacy-service-with-static-dependencies', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('11-solid-patterns.html#question-5-refactoring-an-untestable-legacy-service-with-static-dependencies', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-11-quick-reference-checklist">Chapter 11 Quick-Reference Checklist<a class="anchor" href="#chapter-11-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>In minute 4 of an LLD round, do I identify the 1–2 real <strong>axes of change</strong> before drawing classes?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I avoid global <code>Singleton</code>s and always inject <code>Clock</code>, <code>Store</code>, and <code>IdGenerator</code>?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I explain Decorator ordering (<code>Cache → Retry → CircuitBreaker → Timeout</code>) cleanly?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I use explicit State Machines instead of tangled boolean flags, and Composition instead of deep inheritance?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>45-Min LLD Pacing:</strong> Clarify scope &amp; 2–3 change axes (5m) → Core entities &amp; invariants (8m) → Clean interfaces + Strategy/State/Decorator (10m) → Working core code (15m) → Concurrency &amp; unit tests (7m).</li><li><strong>Pragmatic SOLID:</strong> Depend on small focused interfaces (ISP/DIP), swap algorithms via <strong>Strategy</strong> instead of subclass explosion, and model lifecycles with <strong>State</strong> instead of 8 boolean flags!</li><li><strong>Decorator Ordering Matters:</strong> Outer → Inner: <strong>Timeout → Circuit Breaker → Retry → Cache → Client</strong> (never cache failed retries or retry inside a short outer timeout blindly!).</li><li><strong>Testability First:</strong> Eliminate hidden <code>static</code> calls (<code>System.currentTimeMillis()</code>, global singletons) via constructor dependency injection.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="10-practical-coding-pr-review.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 10: Practical Coding &amp; PR Review</span></a>
+        <a class="pager-card next" href="12-concurrency-apis.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 12: Concurrency-Safe APIs &amp; Testing</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models</a><a class="lvl-3" href="#21-the-45-minute-senior-lld-pacing-blueprint">2.1 The 45-Minute Senior LLD Pacing Blueprint</a><a class="lvl-3" href="#22-pragmatic-solid-without-academic-dogma">2.2 Pragmatic SOLID — Without Academic Dogma</a><a class="lvl-3" href="#23-the-7-design-patterns-that-actually-show-up-in-tier-1-lld-rounds">2.3 The 7 Design Patterns That Actually Show Up in Tier-1 LLD Rounds</a><a class="lvl-2" href="#3-worked-production-example-clean-composable-client-pipeline-java">3. Worked Production Example: Clean Composable Client Pipeline (Java)</a><a class="lvl-2" href="#4-the-gauntlet-tier-1-lld-judgment-questions">4. The Gauntlet (Tier-1 LLD Judgment Questions)</a><a class="lvl-3" href="#question-1-decorator-ordering-cache-retry-timeout-and-circuit-breaker">Question 1: Decorator Ordering — Cache, Retry, Timeout, and Circuit Breaker</a><a class="lvl-3" href="#question-2-avoiding-boolean-flag-state-explosion-in-an-order-payment-lifecycle">Question 2: Avoiding Boolean-Flag State Explosion in an Order / Payment Lifecycle</a><a class="lvl-3" href="#question-3-when-does-strategy-beat-inheritance-the-combinatorial-explosion-proof">Question 3: When Does Strategy Beat Inheritance? (The Combinatorial Explosion Proof)</a><a class="lvl-3" href="#question-4-designing-extensible-rule-evaluation-pricing-promotions-discount-engine">Question 4: Designing Extensible Rule Evaluation (Pricing / Promotions / Discount Engine)</a><a class="lvl-3" href="#question-5-refactoring-an-untestable-legacy-service-with-static-dependencies">Question 5: Refactoring an Untestable Legacy Service With Static Dependencies</a><a class="lvl-3" href="#chapter-11-quick-reference-checklist">Chapter 11 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

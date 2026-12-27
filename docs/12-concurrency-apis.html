@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 12: Concurrency-Safe APIs, Extensibility &amp; Testing — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part III</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link active" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">12</div>
+        <div class="chapter-kicker">◆ Part III • Low-Level Design &amp; Machine Coding</div>
+        <h1>Chapter 12: Concurrency-Safe APIs, Extensibility &amp; Testing</h1>
+        <p class="chapter-epigraph"><em>&quot;The difference between an L4 and an L5 Low-Level Design is almost always revealed the moment the interviewer asks: &#x27;Great, now 200 threads are calling your class concurrently — what breaks?&#x27;&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~13 min read</span>
+          <span>•</span>
+          <span>2,651 words</span>
+          <span>•</span>
+          <span class="company-pill">Atlassian P40</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Google L5</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> Two concurrent transfers (<code>Alice → Bob</code> and <code>Bob → Alice</code>) locked accounts in argument order and deadlocked a fintech microservice under load — even though every single-threaded unit test passed 100%. Senior LLD requires climbing the Concurrency Ladder deliberately and writing deterministic stress tests.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<p>Writing single-threaded OOP is table stakes. In Senior LLD rounds (Atlassian, Microsoft, Google, Amazon), <strong>thread safety, deadlock freedom, non-blocking fan-out, and deterministic testing</strong> are what convert a <em>Hire (L4)</em> into a <em>Strong Hire (L5)</em>.</p>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Topic</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Adding Thread Safety</strong></td><td style="text-align:left">Slaps <code>synchronized</code> on every method (global lock kills multi-core scalability!) OR blindly swaps <code>HashMap</code> for <code>ConcurrentHashMap</code> while leaving check-then-act races intact.</td><td style="text-align:left">Chooses deliberately along the <strong>Concurrency Hierarchy</strong>: Immutability → Lock-Free Atomics / <code>ConcurrentHashMap.compute()</code> → Fine-Grained Per-Key Locks (with canonical lock ordering) → Coarse <code>ReentrantLock</code>.</td></tr><tr><td style="text-align:left"><strong>Callback / Observer Safety</strong></td><td style="text-align:left">Invokes user callbacks/listeners while holding the internal mutex → instant <strong>deadlock</strong> or stalled writers!</td><td style="text-align:left">Copies/snapshots the listener list under the lock, <strong>releases the lock</strong>, and dispatches asynchronously with bounded queues &amp; panic/exception isolation!</td></tr><tr><td style="text-align:left"><strong>API Encapsulation</strong></td><td style="text-align:left">Returns raw internal <code>List</code>/<code>Map</code> references (<code>return this.items;</code>), letting callers bypass locks and corrupt invariants.</td><td style="text-align:left">Returns <strong>immutable views / defensive copies</strong> (<code>List.copyOf(...)</code> / value structs) and validates all inputs at the API boundary.</td></tr><tr><td style="text-align:left"><strong>Concurrency Testing</strong></td><td style="text-align:left">Writes 2 sequential happy-path tests and says &quot;it looks thread-safe.&quot;</td><td style="text-align:left">Writes deterministic barrier-synchronized stress tests (<code>CountDownLatch</code> / <code>sync.WaitGroup</code> + <code>go test -race</code>) verifying <strong>conservation invariants</strong> (e.g., total money across all accounts never changes!).</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models<a class="anchor" href="#2-core-mechanics-mental-models">#</a></h2>
+<h3 id="21-the-concurrency-safe-api-ladder-pick-the-highest-rung-that-works">2.1 The Concurrency-Safe API Ladder (Pick the Highest Rung That Works!)<a class="anchor" href="#21-the-concurrency-safe-api-ladder-pick-the-highest-rung-that-works">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart TD
+    L1[&quot;Rung 1: Immutability &amp; Atomic Pointer Swap&lt;br/&gt;(Config hot-reload, Feature Flags, Routing Tables)&lt;br/&gt;ZERO read locks — scales linearly to 128 cores!&quot;] --&gt; L2[&quot;Rung 2: Atomic Single-Key Operations&lt;br/&gt;(ConcurrentHashMap.compute / AtomicLong / CAS)&lt;br/&gt;No global lock; per-bucket concurrency&quot;]
+    L2 --&gt; L3[&quot;Rung 3: Fine-Grained Per-Entity Locks + Canonical Ordering&lt;br/&gt;(Bank Transfers, Per-Key Rate Limiters, Inventory)&lt;br/&gt;Locks only touched entities; deadlock-free via ID sort&quot;]
+    L3 --&gt; L4[&quot;Rung 4: Coarse ReentrantLock + Condition Variables&lt;br/&gt;(Bounded Queues, Multi-Key Coordinated Waits, LRU Cache)&lt;br/&gt;Simple &amp; provably correct when hold time is tiny&quot;]">flowchart TD
+    L1[&quot;Rung 1: Immutability &amp; Atomic Pointer Swap&lt;br/&gt;(Config hot-reload, Feature Flags, Routing Tables)&lt;br/&gt;ZERO read locks — scales linearly to 128 cores!&quot;] --&gt; L2[&quot;Rung 2: Atomic Single-Key Operations&lt;br/&gt;(ConcurrentHashMap.compute / AtomicLong / CAS)&lt;br/&gt;No global lock; per-bucket concurrency&quot;]
+    L2 --&gt; L3[&quot;Rung 3: Fine-Grained Per-Entity Locks + Canonical Ordering&lt;br/&gt;(Bank Transfers, Per-Key Rate Limiters, Inventory)&lt;br/&gt;Locks only touched entities; deadlock-free via ID sort&quot;]
+    L3 --&gt; L4[&quot;Rung 4: Coarse ReentrantLock + Condition Variables&lt;br/&gt;(Bounded Queues, Multi-Key Coordinated Waits, LRU Cache)&lt;br/&gt;Simple &amp; provably correct when hold time is tiny&quot;]</div></div>
+<hr />
+<h3 id="22-the-4-silent-concurrency-bugs-that-destroy-lld-rounds">2.2 The 4 Silent Concurrency Bugs That Destroy LLD Rounds<a class="anchor" href="#22-the-4-silent-concurrency-bugs-that-destroy-lld-rounds">#</a></h3>
+<h4 id="bug-1-the-concurrenthashmap-check-then-act-trap">Bug #1: The <code>ConcurrentHashMap</code> Check-Then-Act Trap<a class="anchor" href="#bug-1-the-concurrenthashmap-check-then-act-trap">#</a></h4>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">// ❌ BROKEN EVEN WITH ConcurrentHashMap!
+// Two threads can BOTH see count == null or read 5, and both write 6 (lost update)!
+Integer current = counts.get(key);
+if (current == null) {
+    counts.put(key, 1);
+} else {
+    counts.put(key, current + 1);
+}
+
+// ✅ ATOMIC &amp; LOCK-STRIPED (Executes inside the bucket&#x27;s internal bin lock!)
+counts.merge(key, 1, Integer::sum);
+
+// ✅ For complex per-key state machines (e.g., TokenBucket refill + consume):
+boolean allowed = buckets.compute(clientId, (k, bucket) -&gt; {
+    TokenBucket b = (bucket == null) ? new TokenBucket(cap, rate, now) : bucket;
+    b.tryConsume(now); // Safe because ConcurrentHashMap locks ONLY this key&#x27;s hash bin!
+    return b;
+}).wasLastAllowed();</code></pre></div>
+<blockquote class="callout callout-trap"><div class="callout-tag">⚠️ Production Trap</div><p><strong>Production Trap:</strong> Never perform <strong>blocking network/DB I/O</strong> inside <code>ConcurrentHashMap.compute()</code>! That holds the hash bin&#x27;s internal lock and can even stall <em>other unrelated keys</em> that hash to the same bin (or cause recursive-update <code>IllegalStateException</code>!). Keep <code>compute()</code> strictly pure, fast in-memory math!</p></blockquote>
+<h4 id="bug-2-calling-alien-callbacks-while-holding-a-lock">Bug #2: Calling Alien Callbacks While Holding a Lock<a class="anchor" href="#bug-2-calling-alien-callbacks-while-holding-a-lock">#</a></h4>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">// ❌ DEADLOCK &amp; LATENCY BOMB!
+public void publish(Event e) {
+    lock.lock();
+    try {
+        for (Subscriber s : subscribers) {
+            s.onEvent(e); // What if s calls unsubscribe() or blocks on HTTP for 5s?!
+        }
+    } finally {
+        lock.unlock();
+    }
+}
+
+// ✅ SNAPSHOT UNDER LOCK, DISPATCH OUTSIDE LOCK (or use CopyOnWriteArrayList!)
+public void publish(Event e) {
+    List&lt;Subscriber&gt; snapshot;
+    lock.lock();
+    try {
+        snapshot = List.copyOf(subscribers);
+    } finally {
+        lock.unlock();
+    }
+    for (Subscriber s : snapshot) {
+        executor.execute(() -&gt; safeInvoke(s, e)); // Isolated + non-blocking!
+    }
+}</code></pre></div>
+<h4 id="bug-3-lock-free-hot-reloading-via-atomic-snapshot-swap-read-mostly-gold-standard">Bug #3: Lock-Free Hot-Reloading via Atomic Snapshot Swap (Read-Mostly Gold Standard!)<a class="anchor" href="#bug-3-lock-free-hot-reloading-via-atomic-snapshot-swap-read-mostly-gold-standard">#</a></h4>
+<p>For <strong>Feature Flags, Routing Tables, or Rate-Limit Policies</strong> (99.99% reads, updated once a minute):</p>
+<ul><li>Don&#x27;t wrap every read in a mutex or <code>RWMutex</code> (even <code>RWMutex.RLock()</code> writes to a shared atomic reader count on the same CPU cache line, causing cache-line bouncing at 500K RPS!).</li><li>Instead, build a brand-new <strong>immutable</strong> config map in the background and swap a single <strong><code>AtomicReference&lt;ConfigSnapshot&gt;</code></strong> (Java) or <strong><code>atomic.Pointer[ConfigSnapshot]</code></strong> (Go)! Readers perform <strong>one single volatile load</strong> — <strong>zero locks, zero contention, 100% consistent point-in-time reads!</strong></li></ul>
+<h4 id="bug-4-deadlock-on-two-entity-mutations">Bug #4: Deadlock on Two-Entity Mutations<a class="anchor" href="#bug-4-deadlock-on-two-entity-mutations">#</a></h4>
+<p>Whenever an operation locks two dynamic entities (<code>transfer(from, to)</code> or <code>merge(groupA, groupB)</code>), Thread 1 locking <code>(A, B)</code> while Thread 2 locks <code>(B, A)</code> <strong>will</strong> deadlock under load.</p>
+<ul><li><strong>Universal Fix:</strong> Sort lock acquisition by a strict total order (e.g., <code>fromId.compareTo(toId) &lt; 0</code>). And ALWAYS check <code>if (fromId.equals(toId))</code> first so you don&#x27;t double-lock or double-debit!</li></ul>
+<hr />
+<h2 id="3-worked-production-examples-code">3. Worked Production Examples &amp; Code<a class="anchor" href="#3-worked-production-examples-code">#</a></h2>
+<h3 id="example-1-deadlock-free-concurrent-account-transfer-conservation-stress-test-java">Example 1: Deadlock-Free Concurrent Account Transfer + Conservation Stress Test (Java)<a class="anchor" href="#example-1-deadlock-free-concurrent-account-transfer-conservation-stress-test-java">#</a></h3>
+<p>Notice: per-account locks, canonical ordering, integer minor-unit cents, input validation, and a <strong>real concurrency stress test</strong> asserting the <strong>conservation-of-money invariant</strong>!</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
+public final class LedgerService {
+    private static final class Account {
+        final String id;
+        final ReentrantLock lock = new ReentrantLock();
+        long balanceCents;
+
+        Account(String id, long initialCents) {
+            this.id = id;
+            this.balanceCents = initialCents;
+        }
+    }
+
+    private final ConcurrentHashMap&lt;String, Account&gt; accounts = new ConcurrentHashMap&lt;&gt;();
+
+    public void createAccount(String id, long initialCents) {
+        if (initialCents &lt; 0) throw new IllegalArgumentException(&quot;Negative initial balance&quot;);
+        if (accounts.putIfAbsent(id, new Account(id, initialCents)) != null) {
+            throw new IllegalStateException(&quot;Account already exists: &quot; + id);
+        }
+    }
+
+    public boolean transfer(String fromId, String toId, long amountCents) {
+        if (amountCents &lt;= 0) throw new IllegalArgumentException(&quot;Amount must be &gt; 0&quot;);
+        if (fromId.equals(toId)) throw new IllegalArgumentException(&quot;Self-transfer disallowed&quot;);
+
+        Account from = accounts.get(fromId);
+        Account to = accounts.get(toId);
+        if (from == null || to == null) throw new IllegalArgumentException(&quot;Unknown account&quot;);
+
+        // Canonical lock ordering breaks Coffman&#x27;s Circular Wait condition!
+        Account first = fromId.compareTo(toId) &lt; 0 ? from : to;
+        Account second = (first == from) ? to : from;
+
+        first.lock.lock();
+        try {
+            second.lock.lock();
+            try {
+                if (from.balanceCents &lt; amountCents) return false;
+                from.balanceCents -= amountCents;
+                to.balanceCents += amountCents;
+                return true;
+            } finally {
+                second.lock.unlock();
+            }
+        } finally {
+            first.lock.unlock();
+        }
+    }
+
+    public long balanceOf(String id) {
+        Account acc = accounts.get(id);
+        if (acc == null) throw new IllegalArgumentException(&quot;Unknown account&quot;);
+        acc.lock.lock();
+        try {
+            return acc.balanceCents;
+        } finally {
+            acc.lock.unlock();
+        }
+    }
+}</code></pre></div>
+<p><strong>How a Senior Candidate Tests This in 20 Lines (Deterministic Concurrency Invariant Test):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">// Launch 16 threads executing 10,000 random bidirectional transfers simultaneously
+// Start all threads together using a CountDownLatch &quot;starting gun&quot; to maximize contention!
+CountDownLatch startGate = new CountDownLatch(1);
+CountDownLatch doneGate = new CountDownLatch(16);
+for (int t = 0; t &lt; 16; t++) {
+    executor.submit(() -&gt; {
+        try {
+            startGate.await();
+            for (int i = 0; i &lt; 10_000; i++) {
+                String a = &quot;acct-&quot; + ThreadLocalRandom.current().nextInt(5);
+                String b = &quot;acct-&quot; + ThreadLocalRandom.current().nextInt(5);
+                if (!a.equals(b)) ledger.transfer(a, b, 100);
+            }
+        } catch (InterruptedException ignored) {
+        } finally {
+            doneGate.countDown();
+        }
+    });
+}
+startGate.countDown(); // Fire all 16 threads at exact same instant!
+doneGate.await();
+// Assert conservation of money: sum of all 5 accounts MUST equal initial total (5 * 100_000)!</code></pre></div>
+<hr />
+<h3 id="example-2-non-blocking-thread-safe-pubsub-broker-with-slow-subscriber-isolation-go">Example 2: Non-Blocking Thread-Safe Pub/Sub Broker With Slow-Subscriber Isolation (Go)<a class="anchor" href="#example-2-non-blocking-thread-safe-pubsub-broker-with-slow-subscriber-isolation-go">#</a></h3>
+<p>Classic Microsoft/Atlassian/Uber concurrency LLD: <em>&quot;Build an in-memory Pub/Sub broker where <strong>one slow subscriber never blocks publishing to fast subscribers</strong>, and <code>Unsubscribe()</code> is race-free.&quot;</em></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">go</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-go">package pubsub
+
+import (
+	&quot;errors&quot;
+	&quot;sync&quot;
+)
+
+var ErrBrokerClosed = errors.New(&quot;broker is closed&quot;)
+
+type Message struct {
+	Topic   string
+	Payload []byte
+}
+
+type Broker struct {
+	mu     sync.RWMutex
+	subs   map[string]map[chan Message]struct{}
+	closed bool
+}
+
+func NewBroker() *Broker {
+	return &amp;Broker{
+		subs: make(map[string]map[chan Message]struct{}),
+	}
+}
+
+// Subscribe returns a buffered channel and an idempotent unsubscribe function.
+func (b *Broker) Subscribe(topic string, bufferSize int) (&lt;-chan Message, func(), error) {
+	if bufferSize &lt;= 0 {
+		bufferSize = 64
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed {
+		return nil, nil, ErrBrokerClosed
+	}
+	ch := make(chan Message, bufferSize)
+	if b.subs[topic] == nil {
+		b.subs[topic] = make(map[chan Message]struct{})
+	}
+	b.subs[topic][ch] = struct{}{}
+
+	var once sync.Once
+	unsub := func() {
+		once.Do(func() {
+			b.mu.Lock()
+			defer b.mu.Unlock()
+			if topicSubs, ok := b.subs[topic]; ok {
+				if _, exists := topicSubs[ch]; exists {
+					delete(topicSubs, ch)
+					close(ch)
+				}
+				if len(topicSubs) == 0 {
+					delete(b.subs, topic)
+				}
+			}
+		})
+	}
+	return ch, unsub, nil
+}
+
+// Publish fans out non-blockingly under RLock; returns count of dropped messages
+// for slow subscribers whose buffers are full (explicit backpressure policy!).
+func (b *Broker) Publish(topic string, payload []byte) (dropped int, err error) {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	if b.closed {
+		return 0, ErrBrokerClosed
+	}
+
+	// Defensive copy so publisher mutating payload later can&#x27;t race with subscribers!
+	msg := Message{Topic: topic, Payload: append([]byte(nil), payload...)}
+
+	for ch := range b.subs[topic] {
+		select {
+		case ch &lt;- msg:
+		default:
+			// Slow subscriber buffer full: drop (or track metric / disconnect slow consumer)
+			// instead of stalling every healthy subscriber on this topic!
+			dropped++
+		}
+	}
+	return dropped, nil
+}
+
+func (b *Broker) Close() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed {
+		return
+	}
+	b.closed = true
+	for topic, topicSubs := range b.subs {
+		for ch := range topicSubs {
+			close(ch)
+		}
+		delete(b.subs, topic)
+	}
+}</code></pre></div>
+<blockquote class="callout callout-gold"><div class="callout-tag">★ Interview Gold</div><p><strong>Senior Details Interviewers Notice Instantly:</strong><br />1. <code>append([]byte(nil), payload...)</code> — <strong>defensive byte-slice copy</strong> prevents subtle data races if the caller reuses their byte buffer after <code>Publish()</code> returns!<br />2. <code>sync.Once</code> inside <code>unsub</code> makes unsubscribe <strong>100% idempotent</strong> (calling <code>unsub()</code> twice never double-closes a channel and panics!).<br />3. Holding <code>RLock</code> during the <strong>non-blocking</strong> <code>select { case ch &lt;- msg: default: }</code> guarantees <code>Publish</code> can never race with <code>close(ch)</code> in <code>Unsubscribe</code>/<code>Close</code>, while never blocking!</p></blockquote>
+<hr />
+<h2 id="4-the-gauntlet-tier-1-concurrency-lld-questions">4. The Gauntlet (Tier-1 Concurrency LLD Questions)<a class="anchor" href="#4-the-gauntlet-tier-1-concurrency-lld-questions">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-build-a-thread-safe-request-coalescer-singleflight" data-srs-card="12-concurrency-apis.html#question-1-build-a-thread-safe-request-coalescer-singleflight"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Build a Thread-Safe Request Coalescer (<code>Singleflight</code>)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Meta / Go Stdlib Classic):</strong> <em>1,000 threads simultaneously miss cache for the same hot key <code>&quot;product:42&quot;</code> and call <code>getOrLoad(&quot;product:42&quot;, dbFetch)</code>. Design a thread-safe coalescer so <code>dbFetch</code> runs <strong>exactly ONCE</strong>, and all 1,000 threads receive the exact same result (or error)!</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Maintain a <code>ConcurrentHashMap&lt;K, CompletableFuture&lt;V&gt;&gt; inFlight</code>.</li><li>When a caller arrives for <code>key</code>:<ol><li>Create a fresh <code>CompletableFuture&lt;V&gt; myFuture = new CompletableFuture&lt;&gt;()</code>.</li><li>Call <code>CompletableFuture&lt;V&gt; existing = inFlight.putIfAbsent(key, myFuture)</code> (<strong>atomic claim!</strong>).</li><li>If <code>existing != null</code>: <strong>you are a follower!</strong> Simply return <code>existing.join()</code> (or <code>existing</code> async!) — zero extra DB call!</li><li>If <code>existing == null</code>: <strong>you are the leader!</strong> Execute <code>V val = loader.get()</code> inside <code>try / catch / finally</code>:<ul><li>In <code>try</code>: <code>myFuture.complete(val)</code>.</li><li>In <code>catch (Throwable t)</code>: <code>myFuture.completeExceptionally(t)</code>.</li><li>In <code>finally</code>: <strong><code>inFlight.remove(key, myFuture)</code></strong> (so future calls after completion can trigger a fresh load, AND removing conditionally with <code>(key, myFuture)</code> avoids removing a newer entry!).</li></ul></li></ol></li></ul></li></ul></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Interviewer Curveball:</strong> <em>&quot;What if the leader thread gets cancelled by its caller&#x27;s 100ms timeout while 999 followers still have 2 seconds left on their timeout?&quot;</em><ul><li><strong>L5 Answer:</strong> &quot;Never bind the leader&#x27;s <code>loader</code> call directly to Caller 1&#x27;s <code>Context</code>! Run the shared fetch with a <strong>detached/shared timeout</strong> (or cancel only when <em>all</em> waiting callers have abandoned it using an atomic waiter count!), so one impatient client doesn&#x27;t abort the load for 999 healthy callers!&quot;</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('12-concurrency-apis.html#question-1-build-a-thread-safe-request-coalescer-singleflight', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('12-concurrency-apis.html#question-1-build-a-thread-safe-request-coalescer-singleflight', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('12-concurrency-apis.html#question-1-build-a-thread-safe-request-coalescer-singleflight', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-slow-subscriber-backpressure-policies-in-an-event-bus" data-srs-card="12-concurrency-apis.html#question-2-slow-subscriber-backpressure-policies-in-an-event-bus"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Slow-Subscriber Backpressure Policies in an Event Bus</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Microsoft / Atlassian):</strong> <em>In your Pub/Sub broker above, dropping messages when a subscriber&#x27;s buffer fills up isn&#x27;t acceptable for billing events, yet blocking the publisher breaks real-time UI subscribers. How do you support both?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Make <strong>Overflow Policy</strong> a per-subscriber <strong>Strategy</strong> (<code>OverflowPolicy</code>):<ol><li><strong><code>DROP_NEWEST</code>:</strong> Discard incoming message and increment dropped counter (metrics, stock ticks, live cursors).</li><li><strong><code>DROP_OLDEST</code> (Ring Buffer):</strong> Pop oldest unread item from buffer and push newest (real-time sensor/price feeds where only latest state matters).</li><li><strong><code>BLOCK_WITH_TIMEOUT</code>:</strong> Apply backpressure to publisher up to <code>timeoutMs</code>, then fail/DLQ (important transactional consumers).</li><li><strong><code>SPILL_TO_DISK / DURABLE QUEUE</code>:</strong> Decouple via Kafka/WAL when zero message loss is non-negotiable (at which point move from in-memory Pub/Sub to a durable broker!).</li></ol></li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('12-concurrency-apis.html#question-2-slow-subscriber-backpressure-policies-in-an-event-bus', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('12-concurrency-apis.html#question-2-slow-subscriber-backpressure-policies-in-an-event-bus', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('12-concurrency-apis.html#question-2-slow-subscriber-backpressure-policies-in-an-event-bus', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-atomic-multi-field-consistency-without-global-locks" data-srs-card="12-concurrency-apis.html#question-3-atomic-multi-field-consistency-without-global-locks"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Atomic Multi-Field Consistency Without Global Locks</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>A <code>MetricsSnapshot</code> tracks <code>(requestCount, errorCount, totalLatencyMs)</code> updated by 64 threads and read periodically to compute <code>errorRate = errorCount / requestCount</code>. A teammate used 3 separate <code>AtomicLong</code>s. What subtle bug can happen?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Torn Snapshot Read!</strong> Even though each <code>AtomicLong</code> is individually atomic, reading <code>errorCount</code> and then <code>requestCount</code> is <strong>not atomic together</strong>. Between the two reads, 50 new errors arrive → you can observe <strong><code>errorCount &gt; requestCount</code> (error rate &gt; 100%)</strong>!</li><li><strong>Fix (Two Options):</strong><ul><li><em>Option A — Immutable Record + <code>AtomicReference.updateAndGet(...)</code> (or CAS loop):</em> Atomic multi-field updates; great at moderate contention.</li><li><em>Option B — Striped Counters (<code>LongAdder</code> cells) + Epoch Swap:</em> For 10M+ ops/sec where a single <code>AtomicReference</code> CAS contends, keep two rotating striped banks (Active vs. Draining) or tolerate slight eventual consistency for dashboards while using an atomic snapshot only for billing/SLO gates!</li></ul></li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('12-concurrency-apis.html#question-3-atomic-multi-field-consistency-without-global-locks', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('12-concurrency-apis.html#question-3-atomic-multi-field-consistency-without-global-locks', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('12-concurrency-apis.html#question-3-atomic-multi-field-consistency-without-global-locks', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-designing-a-thread-safe-object-connection-pool" data-srs-card="12-concurrency-apis.html#question-4-designing-a-thread-safe-object-connection-pool"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Designing a Thread-Safe Object / Connection Pool</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Amazon):</strong> <em>Design a bounded <code>ConnectionPool</code> with <code>borrow(timeout)</code> and <code>release(conn)</code> handling: max size, idle eviction, broken-connection health checks, and callers forgetting to call <code>release()</code>!</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Core primitives: <code>Semaphore(maxConnections)</code> (or <code>ReentrantLock</code> + <code>Condition</code> waiting for an available slot up to <code>timeoutNanos</code>) + <code>ArrayDeque&lt;PooledConn&gt;</code> idle pool (LIFO order keeps warm connections hot and lets excess connections idle-expire!).</li><li><strong>Senior Production Safeguards:</strong><ol><li><strong>Double-Release Guard:</strong> Wrap each raw connection in a <code>PoolHandle</code> (<code>AutoCloseable</code> with an <code>AtomicBoolean released</code>) so calling <code>release(conn)</code> twice never inflates pool capacity or hands the same socket to 2 threads simultaneously!</li><li><strong>Validate on Borrow/Return:</strong> Check <code>conn.isValid()</code> <em>outside</em> the pool lock before handing it out (if dead, discard and decrement count so a new one can be created!).</li><li><strong>Leak Detection:</strong> Record borrow timestamp + stack trace (in debug/sampling mode) so connections held &gt; 30s emit leak alerts!</li></ol></li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('12-concurrency-apis.html#question-4-designing-a-thread-safe-object-connection-pool', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('12-concurrency-apis.html#question-4-designing-a-thread-safe-object-connection-pool', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('12-concurrency-apis.html#question-4-designing-a-thread-safe-object-connection-pool', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-catching-subtle-concurrency-bugs-with-automated-tools" data-srs-card="12-concurrency-apis.html#question-5-catching-subtle-concurrency-bugs-with-automated-tools"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Catching Subtle Concurrency Bugs With Automated Tools</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian / Go / Java):</strong> <em>Unit tests pass 100/100 times locally, yet the service corrupts state in production twice a week. Why do naive concurrency tests miss races, and how do you catch them systematically?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Why naive tests pass:</strong> Without a synchronization barrier (<code>CountDownLatch</code> / <code>CyclicBarrier</code>), Thread 1 often finishes its tiny critical section before Thread 2 even boots up!</li><li><strong>Proactive Detection Tooling:</strong><ul><li><strong>Go:</strong> Always run <code>go test -race ./...</code> (ThreadSanitizer detects unsynchronized memory accesses deterministically even when values happen not to corrupt!).</li><li><strong>Java:</strong> Use <strong>JCStress</strong> (OpenJDK concurrency stress harness testing memory-model reorderings) + <code>CountDownLatch</code> starting-gun tests with conservation invariants + <strong>Loom / Virtual Thread pinning checks</strong> (<code>-Djdk.tracePinnedThreads=full</code>).</li><li><strong>Rust:</strong> Ownership/borrow checker + <code>Send</code>/<code>Sync</code> eliminates data races at compile time!</li></ul></li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('12-concurrency-apis.html#question-5-catching-subtle-concurrency-bugs-with-automated-tools', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('12-concurrency-apis.html#question-5-catching-subtle-concurrency-bugs-with-automated-tools', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('12-concurrency-apis.html#question-5-catching-subtle-concurrency-bugs-with-automated-tools', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-12-quick-reference-checklist">Chapter 12 Quick-Reference Checklist<a class="anchor" href="#chapter-12-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Do I always check <code>ConcurrentHashMap</code> usage for check-then-act races and replace them with <code>compute()</code> / <code>merge()</code>?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I snapshot listeners/callbacks and invoke them <strong>outside</strong> the lock?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I use canonical lock ordering whenever acquiring 2+ dynamic entity locks?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I return defensive copies / immutable records so internal state can&#x27;t leak outside synchronization boundaries?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I test concurrency using <code>CountDownLatch</code> starting guns and invariant assertions (and <code>go test -race</code>)?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Concurrency Ladder (Pick Highest Rung!):</strong> Immutability → Lock-Free Atomics / CAS (<code>ConcurrentHashMap.compute</code>) → Fine-Grained / Striped Locks → <code>ReadWriteLock</code> / <code>StampedLock</code> → Coarse Mutex (last resort).</li><li><strong>4 Silent Killers:</strong> TOCTOU check-then-act outside locks, Lock-Order Deadlocks (fix: <strong>sort lock keys globally</strong>!), Holding Locks Across Network I/O, and Unbounded Slow-Subscriber Queues!</li><li><strong>Request Coalescing (<code>Singleflight</code>):</strong> Collapse 5,000 concurrent misses for the same key into 1 in-flight future (cleanly propagate errors and evict failed futures!).</li><li><strong>Proving Thread Safety:</strong> Write <strong>conservation-invariant stress tests</strong> (100 threads × 10K transfers → total system balance unchanged!) and run Go <code>-race</code> / Java <code>jcstress</code>.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="11-solid-patterns.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 11: Pragmatic SOLID &amp; Patterns</span></a>
+        <a class="pager-card next" href="13-lld-blueprints.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 13: Worked Senior LLD Blueprints</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models</a><a class="lvl-3" href="#21-the-concurrency-safe-api-ladder-pick-the-highest-rung-that-works">2.1 The Concurrency-Safe API Ladder (Pick the Highest Rung That Works!)</a><a class="lvl-3" href="#22-the-4-silent-concurrency-bugs-that-destroy-lld-rounds">2.2 The 4 Silent Concurrency Bugs That Destroy LLD Rounds</a><a class="lvl-2" href="#3-worked-production-examples-code">3. Worked Production Examples &amp; Code</a><a class="lvl-3" href="#example-1-deadlock-free-concurrent-account-transfer-conservation-stress-test-java">Example 1: Deadlock-Free Concurrent Account Transfer + Conservation Stress Test (Java)</a><a class="lvl-3" href="#example-2-non-blocking-thread-safe-pubsub-broker-with-slow-subscriber-isolation-go">Example 2: Non-Blocking Thread-Safe Pub/Sub Broker With Slow-Subscriber Isolation (Go)</a><a class="lvl-2" href="#4-the-gauntlet-tier-1-concurrency-lld-questions">4. The Gauntlet (Tier-1 Concurrency LLD Questions)</a><a class="lvl-3" href="#question-1-build-a-thread-safe-request-coalescer-singleflight">Question 1: Build a Thread-Safe Request Coalescer (Singleflight)</a><a class="lvl-3" href="#question-2-slow-subscriber-backpressure-policies-in-an-event-bus">Question 2: Slow-Subscriber Backpressure Policies in an Event Bus</a><a class="lvl-3" href="#question-3-atomic-multi-field-consistency-without-global-locks">Question 3: Atomic Multi-Field Consistency Without Global Locks</a><a class="lvl-3" href="#question-4-designing-a-thread-safe-object-connection-pool">Question 4: Designing a Thread-Safe Object / Connection Pool</a><a class="lvl-3" href="#question-5-catching-subtle-concurrency-bugs-with-automated-tools">Question 5: Catching Subtle Concurrency Bugs With Automated Tools</a><a class="lvl-3" href="#chapter-12-quick-reference-checklist">Chapter 12 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 13: Worked Senior LLD Blueprints — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part III</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link active" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">13</div>
+        <div class="chapter-kicker">◆ Part III • Low-Level Design &amp; Machine Coding</div>
+        <h1>Chapter 13: Worked Senior LLD Blueprints</h1>
+        <p class="chapter-epigraph"><em>&quot;Studying abstract patterns is like reading a swimming manual on dry land. Here are five complete, production-grade Low-Level Designs — the exact blueprints tested at Atlassian, Microsoft, Amazon, Stripe, and 2026 AI-first engineering teams.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~18 min read</span>
+          <span>•</span>
+          <span>3,924 words</span>
+          <span>•</span>
+          <span class="company-pill">Atlassian P40</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> Every major Tier-1 machine-coding prompt — Rate Limiter, Delayed Task Scheduler, Feature Flag Engine, Double-Entry Ledger, and the 2026 AI Agent Tool-Gateway — tests the exact same Senior craft: crisp invariants, atomic state transitions, zero clock flakiness, and clean extensibility under Minute-35 curveballs.</p></blockquote>
+<h2 id="1-how-to-study-these-5-blueprints">1. How to Study These 5 Blueprints<a class="anchor" href="#1-how-to-study-these-5-blueprints">#</a></h2>
+<p>Every blueprint below is structured exactly the way you should present it on a whiteboard or live CoderPad/IDE in a <strong>45–60 minute Senior round</strong>:</p>
+<ol><li><strong>Requirements &amp; Axes of Change</strong> (3 minutes)</li><li><strong>Clean Architecture &amp; Interface Diagram</strong> (5 minutes)</li><li><strong>Thread-Safe, Extensible Production Code</strong> (Java &amp; Go)</li><li><strong>Live Minute-35 Curveballs</strong> (the exact twists interviewers throw once v1 compiles!)</li></ol>
+<hr />
+<h2 id="blueprint-1-pluggable-thread-safe-rate-limiter-sdk-atlassian-stripe-1-classic">Blueprint 1: Pluggable Thread-Safe Rate Limiter SDK (Atlassian / Stripe #1 Classic)<a class="anchor" href="#blueprint-1-pluggable-thread-safe-rate-limiter-sdk-atlassian-stripe-1-classic">#</a></h2>
+<div class="widget-mount" data-widget="rate-limiter"></div>
+<h3 id="requirements-change-axes">Requirements &amp; Change Axes<a class="anchor" href="#requirements-change-axes">#</a></h3>
+<ul><li>Allow or reject requests per <code>clientKey</code> (user ID, API key, IP) returning a rich <code>RateLimitDecision(allowed, remaining, retryAfterMs)</code> (needed for <code>X-RateLimit-Remaining</code> and <code>Retry-After</code> headers!).</li><li><strong>Axis of Change #1:</strong> Support multiple algorithms (<strong>Token Bucket</strong> for controlled bursts, <strong>Sliding Window Log</strong> for strict accuracy, <strong>Fixed Window</strong> for low memory) configurable <strong>per route/tier</strong>!</li><li><strong>Axis of Change #2:</strong> Thread-safe under high concurrency, <strong>zero memory leak</strong> from expired inactive keys, and <strong>100% deterministic unit tests</strong> via injected <code>Clock</code>.</li></ul>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="classDiagram
+    class RateLimiterService {
+        -Clock clock
+        -ConcurrentHashMap~String, RateLimitBucket~ buckets
+        -PolicyRegistry policies
+        +allow(clientId, route) RateLimitDecision
+    }
+    class RateLimitBucket {
+        &lt;&lt;interface&gt;&gt;
+        +tryConsume(nowMs, permits) RateLimitDecision
+    }
+    class TokenBucket {
+        -double tokens
+        -long lastRefillMs
+        +tryConsume(nowMs, permits) RateLimitDecision
+    }
+    class SlidingWindowLogBucket {
+        -Deque~Long~ timestamps
+        +tryConsume(nowMs, permits) RateLimitDecision
+    }
+    RateLimiterService --&gt; RateLimitBucket : per-key atomic compute
+    RateLimitBucket &lt;|.. TokenBucket
+    RateLimitBucket &lt;|.. SlidingWindowLogBucket">classDiagram
+    class RateLimiterService {
+        -Clock clock
+        -ConcurrentHashMap~String, RateLimitBucket~ buckets
+        -PolicyRegistry policies
+        +allow(clientId, route) RateLimitDecision
+    }
+    class RateLimitBucket {
+        &lt;&lt;interface&gt;&gt;
+        +tryConsume(nowMs, permits) RateLimitDecision
+    }
+    class TokenBucket {
+        -double tokens
+        -long lastRefillMs
+        +tryConsume(nowMs, permits) RateLimitDecision
+    }
+    class SlidingWindowLogBucket {
+        -Deque~Long~ timestamps
+        +tryConsume(nowMs, permits) RateLimitDecision
+    }
+    RateLimiterService --&gt; RateLimitBucket : per-key atomic compute
+    RateLimitBucket &lt;|.. TokenBucket
+    RateLimitBucket &lt;|.. SlidingWindowLogBucket</div></div>
+<h3 id="core-implementation-java-clean-atomic-zero-clock-flakiness">Core Implementation (Java — Clean, Atomic, Zero Clock Flakiness)<a class="anchor" href="#core-implementation-java-clean-atomic-zero-clock-flakiness">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">import java.time.Clock;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class RateLimiterSdk {
+
+    public record Decision(boolean allowed, long remaining, long retryAfterMs) {}
+
+    public enum Algorithm { TOKEN_BUCKET, SLIDING_WINDOW_LOG }
+
+    public record Policy(Algorithm algorithm, long capacity, double refillPerSec, long windowMs) {}
+
+    // Strategy interface: implementations are NOT individually locked;
+    // concurrency is serialized per-key via ConcurrentHashMap.compute()!
+    interface Bucket {
+        Decision tryConsume(long nowMs, long permits);
+    }
+
+    static final class TokenBucket implements Bucket {
+        private final long capacity;
+        private final double refillPerMs;
+        private double tokens;
+        private long lastRefillMs;
+
+        TokenBucket(long capacity, double refillPerSec, long nowMs) {
+            this.capacity = capacity;
+            this.refillPerMs = refillPerSec / 1000.0;
+            this.tokens = capacity;
+            this.lastRefillMs = nowMs;
+        }
+
+        @Override
+        public Decision tryConsume(long nowMs, long permits) {
+            // Monotonic guard against minor wall-clock backwards jitter
+            long elapsed = Math.max(0, nowMs - lastRefillMs);
+            tokens = Math.min(capacity, tokens + elapsed * refillPerMs);
+            lastRefillMs = Math.max(lastRefillMs, nowMs);
+
+            if (tokens &gt;= permits) {
+                tokens -= permits;
+                return new Decision(true, (long) Math.floor(tokens), 0L);
+            }
+            double deficit = permits - tokens;
+            long retryMs = (long) Math.ceil(deficit / refillPerMs);
+            return new Decision(false, (long) Math.floor(tokens), retryMs);
+        }
+    }
+
+    static final class SlidingWindowLogBucket implements Bucket {
+        private final long maxRequests;
+        private final long windowMs;
+        private final Deque&lt;Long&gt; timestamps = new ArrayDeque&lt;&gt;();
+
+        SlidingWindowLogBucket(long maxRequests, long windowMs) {
+            this.maxRequests = maxRequests;
+            this.windowMs = windowMs;
+        }
+
+        @Override
+        public Decision tryConsume(long nowMs, long permits) {
+            long cutoff = nowMs - windowMs;
+            while (!timestamps.isEmpty() &amp;&amp; timestamps.peekFirst() &lt;= cutoff) {
+                timestamps.pollFirst();
+            }
+            if (timestamps.size() + permits &lt;= maxRequests) {
+                for (int i = 0; i &lt; permits; i++) timestamps.addLast(nowMs);
+                return new Decision(true, maxRequests - timestamps.size(), 0L);
+            }
+            long oldest = timestamps.isEmpty() ? nowMs : timestamps.peekFirst();
+            long retryMs = Math.max(1L, (oldest + windowMs) - nowMs);
+            return new Decision(false, Math.max(0, maxRequests - timestamps.size()), retryMs);
+        }
+    }
+
+    private final Clock clock;
+    private final Map&lt;String, Policy&gt; routePolicies;
+    private final ConcurrentHashMap&lt;String, Bucket&gt; buckets = new ConcurrentHashMap&lt;&gt;();
+
+    public RateLimiterSdk(Clock clock, Map&lt;String, Policy&gt; routePolicies) {
+        this.clock = clock;
+        this.routePolicies = Map.copyOf(routePolicies);
+    }
+
+    public Decision allow(String clientId, String route, long permits) {
+        if (permits &lt;= 0) throw new IllegalArgumentException(&quot;permits must be &gt; 0&quot;);
+        Policy policy = routePolicies.get(route);
+        if (policy == null) return new Decision(true, Long.MAX_VALUE, 0L); // Or fail-closed!
+
+        String compositeKey = clientId + &quot;:&quot; + route;
+        long now = clock.millis();
+        Decision[] result = new Decision[1];
+
+        // Atomic per-key execution: zero check-then-act race, zero global lock!
+        buckets.compute(compositeKey, (k, existing) -&gt; {
+            Bucket bucket = (existing != null) ? existing : createBucket(policy, now);
+            result[0] = bucket.tryConsume(now, permits);
+            return bucket;
+        });
+        return result[0];
+    }
+
+    private Bucket createBucket(Policy p, long nowMs) {
+        return switch (p.algorithm()) {
+            case TOKEN_BUCKET -&gt; new TokenBucket(p.capacity(), p.refillPerSec(), nowMs);
+            case SLIDING_WINDOW_LOG -&gt; new SlidingWindowLogBucket(p.capacity(), p.windowMs());
+        };
+    }
+}</code></pre></div>
+<blockquote class="callout callout-quote"><div class="callout-tag">Editorial Note</div><p><strong>Minute-35 Curveball — Memory Leak From Millions of One-Off IPs:</strong><br />An attacker rotates 10 million unique IPs → <code>buckets</code> grows unboundedly → OOM!<br /><strong>L5 Fix:</strong> Back <code>buckets</code> with a bounded <strong>TTL/LRU cache (Caffeine)</strong> with <code>expireAfterAccess(window * 2)</code> so idle client buckets are automatically evicted! And note the <strong>Atlassian Credit/Burst Extension</strong>: our <code>permits</code> parameter already supports weighted endpoints (e.g., <code>/export</code> costs <code>10</code> permits while <code>/get</code> costs <code>1</code>, or <strong>LLM token costs</strong>!).</p></blockquote>
+<hr />
+<h2 id="blueprint-2-concurrent-in-memory-delayed-task-scheduler-google-microsoft-uber">Blueprint 2: Concurrent In-Memory Delayed Task Scheduler (Google / Microsoft / Uber)<a class="anchor" href="#blueprint-2-concurrent-in-memory-delayed-task-scheduler-google-microsoft-uber">#</a></h2>
+<h3 id="requirements-senior-signal">Requirements &amp; Senior Signal<a class="anchor" href="#requirements-senior-signal">#</a></h3>
+<ul><li><code>scheduleOnce(Runnable task, long delayMs)</code> and <code>scheduleFixedDelay(Runnable task, long initialDelayMs, long delayMs)</code>.</li><li><strong>Zero busy-spinning</strong> (don&#x27;t poll every 10ms!) — sleep precisely until the next earliest task is due, and <strong>wake up immediately</strong> if a newly submitted task is due <em>earlier</em> than the current head!</li><li>Execute tasks on a <strong>separate worker thread pool</strong> so a slow 5-second task NEVER blocks the dispatcher from firing other due tasks on time!</li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">import java.time.Clock;
+import java.util.PriorityQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
+
+public final class DelayedTaskScheduler {
+    private static final class ScheduledTask implements Comparable&lt;ScheduledTask&gt; {
+        final Runnable action;
+        long nextRunMs;
+        final long fixedDelayMs; // 0 for one-shot
+        final AtomicBoolean cancelled = new AtomicBoolean(false);
+
+        ScheduledTask(Runnable action, long nextRunMs, long fixedDelayMs) {
+            this.action = action;
+            this.nextRunMs = nextRunMs;
+            this.fixedDelayMs = fixedDelayMs;
+        }
+
+        @Override
+        public int compareTo(ScheduledTask o) {
+            return Long.compare(this.nextRunMs, o.nextRunMs);
+        }
+    }
+
+    private final Clock clock;
+    private final PriorityQueue&lt;ScheduledTask&gt; pq = new PriorityQueue&lt;&gt;();
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition earliestChanged = lock.newCondition();
+    private final ExecutorService workers;
+    private final Thread dispatcher;
+    private volatile boolean shutdown = false;
+
+    public DelayedTaskScheduler(Clock clock, int workerThreads) {
+        this.clock = clock;
+        this.workers = Executors.newFixedThreadPool(workerThreads);
+        this.dispatcher = new Thread(this::dispatchLoop, &quot;scheduler-dispatcher&quot;);
+        this.dispatcher.start();
+    }
+
+    public Runnable scheduleOnce(Runnable action, long delayMs) {
+        return enqueue(new ScheduledTask(action, clock.millis() + Math.max(0, delayMs), 0));
+    }
+
+    public Runnable scheduleFixedDelay(Runnable action, long initialDelayMs, long delayMs) {
+        if (delayMs &lt;= 0) throw new IllegalArgumentException(&quot;delayMs must be &gt; 0&quot;);
+        return enqueue(new ScheduledTask(action, clock.millis() + Math.max(0, initialDelayMs), delayMs));
+    }
+
+    private Runnable enqueue(ScheduledTask task) {
+        lock.lock();
+        try {
+            if (shutdown) throw new IllegalStateException(&quot;Scheduler is shut down&quot;);
+            pq.offer(task);
+            // Only wake dispatcher if this new task became the NEW earliest deadline!
+            if (pq.peek() == task) {
+                earliestChanged.signal();
+            }
+        } finally {
+            lock.unlock();
+        }
+        return () -&gt; task.cancelled.set(true); // Returns clean cancellation handle!
+    }
+
+    private void dispatchLoop() {
+        while (true) {
+            ScheduledTask due = null;
+            lock.lock();
+            try {
+                while (!shutdown &amp;&amp; pq.isEmpty()) {
+                    earliestChanged.await();
+                }
+                if (shutdown) return;
+
+                ScheduledTask head = pq.peek();
+                if (head.cancelled.get()) {
+                    pq.poll();
+                    continue;
+                }
+                long waitMs = head.nextRunMs - clock.millis();
+                if (waitMs &gt; 0) {
+                    earliestChanged.await(waitMs, TimeUnit.MILLISECONDS);
+                    continue; // Re-check head in case an earlier task arrived!
+                }
+                due = pq.poll();
+            } catch (InterruptedException e) {
+                if (shutdown) return;
+            } finally {
+                lock.unlock();
+            }
+
+            if (due != null &amp;&amp; !due.cancelled.get()) {
+                ScheduledTask task = due;
+                workers.execute(() -&gt; {
+                    try {
+                        task.action.run();
+                    } finally {
+                        // Fixed-Delay: reschedule AFTER task finishes (prevents overlapping runs!)
+                        if (task.fixedDelayMs &gt; 0 &amp;&amp; !task.cancelled.get() &amp;&amp; !shutdown) {
+                            task.nextRunMs = clock.millis() + task.fixedDelayMs;
+                            enqueue(task);
+                        }
+                    }
+                });
+            }
+        }
+    }
+
+    public void shutdown() {
+        lock.lock();
+        try {
+            shutdown = true;
+            earliestChanged.signalAll();
+        } finally {
+            lock.unlock();
+        }
+        workers.shutdown();
+    }
+}</code></pre></div>
+<blockquote class="callout callout-quote"><div class="callout-tag">Editorial Note</div><p><strong>Senior Distinction — Fixed-Rate vs. Fixed-Delay:</strong><br />- <strong>Fixed-Delay</strong> (shown above) waits <code>delayMs</code> <em>after completion</em> — safe for slow jobs so they never pile up concurrently!<br />- <strong>Fixed-Rate</strong> schedules at <code>prevRunMs + periodMs</code> — maintains cadence, but if a job runs longer than <code>periodMs</code>, you must decide whether to skip missed ticks or run immediately!</p></blockquote>
+<hr />
+<h2 id="blueprint-3-lock-free-feature-flag-percentage-rollout-engine-go-atlassian-launchdarkly-style">Blueprint 3: Lock-Free Feature Flag &amp; Percentage Rollout Engine (Go — Atlassian / LaunchDarkly Style)<a class="anchor" href="#blueprint-3-lock-free-feature-flag-percentage-rollout-engine-go-atlassian-launchdarkly-style">#</a></h2>
+<h3 id="requirements-senior-signal-1">Requirements &amp; Senior Signal<a class="anchor" href="#requirements-senior-signal-1">#</a></h3>
+<ul><li>Evaluate <code>IsEnabled(flagKey, userCtx)</code> in <strong>sub-microsecond latency</strong> at 500K RPS (zero read locks!).</li><li>Support: (1) Exact allowlist targeting (<code>country == &quot;IN&quot;</code> or <code>org == &quot;enterprise&quot;</code>), (2) <strong>Deterministic Sticky Percentage Rollouts</strong> (a user in the 10% rollout stays enabled when expanded to 25% — never flickers!), and (3) <strong>Zero-Downtime Atomic Hot-Reload</strong>!</li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">go</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-go">package featureflags
+
+import (
+	&quot;hash/fnv&quot;
+	&quot;sync/atomic&quot;
+)
+
+type UserContext struct {
+	UserID     string
+	Attributes map[string]string // e.g., {&quot;tier&quot;: &quot;enterprise&quot;, &quot;region&quot;: &quot;eu&quot;}
+}
+
+type Rule struct {
+	AttrKey   string
+	AttrValue string
+	Serve     bool
+}
+
+type FlagConfig struct {
+	Key        string
+	Enabled    bool
+	Rules      []Rule // Evaluated in priority order
+	RolloutPct uint32 // 0..100 deterministic percentage bucket
+}
+
+type Engine struct {
+	// Immutable snapshot map swapped atomically — ZERO read locks on hot path!
+	snapshot atomic.Pointer[map[string]FlagConfig]
+}
+
+func NewEngine(initial map[string]FlagConfig) *Engine {
+	e := &amp;Engine{}
+	e.Reload(initial)
+	return e
+}
+
+// Reload swaps in a brand-new immutable defensive copy atomically.
+func (e *Engine) Reload(flags map[string]FlagConfig) {
+	copyMap := make(map[string]FlagConfig, len(flags))
+	for k, v := range flags {
+		rulesCopy := append([]Rule(nil), v.Rules...)
+		v.Rules = rulesCopy
+		copyMap[k] = v
+	}
+	e.snapshot.Store(&amp;copyMap)
+}
+
+func (e *Engine) IsEnabled(flagKey string, ctx UserContext) bool {
+	snap := e.snapshot.Load()
+	if snap == nil {
+		return false
+	}
+	flag, ok := (*snap)[flagKey]
+	if !ok || !flag.Enabled {
+		return false
+	}
+
+	// 1. Explicit targeting rules first (Chain of Rules)
+	for _, r := range flag.Rules {
+		if ctx.Attributes[r.AttrKey] == r.AttrValue {
+			return r.Serve
+		}
+	}
+
+	// 2. Deterministic percentage rollout using hash(flagKey + &quot;:&quot; + userID)
+	//    CRITICAL: Including flagKey as salt prevents the SAME 10% of users from
+	//    being guinea pigs for EVERY single experiment across the company!
+	if flag.RolloutPct &gt;= 100 {
+		return true
+	}
+	if flag.RolloutPct == 0 {
+		return false
+	}
+	bucket := stableBucket(flagKey, ctx.UserID) // 0..99
+	return bucket &lt; flag.RolloutPct
+}
+
+func stableBucket(flagKey, userID string) uint32 {
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(flagKey))
+	_, _ = h.Write([]byte{&#x27;:&#x27;})
+	_, _ = h.Write([]byte(userID))
+	return h.Sum32() % 100
+}</code></pre></div>
+<blockquote class="callout callout-gold"><div class="callout-tag">★ Interview Gold</div><p><strong>Interview Gold:</strong> Pointing out <strong>why <code>flagKey</code> must salt the user hash</strong> (<code>hash(flagKey + &quot;:&quot; + userID)</code> instead of <code>hash(userID) % 100</code>) is pure Senior experimentation craft — without the flag salt, the exact same 5% of unlucky users get hit by <em>every</em> experimental canary feature simultaneously, invalidating A/B test independence!</p></blockquote>
+<hr />
+<h2 id="blueprint-4-immutable-double-entry-ledger-splitwise-core-stripe-fintech-amazon">Blueprint 4: Immutable Double-Entry Ledger / Splitwise Core (Stripe / Fintech / Amazon)<a class="anchor" href="#blueprint-4-immutable-double-entry-ledger-splitwise-core-stripe-fintech-amazon">#</a></h2>
+<h3 id="why-naive-balance-amount-fails-senior-scrutiny">Why Naive <code>balance += amount</code> Fails Senior Scrutiny<a class="anchor" href="#why-naive-balance-amount-fails-senior-scrutiny">#</a></h3>
+<p>Updating a mutable <code>balance</code> column leaves <strong>zero audit trail</strong> — if a bug corrupts balances, you cannot prove where $42.50 vanished.</p>
+<h3 id="the-double-entry-architectural-invariant">The Double-Entry Architectural Invariant<a class="anchor" href="#the-double-entry-architectural-invariant">#</a></h3>
+<p>Every financial movement creates an <strong>immutable <code>Transaction</code></strong> consisting of 2+ <strong><code>JournalEntry</code> legs</strong> whose signed amounts <strong>strictly sum to <code>0</code></strong>:</p>
+<ul><li>Alice pays $60 dinner split equally among Alice, Bob, Carol:<ul><li><code>Leg 1:</code> Alice Receivable <code>+4000</code> cents (or Alice Paid <code>-6000</code>, Alice Share <code>+2000</code>)</li><li><code>Leg 2:</code> Bob Payable <code>-2000</code> cents</li><li><code>Leg 3:</code> Carol Payable <code>-2000</code> cents</li><li><strong>Hard Constructor Invariant:</strong> <code>sum(legs) == 0</code> — throws immediately if unbalanced!</li></ul></li><li><strong>Splitting Remainder Pennies Deterministically:</strong> Splitting <code>$10.00</code> (1000 cents) across 3 people gives <code>333, 333, 333</code> with <code>1</code> cent leftover! Never lose the penny: assign the remainder pennies (<code>1000 % 3 = 1</code>) deterministically (e.g., to the first <code>rem</code> sorted participants or payer) so <code>sum(shares) == totalCents</code> ALWAYS holds!</li><li><strong>Debt Simplification Follow-Up (&quot;Minimize Transactions in Splitwise&quot;):</strong><ol><li>Compute each person&#x27;s net balance (<code>net[u] = total_owed_to_u - total_u_owes</code>), discard <code>net[u] == 0</code>.</li><li>Notice this is <strong>NP-Complete</strong> in general (Subset Sum partitioning into zero-sum subsets!).</li><li><strong>Production Greedy Heuristic (<span class="math-inline">$O(N \log N)$</span>):</strong> Put positive creditors in a Max-Heap and negative debtors in a Min-Heap; match the largest creditor with the largest debtor → settles at most <span class="math-inline">$N - 1$</span> transactions cleanly! For small groups (<span class="math-inline">$N \le 12$</span>), backtracking finds the exact minimum!</li></ol></li></ul>
+<h3 id="core-implementation-java-thread-safe-deadlock-free-idempotent-double-entry-ledger">Core Implementation (Java — Thread-Safe, Deadlock-Free, Idempotent Double-Entry Ledger)<a class="anchor" href="#core-implementation-java-thread-safe-deadlock-free-idempotent-double-entry-ledger">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">import java.time.Clock;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
+public final class DoubleEntryLedger {
+
+    public record LedgerLeg(String accountId, long signedCents) {
+        public LedgerLeg {
+            Objects.requireNonNull(accountId, &quot;accountId required&quot;);
+            if (signedCents == 0) {
+                throw new IllegalArgumentException(&quot;Ledger leg cannot be zero&quot;);
+            }
+        }
+    }
+
+    public record JournalTransaction(
+            String txId,
+            String idempotencyKey,
+            String currency,
+            Instant postedAt,
+            List&lt;LedgerLeg&gt; legs) {
+        public JournalTransaction {
+            Objects.requireNonNull(txId);
+            Objects.requireNonNull(idempotencyKey);
+            Objects.requireNonNull(currency);
+            Objects.requireNonNull(postedAt);
+            if (legs == null || legs.size() &lt; 2) {
+                throw new IllegalArgumentException(&quot;Transaction requires &gt;= 2 legs&quot;);
+            }
+            // HARD INVARIANT: Double-entry conservation of money (Debits + Credits == 0)
+            long sum = 0L;
+            for (LedgerLeg leg : legs) {
+                sum = Math.addExact(sum, leg.signedCents());
+            }
+            if (sum != 0L) {
+                throw new IllegalArgumentException(&quot;Unbalanced transaction! Net sum = &quot; + sum);
+            }
+            legs = List.copyOf(legs); // Defensive immutable copy
+        }
+    }
+
+    private static final class AccountState {
+        final ReentrantLock lock = new ReentrantLock();
+        final boolean allowOverdraft; // True for Liability/Revenue/System accounts; false for User wallets
+        long balanceCents = 0L;
+
+        AccountState(boolean allowOverdraft) {
+            this.allowOverdraft = allowOverdraft;
+        }
+    }
+
+    private final Clock clock;
+    private final ConcurrentHashMap&lt;String, AccountState&gt; accounts = new ConcurrentHashMap&lt;&gt;();
+    private final ConcurrentHashMap&lt;String, JournalTransaction&gt; idempotencyIndex = new ConcurrentHashMap&lt;&gt;();
+    private final List&lt;JournalTransaction&gt; journal = Collections.synchronizedList(new ArrayList&lt;&gt;());
+
+    public DoubleEntryLedger(Clock clock) {
+        this.clock = Objects.requireNonNull(clock);
+    }
+
+    public void createAccount(String accountId, boolean allowOverdraft) {
+        if (accounts.putIfAbsent(accountId, new AccountState(allowOverdraft)) != null) {
+            throw new IllegalStateException(&quot;Account already exists: &quot; + accountId);
+        }
+    }
+
+    /**
+     * Atomically posts a balanced multi-leg transaction with:
+     *  1. Idempotency deduplication (retries return the exact original transaction)
+     *  2. Deadlock-free global lock ordering (sorted distinct accountIds)
+     *  3. Overdraft enforcement BEFORE mutating any balance (all-or-nothing!)
+     */
+    public JournalTransaction post(String idempotencyKey, String currency, List&lt;LedgerLeg&gt; legs) {
+        // Fast path: already committed under this idempotency key
+        JournalTransaction existing = idempotencyIndex.get(idempotencyKey);
+        if (existing != null) {
+            return existing;
+        }
+
+        // Validate conservation invariant immediately before acquiring any locks
+        JournalTransaction candidate = new JournalTransaction(
+                UUID.randomUUID().toString(), idempotencyKey, currency, clock.instant(), legs);
+
+        // Compute net delta per distinct account and lock in STRICT LEXICOGRAPHICAL ORDER (deadlock-free!)
+        TreeMap&lt;String, Long&gt; netDeltas = new TreeMap&lt;&gt;();
+        for (LedgerLeg leg : candidate.legs()) {
+            netDeltas.merge(leg.accountId(), leg.signedCents(), Math::addExact);
+        }
+
+        List&lt;AccountState&gt; locked = new ArrayList&lt;&gt;(netDeltas.size());
+        try {
+            for (String accId : netDeltas.keySet()) {
+                AccountState state = accounts.get(accId);
+                if (state == null) {
+                    throw new IllegalArgumentException(&quot;Unknown account: &quot; + accId);
+                }
+                state.lock.lock();
+                locked.add(state);
+            }
+
+            // Re-check idempotency INSIDE the lock to close concurrent-retry TOCTOU race!
+            JournalTransaction raced = idempotencyIndex.get(idempotencyKey);
+            if (raced != null) {
+                return raced;
+            }
+
+            // Phase 1: Validate all balance preconditions (zero partial mutations on failure!)
+            for (Map.Entry&lt;String, Long&gt; e : netDeltas.entrySet()) {
+                AccountState state = accounts.get(e.getKey());
+                long nextBal = Math.addExact(state.balanceCents, e.getValue());
+                if (!state.allowOverdraft &amp;&amp; nextBal &lt; 0L) {
+                    throw new IllegalStateException(&quot;Insufficient funds in account: &quot; + e.getKey());
+                }
+            }
+
+            // Phase 2: Commit balances + append immutable journal entry + record idempotency key
+            for (Map.Entry&lt;String, Long&gt; e : netDeltas.entrySet()) {
+                AccountState state = accounts.get(e.getKey());
+                state.balanceCents = Math.addExact(state.balanceCents, e.getValue());
+            }
+            journal.add(candidate);
+            idempotencyIndex.put(idempotencyKey, candidate);
+            return candidate;
+        } finally {
+            for (int i = locked.size() - 1; i &gt;= 0; i--) {
+                locked.get(i).lock.unlock();
+            }
+        }
+    }
+
+    public long getBalanceCents(String accountId) {
+        AccountState state = accounts.get(accountId);
+        if (state == null) throw new IllegalArgumentException(&quot;Unknown account: &quot; + accountId);
+        state.lock.lock();
+        try {
+            return state.balanceCents;
+        } finally {
+            state.lock.unlock();
+        }
+    }
+
+    /** Deterministic equal-split helper: never loses remainder pennies! */
+    public static List&lt;LedgerLeg&gt; buildEqualSplit(
+            String payerAccountId, List&lt;String&gt; participants, long totalCents) {
+        if (totalCents &lt;= 0 || participants.isEmpty()) {
+            throw new IllegalArgumentException(&quot;Invalid split inputs&quot;);
+        }
+        List&lt;String&gt; sorted = new ArrayList&lt;&gt;(participants);
+        Collections.sort(sorted);
+        long baseShare = totalCents / sorted.size();
+        long remainder = totalCents % sorted.size();
+
+        List&lt;LedgerLeg&gt; legs = new ArrayList&lt;&gt;(sorted.size() + 1);
+        legs.add(new LedgerLeg(payerAccountId, totalCents)); // Payer fronted +totalCents
+        for (int i = 0; i &lt; sorted.size(); i++) {
+            long share = baseShare + (i &lt; remainder ? 1L : 0L);
+            legs.add(new LedgerLeg(sorted.get(i), -share));
+        }
+        return legs;
+    }
+}</code></pre></div>
+<blockquote class="callout callout-math"><div class="callout-tag">∑ First-Principles Math</div><p><strong>Senior Design Highlights to Call Out:</strong> Notice (1) <code>Math.addExact</code> guards against silent 64-bit integer overflow, (2) <code>TreeMap</code> enforces <strong>strict lexicographical lock ordering</strong> (making <code>A → B</code> vs <code>B → A</code> deadlocks mathematically impossible!), (3) <strong>two-phase validation</strong> guarantees zero partial state corruption if an overdraft check fails, and (4) <strong>double-checked idempotency inside the lock</strong> eliminates duplicate concurrent retries!</p></blockquote>
+<hr />
+<h2 id="blueprint-5-2026-mandatory-ai-agent-tool-gateway-token-budgeted-llm-router-sdk">Blueprint 5 <em>(2026 Mandatory!)</em>: AI Agent Tool-Gateway &amp; Token-Budgeted LLM Router SDK<a class="anchor" href="#blueprint-5-2026-mandatory-ai-agent-tool-gateway-token-budgeted-llm-router-sdk">#</a></h2>
+<h3 id="why-this-is-appearing-in-2026-senior-lld-rounds">Why This Is Appearing in 2026 Senior LLD Rounds<a class="anchor" href="#why-this-is-appearing-in-2026-senior-lld-rounds">#</a></h3>
+<p>Companies building copilots &amp; agents (Google, Microsoft, Atlassian Rovo, Stripe, OpenAI/Anthropic) now ask: <em>&quot;Design the core SDK/Gateway that wraps LLM provider calls and agent tool invocations safely.&quot;</em></p>
+<h3 id="clean-modular-architecture">Clean Modular Architecture<a class="anchor" href="#clean-modular-architecture">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Call[&quot;Agent Request&lt;br/&gt;(tenantId, prompt, tools)&quot;] --&gt; GIn[&quot;1. Input Guardrail Chain&lt;br/&gt;(PII Redaction, Max Tokens,&lt;br/&gt;Prompt-Injection Classifier)&quot;]
+    GIn --&gt; RL[&quot;2. Dual Rate Limiter&lt;br/&gt;(RPM + Estimated TPM&lt;br/&gt;Token Bucket per Tenant)&quot;]
+    RL --&gt; Router[&quot;3. Model Router Strategy&lt;br/&gt;(Complexity/Budget →&lt;br/&gt;Fast Model vs Frontier + Fallback)&quot;]
+    Router --&gt; CB[&quot;4. Circuit Breaker +&lt;br/&gt;Streaming SSE Client&quot;]
+    CB --&gt; ToolGate[&quot;5. Tool Policy Gate&lt;br/&gt;(RBAC/ACL Check + Read-Only vs&lt;br/&gt;Human-Approval Gate + Sandbox)&quot;]">flowchart LR
+    Call[&quot;Agent Request&lt;br/&gt;(tenantId, prompt, tools)&quot;] --&gt; GIn[&quot;1. Input Guardrail Chain&lt;br/&gt;(PII Redaction, Max Tokens,&lt;br/&gt;Prompt-Injection Classifier)&quot;]
+    GIn --&gt; RL[&quot;2. Dual Rate Limiter&lt;br/&gt;(RPM + Estimated TPM&lt;br/&gt;Token Bucket per Tenant)&quot;]
+    RL --&gt; Router[&quot;3. Model Router Strategy&lt;br/&gt;(Complexity/Budget →&lt;br/&gt;Fast Model vs Frontier + Fallback)&quot;]
+    Router --&gt; CB[&quot;4. Circuit Breaker +&lt;br/&gt;Streaming SSE Client&quot;]
+    CB --&gt; ToolGate[&quot;5. Tool Policy Gate&lt;br/&gt;(RBAC/ACL Check + Read-Only vs&lt;br/&gt;Human-Approval Gate + Sandbox)&quot;]</div></div>
+<h3 id="core-extensible-design-python-clean-typed-protocols">Core Extensible Design (Python — Clean Typed Protocols)<a class="anchor" href="#core-extensible-design-python-clean-typed-protocols">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from dataclasses import dataclass
+from typing import Protocol, Any
+
+@dataclass(frozen=True)
+class LLMRequest:
+    tenant_id: str
+    user_id: str
+    prompt: str
+    max_output_tokens: int
+    tier: str = &quot;standard&quot;  # &quot;fast&quot; | &quot;standard&quot; | &quot;reasoning&quot;
+
+@dataclass(frozen=True)
+class LLMResponse:
+    model_used: str
+    content: str
+    input_tokens: int
+    output_tokens: int
+
+class Guardrail(Protocol):
+    &quot;&quot;&quot;Chain-of-Responsibility filter: can inspect, redact, or raise PolicyViolation.&quot;&quot;&quot;
+    def check_input(self, req: LLMRequest) -&gt; LLMRequest: ...
+    def check_output(self, req: LLMRequest, resp: LLMResponse) -&gt; LLMResponse: ...
+
+class TokenBudgetLimiter(Protocol):
+    &quot;&quot;&quot;Dual-dimension limiter: pre-reserves worst-case tokens, reconciles actuals after call!&quot;&quot;&quot;
+    def reserve(self, tenant_id: str, estimated_tokens: int) -&gt; bool: ...
+    def reconcile(self, tenant_id: str, estimated_tokens: int, actual_tokens: int) -&gt; None: ...
+
+class ModelProvider(Protocol):
+    name: str
+    def complete(self, req: LLMRequest) -&gt; LLMResponse: ...
+
+class LLMGateway:
+    def __init__(
+        self,
+        guardrails: list[Guardrail],
+        limiter: TokenBudgetLimiter,
+        provider_chain: dict[str, list[ModelProvider]],  # Ordered primary -&gt; fallback providers!
+    ) -&gt; None:
+        self._guardrails = list(guardrails)
+        self._limiter = limiter
+        self._provider_chain = provider_chain
+
+    def invoke(self, req: LLMRequest) -&gt; LLMResponse:
+        # 1. Input guardrail pipeline (PII scrub, injection check, length cap)
+        clean_req = req
+        for g in self._guardrails:
+            clean_req = g.check_input(clean_req)
+
+        # 2. Pre-reserve worst-case token budget (input_est + max_output_tokens)
+        est_tokens = (len(clean_req.prompt) // 4) + clean_req.max_output_tokens
+        if not self._limiter.reserve(clean_req.tenant_id, est_tokens):
+            raise RuntimeError(&quot;429: Tenant TPM/token budget exhausted&quot;)
+
+        # 3. Execute across ordered primary -&gt; fallback providers (wrapped in CircuitBreakers)
+        actual_tokens = 0
+        try:
+            resp = self._call_with_fallback(clean_req)
+            actual_tokens = resp.input_tokens + resp.output_tokens
+        finally:
+            # Refund unused reserved tokens (e.g. if output was 200 tokens instead of 4096, or on error!)
+            self._limiter.reconcile(clean_req.tenant_id, est_tokens, actual_tokens)
+
+        # 4. Output guardrails (secret/PII leak scan, JSON schema validation)
+        for g in self._guardrails:
+            resp = g.check_output(clean_req, resp)
+        return resp
+
+    def _call_with_fallback(self, req: LLMRequest) -&gt; LLMResponse:
+        providers = self._provider_chain.get(req.tier) or []
+        last_err: Exception | None = None
+        for provider in providers:
+            try:
+                return provider.complete(req)
+            except Exception as exc:
+                last_err = exc  # Log + metric; fall through to secondary region/model
+        raise RuntimeError(f&quot;All providers failed for tier={req.tier}&quot;) from last_err</code></pre></div>
+<blockquote class="callout callout-signal"><div class="callout-tag">◆ Senior Signal</div><p><strong>Senior Signal Highlight — <code>reserve()</code> + <code>reconcile()</code> Token Budgeting:</strong><br />Unlike HTTP requests (where 1 request = 1 permit), you <strong>don&#x27;t know the exact output token count until the LLM finishes generating</strong>! Pre-reserving <code>estimated_input + max_output_tokens</code> <em>before</em> calling the LLM prevents concurrent bursts from blowing past a tenant&#x27;s TPM quota, and <code>reconcile()</code> in <code>finally</code> immediately refunds the unused remainder!</p></blockquote>
+<hr />
+<h2 id="4-the-gauntlet-minute-35-live-lld-curveballs">4. The Gauntlet (Minute-35 Live LLD Curveballs)<a class="anchor" href="#4-the-gauntlet-minute-35-live-lld-curveballs">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-rate-limiter-curveball-now-make-it-distributed-across-20-api-gateway-pods" data-srs-card="13-lld-blueprints.html#question-1-rate-limiter-curveball-now-make-it-distributed-across-20-api-gateway-pods"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Rate Limiter Curveball — &quot;Now Make It Distributed Across 20 API Gateway Pods!&quot;</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian / Stripe):</strong> <em>Your in-memory <code>RateLimiterSdk</code> works great on 1 pod. Now we have 20 stateless pods behind a load balancer, and clients must share 1 global limit of 100 req/min.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Clean Seam:</strong> Swap the local <code>Bucket</code> storage behind a <code>DistributedBucketStore</code> interface backed by <strong>Redis + an atomic Lua Script</strong> (so <code>read → refill → check → write</code> executes atomically on Redis&#x27;s single-threaded event loop in <strong>1 RTT</strong> with zero race conditions!).</li><li><strong>Scaling Beyond 100K RPS (Eliminating Redis Hop per Request):</strong> Use <strong>Local Token Batching</strong> — each pod fetches a batch of <code>N=10</code> tokens from Redis at once and serves them locally from memory (cuts Redis traffic 10x at the cost of tiny per-pod granularity slack!).</li><li><strong>Failure Mode Decision:</strong> Explicitly ask — if Redis is unreachable, do we <strong>Fail-Open</strong> (allow traffic so checkout stays up, relying on local fallback caps) or <strong>Fail-Closed</strong> (reject traffic for security/anti-abuse endpoints like <code>/login</code>)?</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('13-lld-blueprints.html#question-1-rate-limiter-curveball-now-make-it-distributed-across-20-api-gateway-pods', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('13-lld-blueprints.html#question-1-rate-limiter-curveball-now-make-it-distributed-across-20-api-gateway-pods', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('13-lld-blueprints.html#question-1-rate-limiter-curveball-now-make-it-distributed-across-20-api-gateway-pods', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-feature-flag-curveball-what-if-a-flag-evaluation-needs-a-database-lookup" data-srs-card="13-lld-blueprints.html#question-2-feature-flag-curveball-what-if-a-flag-evaluation-needs-a-database-lookup"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Feature Flag Curveball — &quot;What If a Flag Evaluation Needs a Database Lookup?&quot;</h3></div><div class="gauntlet-prompt"><p><strong>Prompt:</strong> <em>Product wants a targeting rule <code>user.total_orders_last_30_days &gt;= 5</code>. Should <code>IsEnabled()</code> query the Orders DB inside the SDK?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Hard No!</strong> Performing blocking DB/RPC calls inside a hot-path <code>IsEnabled()</code> destroys p99 latency, introduces cascading failure coupling, and breaks lock-free evaluation.</li><li><strong>Clean Architecture:</strong> Keep <code>Engine.IsEnabled(flagKey, ctx)</code> <strong>100% pure &amp; in-memory</strong>. Pre-populate <code>ctx.Attributes</code> once per request at the API edge (from JWT claims, session cache, or a single batched user-traits fetch)!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('13-lld-blueprints.html#question-2-feature-flag-curveball-what-if-a-flag-evaluation-needs-a-database-lookup', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('13-lld-blueprints.html#question-2-feature-flag-curveball-what-if-a-flag-evaluation-needs-a-database-lookup', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('13-lld-blueprints.html#question-2-feature-flag-curveball-what-if-a-flag-evaluation-needs-a-database-lookup', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-task-scheduler-curveball-what-if-the-process-crashes-with-50000-pending-delayed-tasks" data-srs-card="13-lld-blueprints.html#question-3-task-scheduler-curveball-what-if-the-process-crashes-with-50000-pending-delayed-tasks"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Task Scheduler Curveball — &quot;What If the Process Crashes With 50,000 Pending Delayed Tasks?&quot;</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Microsoft / Uber):</strong> <em>Your in-memory <code>PriorityQueue</code> loses all pending jobs on pod restart. How do you evolve the design into a durable scheduler?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Persist tasks to a durable store indexed by <code>(status, next_run_at)</code> (e.g., Postgres <code>jobs</code> table + partial index <code>WHERE status = &#x27;PENDING&#x27;</code>).</li><li>Use <strong>Lease-Based Polling</strong> with <code>SELECT ... FROM jobs WHERE status = &#x27;PENDING&#x27; AND next_run_at &lt;= NOW() ORDER BY next_run_at LIMIT 50 FOR UPDATE SKIP LOCKED</code>!</li><li><strong><code>SKIP LOCKED</code></strong> allows 10 scheduler pods to claim disjoint batches concurrently with zero lock contention — and setting <code>lease_expires_at = NOW() + 60s</code> lets surviving pods automatically reclaim jobs if a worker crashes mid-execution (requiring <strong>idempotent job handlers</strong>!).</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('13-lld-blueprints.html#question-3-task-scheduler-curveball-what-if-the-process-crashes-with-50000-pending-delayed-tasks', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('13-lld-blueprints.html#question-3-task-scheduler-curveball-what-if-the-process-crashes-with-50000-pending-delayed-tasks', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('13-lld-blueprints.html#question-3-task-scheduler-curveball-what-if-the-process-crashes-with-50000-pending-delayed-tasks', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-ai-gateway-curveball-how-do-you-prevent-an-agent-tool-call-from-running-delete-from-produsers" data-srs-card="13-lld-blueprints.html#question-4-ai-gateway-curveball-how-do-you-prevent-an-agent-tool-call-from-running-delete-from-produsers"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>AI Gateway Curveball — &quot;How Do You Prevent an Agent Tool Call From Running <code>DELETE FROM prod_users</code>?&quot;</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (2026 Tier-1 AI Craft Round):</strong> <em>Your LLM Gateway now dispatches tool calls (<code>search_docs</code>, <code>create_jira_ticket</code>, <code>refund_payment</code>). How do you design the <code>ToolExecutor</code> LLD safely?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li>Classify every registered <code>Tool</code> with explicit metadata: <code>RiskLevel</code> (<code>READ_ONLY</code>, <code>MUTATING_REVERSIBLE</code>, <code>DESTRUCTIVE_IRREVERSIBLE</code>) + strict JSON Schema parameter validation!</li><li>Enforce <strong>User-Scoped AuthZ</strong> (pass the <em>caller&#x27;s</em> auth token/identity, NEVER a superuser service account!) so Prompt Injection cannot escalate privileges.</li><li>Wire a <strong><code>ToolApprovalPolicy</code> Strategy</strong>: <code>READ_ONLY</code> auto-executes; <code>DESTRUCTIVE_IRREVERSIBLE</code> pauses execution, persists checkpoint state, and emits a <strong>Human-in-the-Loop approval gate</strong> before executing!</li><li>Enforce <strong>per-session circuit breakers</strong>: <code>maxToolCalls = 20</code>, <code>maxTotalTokens = 100_000</code>, and <code>maxWallClockSec = 120</code> to stop infinite agent loops!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('13-lld-blueprints.html#question-4-ai-gateway-curveball-how-do-you-prevent-an-agent-tool-call-from-running-delete-from-produsers', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('13-lld-blueprints.html#question-4-ai-gateway-curveball-how-do-you-prevent-an-agent-tool-call-from-running-delete-from-produsers', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('13-lld-blueprints.html#question-4-ai-gateway-curveball-how-do-you-prevent-an-agent-tool-call-from-running-delete-from-produsers', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-13-quick-reference-checklist">Chapter 13 Quick-Reference Checklist<a class="anchor" href="#chapter-13-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Can I write a clean Strategy-based Rate Limiter with <code>ConcurrentHashMap.compute()</code> and an injectable <code>Clock</code> in 20 minutes?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I build a zero-busy-wait Delayed Task Scheduler separating the dispatcher thread from the worker pool?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I know why Feature Flag rollout hashes must include <code>flagKey</code> as a salt and use lock-free <code>atomic.Pointer</code> swaps?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I design a double-entry ledger (zero-sum legs + penny remainder handling) and a <code>reserve()/reconcile()</code> LLM Token Gateway?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Rate Limiter:</strong> <code>RateLimiterStrategy</code> + injectable <code>Clock</code> + <code>ConcurrentHashMap.compute()</code> for atomic per-key refill (distributed follow-up: Redis Lua + local token batching!).</li><li><strong>Task Scheduler:</strong> <code>PriorityQueue</code> + <code>ReentrantLock</code> + <code>Condition.await(waitMs)</code> (zero busy-wait!); distinguish <strong>Fixed-Delay</strong> (after finish) vs <strong>Fixed-Rate</strong>.</li><li><strong>Feature Flags:</strong> Lock-free <code>atomic.Pointer</code> snapshot swap for 500K RPS reads + <code>hash(flagKey + &quot;:&quot; + userID)</code> salt so experiments stay independent!</li><li><strong>Double-Entry Ledger:</strong> Integer minor units (<code>long cents</code>), hard constructor <code>sum(legs) == 0</code>, <code>TreeMap</code> global lock ordering, two-phase overdraft validation, and deterministic remainder-penny splitting!</li><li><strong>AI Tool-Gateway:</strong> Guardrail chain → Dual RPM+TPM token limiter (pre-reserve + reconcile) → Model Router → Tool RBAC/Approval Gate.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="12-concurrency-apis.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 12: Concurrency-Safe APIs &amp; Testing</span></a>
+        <a class="pager-card next" href="14-hld-framework.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 14: The 45-Min L5 Framework</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-how-to-study-these-5-blueprints">1. How to Study These 5 Blueprints</a><a class="lvl-2" href="#blueprint-1-pluggable-thread-safe-rate-limiter-sdk-atlassian-stripe-1-classic">Blueprint 1: Pluggable Thread-Safe Rate Limiter SDK (Atlassian / Stripe #1 Classic)</a><a class="lvl-3" href="#requirements-change-axes">Requirements &amp; Change Axes</a><a class="lvl-3" href="#core-implementation-java-clean-atomic-zero-clock-flakiness">Core Implementation (Java — Clean, Atomic, Zero Clock Flakiness)</a><a class="lvl-2" href="#blueprint-2-concurrent-in-memory-delayed-task-scheduler-google-microsoft-uber">Blueprint 2: Concurrent In-Memory Delayed Task Scheduler (Google / Microsoft / Uber)</a><a class="lvl-3" href="#requirements-senior-signal">Requirements &amp; Senior Signal</a><a class="lvl-2" href="#blueprint-3-lock-free-feature-flag-percentage-rollout-engine-go-atlassian-launchdarkly-style">Blueprint 3: Lock-Free Feature Flag &amp; Percentage Rollout Engine (Go — Atlassian / LaunchDarkly Style)</a><a class="lvl-3" href="#requirements-senior-signal-1">Requirements &amp; Senior Signal</a><a class="lvl-2" href="#blueprint-4-immutable-double-entry-ledger-splitwise-core-stripe-fintech-amazon">Blueprint 4: Immutable Double-Entry Ledger / Splitwise Core (Stripe / Fintech / Amazon)</a><a class="lvl-3" href="#why-naive-balance-amount-fails-senior-scrutiny">Why Naive balance += amount Fails Senior Scrutiny</a><a class="lvl-3" href="#the-double-entry-architectural-invariant">The Double-Entry Architectural Invariant</a><a class="lvl-3" href="#core-implementation-java-thread-safe-deadlock-free-idempotent-double-entry-ledger">Core Implementation (Java — Thread-Safe, Deadlock-Free, Idempotent Double-Entry Ledger)</a><a class="lvl-2" href="#blueprint-5-2026-mandatory-ai-agent-tool-gateway-token-budgeted-llm-router-sdk">Blueprint 5 (2026 Mandatory!): AI Agent Tool-Gateway &amp; Token-Budgeted LLM Router SDK</a><a class="lvl-3" href="#why-this-is-appearing-in-2026-senior-lld-rounds">Why This Is Appearing in 2026 Senior LLD Rounds</a><a class="lvl-3" href="#clean-modular-architecture">Clean Modular Architecture</a><a class="lvl-3" href="#core-extensible-design-python-clean-typed-protocols">Core Extensible Design (Python — Clean Typed Protocols)</a><a class="lvl-2" href="#4-the-gauntlet-minute-35-live-lld-curveballs">4. The Gauntlet (Minute-35 Live LLD Curveballs)</a><a class="lvl-3" href="#question-1-rate-limiter-curveball-now-make-it-distributed-across-20-api-gateway-pods">Question 1: Rate Limiter Curveball — &quot;Now Make It Distributed Across 20 API Gateway Pods!&quot;</a><a class="lvl-3" href="#question-2-feature-flag-curveball-what-if-a-flag-evaluation-needs-a-database-lookup">Question 2: Feature Flag Curveball — &quot;What If a Flag Evaluation Needs a Database Lookup?&quot;</a><a class="lvl-3" href="#question-3-task-scheduler-curveball-what-if-the-process-crashes-with-50000-pending-delayed-tasks">Question 3: Task Scheduler Curveball — &quot;What If the Process Crashes With 50,000 Pending Delayed Tasks?&quot;</a><a class="lvl-3" href="#question-4-ai-gateway-curveball-how-do-you-prevent-an-agent-tool-call-from-running-delete-from-produsers">Question 4: AI Gateway Curveball — &quot;How Do You Prevent an Agent Tool Call From Running DELETE FROM prod_users?&quot;</a><a class="lvl-3" href="#chapter-13-quick-reference-checklist">Chapter 13 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

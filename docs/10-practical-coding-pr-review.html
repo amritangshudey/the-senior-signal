@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 10: Practical Engineering Coding &amp; Code-Review Rounds — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part II</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link active" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">10</div>
+        <div class="chapter-kicker">◆ Part II • DSA: Pattern Mastery &amp; Practical Craft</div>
+        <h1>Chapter 10: Practical Engineering Coding &amp; Code-Review Rounds</h1>
+        <p class="chapter-epigraph"><em>&quot;Hundreds of candidates who can solve Hard LeetCode problems in 15 minutes get rejected at Atlassian, Stripe, Google, and Meta because they cannot build a clean, extensible, thread-safe 120-line module — or spot 5 subtle production bugs in a real Pull Request.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~14 min read</span>
+          <span>•</span>
+          <span>2,960 words</span>
+          <span>•</span>
+          <span class="company-pill">Atlassian P40</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Google L5</span><span class="company-pill">Meta E5</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> At Atlassian, Stripe, and 2026 Google/Meta loops, candidates increasingly skip abstract puzzles and face a 45-minute <strong>multi-part evolving API build</strong> or a <strong>live buggy PR review</strong> (often AI-generated code hiding subtle TOCTOU races, SQL injection, and float money bugs). Clean modularity and S.C.A.L.E. auditing win Strong Hire fast.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<p>In <strong>2026</strong>, Tier-1 Senior coding rounds have evolved far beyond pure puzzle algorithms. Atlassian, Stripe, Databricks, Google (Practical/Craft), Microsoft, and Meta increasingly run two high-signal formats:</p>
+<ol><li><strong>Practical Data-Structures / Multi-Part Evolution Coding:</strong> Start with a clean working v1 in 15 minutes (e.g., an HTTP Path Router, File Collection Tracker, Rate Limiter, or In-Memory Cache), then evolve it cleanly across <strong>2–3 live requirement changes</strong> (wildcards, TTL, Top-K queries, concurrency, pluggable strategies) without rewriting from scratch!</li><li><strong>Real-Codebase / AI-Generated PR Code Review &amp; Debugging:</strong> You are handed a 100–250 line PR (often subtly flawed like AI-generated code!) and asked to review it, catch hidden production bugs (races, N+1 queries, security holes, memory leaks), and fix them cleanly.</li></ol>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Dimension</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Multi-Part Coding</strong></td><td style="text-align:left">Writes a monolithic script with <code>dict[str, tuple]</code> hacks that collapses when Requirement #2 arrives.</td><td style="text-align:left">Separates clean domain types/interfaces from storage, keeps v1 <strong>simple (not over-engineered!)</strong>, writes targeted unit tests, and extends cleanly for v2 &amp; v3.</td></tr><tr><td style="text-align:left"><strong>Concurrency &amp; Edge Cases</strong></td><td style="text-align:left">Ignores thread safety, clock skew, eviction ties, and input validation.</td><td style="text-align:left">Injects a <strong><code>Clock</code></strong> interface for deterministic testing, guards shared state with appropriate locks/atomics, and validates boundaries cleanly.</td></tr><tr><td style="text-align:left"><strong>PR Code Review</strong></td><td style="text-align:left">Nitpicks variable naming, formatting, and comments while missing a race condition and SQL injection!</td><td style="text-align:left">Triages <strong>P0 (Data Loss / Security / Concurrency)</strong> → <strong>P1 (Scalability / Memory Leaks / Error Handling)</strong> → <strong>P2 (Maintainability)</strong> systematically and proposes exact fixes.</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-the-four-high-frequency-practical-coding-archetypes">2. The Four High-Frequency Practical Coding Archetypes<a class="anchor" href="#2-the-four-high-frequency-practical-coding-archetypes">#</a></h2>
+<h3 id="archetype-1-production-lru-cache-with-ttl-testable-clock-thread-safety-java">Archetype 1: Production LRU Cache With TTL + Testable Clock + Thread Safety (Java)<a class="anchor" href="#archetype-1-production-lru-cache-with-ttl-testable-clock-thread-safety-java">#</a></h3>
+<p>Atlassian, Google, Amazon, and Microsoft love evolving LRU Cache:</p>
+<ul><li><strong>Part 1:</strong> Standard <span class="math-inline">$O(1)$</span> <code>get</code> / <code>put</code> using <code>HashMap</code> + Doubly Linked List.</li><li><strong>Part 2:</strong> Add per-key <strong>TTL expiration</strong> (lazy expiry on <code>get</code> + optional background/bounded cleanup) using an injected <code>Clock</code> so unit tests never call <code>Thread.sleep()</code>!</li><li><strong>Part 3:</strong> Make it <strong>thread-safe</strong> — and discuss the Senior concurrency trade-off!</li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">java</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-java">import java.time.Clock;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.locks.ReentrantLock;
+
+/**
+ * O(1) Thread-Safe LRU Cache with Lazy TTL Expiration and Injectable Clock.
+ * Senior Trade-off Note: Uses a single ReentrantLock because every get() mutates
+ * the Doubly Linked List (so ReadWriteLock does NOT help!). For ultra-high core
+ * contention, shard into N StripedLruCache segments keyed by hash(key) % N.
+ */
+public final class TtlLruCache&lt;K, V&gt; {
+    private static final class Node&lt;K, V&gt; {
+        final K key;
+        V value;
+        long expiresAtMillis; // Long.MAX_VALUE means no expiry
+        Node&lt;K, V&gt; prev, next;
+
+        Node(K key, V value, long expiresAtMillis) {
+            this.key = key;
+            this.value = value;
+            this.expiresAtMillis = expiresAtMillis;
+        }
+    }
+
+    private final int capacity;
+    private final Clock clock;
+    private final Map&lt;K, Node&lt;K, V&gt;&gt; map;
+    private final Node&lt;K, V&gt; head; // Sentinel MRU side
+    private final Node&lt;K, V&gt; tail; // Sentinel LRU side
+    private final ReentrantLock lock = new ReentrantLock();
+
+    public TtlLruCache(int capacity, Clock clock) {
+        if (capacity &lt;= 0) throw new IllegalArgumentException(&quot;capacity must be &gt; 0&quot;);
+        this.capacity = capacity;
+        this.clock = clock;
+        this.map = new HashMap&lt;&gt;(capacity * 2);
+        this.head = new Node&lt;&gt;(null, null, Long.MAX_VALUE);
+        this.tail = new Node&lt;&gt;(null, null, Long.MAX_VALUE);
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    public Optional&lt;V&gt; get(K key) {
+        lock.lock();
+        try {
+            Node&lt;K, V&gt; node = map.get(key);
+            if (node == null) return Optional.empty();
+
+            if (isExpired(node, clock.millis())) {
+                unlink(node);
+                map.remove(key);
+                return Optional.empty();
+            }
+
+            moveToFront(node);
+            return Optional.of(node.value);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void put(K key, V value, long ttlMillis) {
+        if (key == null || value == null) throw new NullPointerException(&quot;null key/value&quot;);
+        if (ttlMillis &lt;= 0) throw new IllegalArgumentException(&quot;ttlMillis must be &gt; 0&quot;);
+
+        long now = clock.millis();
+        long expiry = now + ttlMillis;
+
+        lock.lock();
+        try {
+            Node&lt;K, V&gt; existing = map.get(key);
+            if (existing != null) {
+                existing.value = value;
+                existing.expiresAtMillis = expiry;
+                moveToFront(existing);
+                return;
+            }
+
+            if (map.size() &gt;= capacity) {
+                // Evict LRU node (tail.prev) — in production you could also sample expired keys first
+                Node&lt;K, V&gt; lru = tail.prev;
+                if (lru != head) {
+                    unlink(lru);
+                    map.remove(lru.key);
+                }
+            }
+
+            Node&lt;K, V&gt; fresh = new Node&lt;&gt;(key, value, expiry);
+            insertAtFront(fresh);
+            map.put(key, fresh);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private boolean isExpired(Node&lt;K, V&gt; node, long nowMillis) {
+        return nowMillis &gt;= node.expiresAtMillis;
+    }
+
+    private void moveToFront(Node&lt;K, V&gt; node) {
+        unlink(node);
+        insertAtFront(node);
+    }
+
+    private void insertAtFront(Node&lt;K, V&gt; node) {
+        node.next = head.next;
+        node.prev = head;
+        head.next.prev = node;
+        head.next = node;
+    }
+
+    private void unlink(Node&lt;K, V&gt; node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+        node.prev = null; // Help GC
+        node.next = null;
+    }
+}</code></pre></div>
+<blockquote class="callout callout-trap"><div class="callout-tag">⚠️ Production Trap</div><p><strong>Interviewer Follow-Up Trap:</strong> <em>&quot;Why didn&#x27;t you use a <code>ReadWriteLock</code> so <code>get()</code> calls run concurrently?&quot;</em><br /><strong>L5 Answer:</strong> &quot;Because in an LRU cache, <strong>every <code>get()</code> mutates the linked list</strong> (moving the node to MRU)! Using a <code>ReadWriteLock</code> would either corrupt the linked list under concurrent reads or still require a write lock on every <code>get()</code>. To scale reads across 32 cores, either (1) <strong>Shard/Stripe</strong> the cache into 64 independent segments (like Guava / Caffeine), or (2) <strong>Buffer read accesses</strong> in a lock-free ring buffer and drain them asynchronously onto the LRU list (how <strong>Caffeine</strong> achieves millions of ops/sec!).&quot;</p></blockquote>
+<hr />
+<h3 id="archetype-2-hierarchical-path-router-with-wildcards-priority-atlassian-signature">Archetype 2: Hierarchical Path Router With Wildcards &amp; Priority (Atlassian Signature!)<a class="anchor" href="#archetype-2-hierarchical-path-router-with-wildcards-priority-atlassian-signature">#</a></h3>
+<p><strong>Prompt:</strong> <em>Build an in-memory HTTP Router with <code>add_route(path, handler)</code> and <code>route(path) -&gt; handler</code>. Support:</em></p>
+<ul><li><em>Part 1:</em> Exact paths (<code>/api/v1/users</code>).</li><li><em>Part 2:</em> Single-segment wildcards (<code>*</code>) and path parameters (<code>:id</code>) like <code>/api/*/users/:id</code>, where <strong>exact segments ALWAYS take higher priority than wildcards</strong>!</li></ul>
+<p><strong>Why a Segment Trie Wins Over Regex List Scanning:</strong></p>
+<ul><li>Scanning a list of <span class="math-inline">$R$</span> regex routes is <strong><span class="math-inline">$O(R \cdot L)$</span></strong> per request!</li><li>A <strong>Segment Trie</strong> (splitting on <code>/</code>) resolves paths in <strong><span class="math-inline">$O(D)$</span></strong> where <span class="math-inline">$D$</span> is URL depth (~5 segments!), regardless of whether you have 10 or 100,000 routes — AND naturally expresses priority via DFS order (<code>exact match</code> → <code>:param</code> → <code>*</code>)!</li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from dataclasses import dataclass, field
+from typing import Optional
+
+@dataclass
+class RouteMatch:
+    handler: str
+    params: dict[str, str]
+
+@dataclass
+class _TrieNode:
+    children: dict[str, &quot;_TrieNode&quot;] = field(default_factory=dict)
+    param_child: Optional[&quot;_TrieNode&quot;] = None
+    param_name: Optional[str] = None
+    wildcard_child: Optional[&quot;_TrieNode&quot;] = None
+    handler: Optional[str] = None
+
+class PathRouter:
+    def __init__(self) -&gt; None:
+        self._root = _TrieNode()
+
+    @staticmethod
+    def _normalize(path: str) -&gt; list[str]:
+        if not path or not path.startswith(&quot;/&quot;):
+            raise ValueError(f&quot;Invalid path: {path!r}&quot;)
+        stripped = path.strip(&quot;/&quot;)
+        return stripped.split(&quot;/&quot;) if stripped else []
+
+    def add_route(self, path: str, handler: str) -&gt; None:
+        node = self._root
+        for seg in self._normalize(path):
+            if seg == &quot;*&quot;:
+                if node.wildcard_child is None:
+                    node.wildcard_child = _TrieNode()
+                node = node.wildcard_child
+            elif seg.startswith(&quot;:&quot;):
+                name = seg[1:]
+                if node.param_child is None:
+                    node.param_child = _TrieNode(param_name=name)
+                elif node.param_child.param_name != name:
+                    raise ValueError(
+                        f&quot;Conflicting param names at same level: :{node.param_child.param_name} vs :{name}&quot;
+                    )
+                node = node.param_child
+            else:
+                node = node.children.setdefault(seg, _TrieNode())
+        node.handler = handler
+
+    def route(self, path: str) -&gt; Optional[RouteMatch]:
+        segments = self._normalize(path)
+        params: dict[str, str] = {}
+
+        def dfs(node: _TrieNode, idx: int) -&gt; Optional[str]:
+            if idx == len(segments):
+                return node.handler
+
+            seg = segments[idx]
+
+            # Priority 1: Exact segment match
+            if seg in node.children:
+                res = dfs(node.children[seg], idx + 1)
+                if res is not None:
+                    return res
+
+            # Priority 2: Named path parameter (:id)
+            if node.param_child is not None:
+                pname = node.param_child.param_name
+                params[pname] = seg
+                res = dfs(node.param_child, idx + 1)
+                if res is not None:
+                    return res
+                del params[pname]  # Backtrack cleanly!
+
+            # Priority 3: Wildcard (*)
+            if node.wildcard_child is not None:
+                res = dfs(node.wildcard_child, idx + 1)
+                if res is not None:
+                    return res
+
+            return None
+
+        handler = dfs(self._root, 0)
+        return RouteMatch(handler=handler, params=params) if handler else None</code></pre></div>
+<ul><li><strong>Clean Extensibility:</strong> Need HTTP method routing (<code>GET</code>, <code>POST</code>)? Key separate Tries per HTTP method! Need multi-segment catch-all <code>**</code>? Add a <code>catch_all_handler</code> field checked as Priority 4!</li></ul>
+<hr />
+<h3 id="archetype-3-file-collection-aggregator-multi-part-evolution-atlassian-classic">Archetype 3: File Collection Aggregator — Multi-Part Evolution (Atlassian Classic!)<a class="anchor" href="#archetype-3-file-collection-aggregator-multi-part-evolution-atlassian-classic">#</a></h3>
+<p><strong>Prompt Progression:</strong></p>
+<ul><li><strong>v1:</strong> Given files <code>(file_name, size, collection_id)</code>, compute (a) total size of all files, and (b) Top <code>K</code> collections by total size.</li><li><strong>v2:</strong> A single file can now belong to <strong>multiple collections</strong> (<code>list[collection_id]</code>) — don&#x27;t double-count the file in total system size!</li><li><strong>v3:</strong> Files arrive as a <strong>live stream</strong> with <code>add_file()</code> and <code>get_top_k(k)</code> called interleaved, plus <strong>nested/hierarchical collections</strong> (parent collection sums include child collections!).</li></ul>
+<p><strong>Senior Design Strategy:</strong></p>
+<ol><li>Keep <strong>total size</strong> tracked strictly per unique <code>file_id</code> (dedup map <code>file_sizes[file_id]</code>) so multi-collection membership NEVER double-counts total size.</li><li>Track <code>collection_sizes[col_id]</code> incrementally on <code>add_file()</code>.</li><li><strong>Read-Heavy vs. Write-Heavy Trade-Off for <code>get_top_k(k)</code>:</strong><ul><li><em>Write-heavy, rare <code>get_top_k</code>:</em> Just run <code>heapq.nlargest(k, collection_sizes.items(), key=...)</code> in <span class="math-inline">$O(C \log K)$</span>.</li><li><em>Read-heavy (<code>get_top_k</code> called 100K/sec):</em> Maintain an ordered set / balanced BST (<code>SortedList</code> in Python / <code>TreeSet</code> in Java) updated in <span class="math-inline">$O(\log C)$</span> on <code>add_file()</code> so <code>get_top_k(k)</code> is <strong><span class="math-inline">$O(K)$</span></strong>!</li></ul></li><li><strong>For v3 Hierarchical Collections:</strong> Store <code>parent[col_id]</code>. Check for <strong>cycles</strong> when linking parent-child! Either propagate <code>+size</code> up the ancestor chain on write (<span class="math-inline">$O(\text{depth})$</span> write, <span class="math-inline">$O(1)$</span> read — great when tree depth is shallow!) or aggregate via DFS with memoization on read.</li></ol>
+<hr />
+<h3 id="archetype-4-versioned-key-value-store-timemap-snapshots">Archetype 4: Versioned Key-Value Store (<code>TimeMap</code> + Snapshots)<a class="anchor" href="#archetype-4-versioned-key-value-store-timemap-snapshots">#</a></h3>
+<p><strong>Prompt (Google / Databricks / Snowflake):</strong> <em>Implement <code>set(key, val, timestamp)</code> and <code>get(key, timestamp)</code> returning the value with the largest <code>ts &lt;= timestamp</code>.</em></p>
+<ul><li><strong>v1 (Monotonic timestamps):</strong> Append <code>(ts, val)</code> to <code>store[key]</code> in <strong><span class="math-inline">$O(1)$</span></strong>; <code>get()</code> runs <strong><code>bisect_right</code></strong> in <strong><span class="math-inline">$O(\log V)$</span></strong>!</li><li><strong>v2 (Out-of-order timestamps):</strong> Switch per-key list to a <strong>Balanced BST (<code>TreeMap</code> in Java / <code>SortedDict</code> in Python)</strong> so both <code>set</code> and <code>get</code> stay <strong><span class="math-inline">$O(\log V)$</span></strong>!</li><li><strong>v3 (Memory-Efficient Snapshots / MVCC):</strong> Only store <strong>deltas</strong> per snapshot ID (<code>history[key] = [(snap_id, val), ...]</code>), never copying the whole map on <code>snapshot()</code> (<span class="math-inline">$O(1)$</span> snapshot!).</li></ul>
+<hr />
+<h2 id="3-the-2026-mandatory-skill-code-review-ai-codebase-debugging-rounds">3. The 2026 Mandatory Skill: Code Review &amp; AI-Codebase Debugging Rounds<a class="anchor" href="#3-the-2026-mandatory-skill-code-review-ai-codebase-debugging-rounds">#</a></h2>
+<p>More Tier-1 companies (Meta, Stripe, Atlassian, Airbnb, frontier AI labs) now include a <strong>Code Review or Multi-File Debugging Round</strong>. Why? Because in an era where AI generates plausible-looking code in seconds, a Senior Engineer&#x27;s highest-leverage skill is <strong>rapidly spotting silent production killers</strong>!</p>
+<h3 id="the-scale-pr-review-framework-use-this-exact-priority-order">The S.C.A.L.E. PR Review Framework (Use This Exact Priority Order!)<a class="anchor" href="#the-scale-pr-review-framework-use-this-exact-priority-order">#</a></h3>
+<p>Never start a code review by commenting on indentation or naming. Scan in strict severity order:</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">diagram / layout</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-plaintext ascii-art">  S — Security &amp; AuthZ     : Auth/tenant check missing? SQLi/SSRF? Secrets logged? IDOR?
+  C — Concurrency &amp; Races  : Check-then-act race? Missing DB lock/OCC? Shared mutable state?
+  A — API &amp; Data Invariants: Non-idempotent retry? Partial failure/dual write? Precision (float money!)?
+  L — Latency &amp; Resources  : N+1 DB queries? Unbounded memory/cache? Unclosed sockets/files? O(N²) loop?
+  E — Edge Cases &amp; Errors  : Swallowed exceptions? Null/empty input? Timezone/clock skew? Off-by-one?</code></pre></div>
+<hr />
+<h3 id="worked-pr-audit-exercise-find-all-7-senior-level-bugs">Worked PR Audit Exercise: Find All 7 Senior-Level Bugs!<a class="anchor" href="#worked-pr-audit-exercise-find-all-7-senior-level-bugs">#</a></h3>
+<p>Imagine a junior engineer (or an AI coding assistant) opens this &quot;clean-looking&quot; Python PR for a <strong>Wallet Transfer &amp; Webhook Notification</strong> endpoint. <strong>Pause for 90 seconds and hunt every bug before reading the review below!</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python"># PR #482: Add instant wallet-to-wallet transfer endpoint
+def transfer_funds(request, db, http_client):
+    sender_id = request.json[&quot;from_account_id&quot;]      # Line 1
+    receiver_id = request.json[&quot;to_account_id&quot;]      # Line 2
+    amount = float(request.json[&quot;amount&quot;])           # Line 3
+
+    sender = db.query(f&quot;SELECT * FROM wallets WHERE id = &#x27;{sender_id}&#x27;&quot;)[0]   # Line 4
+    receiver = db.query(f&quot;SELECT * FROM wallets WHERE id = &#x27;{receiver_id}&#x27;&quot;)[0] # Line 5
+
+    if sender.balance &lt; amount:                      # Line 6
+        return {&quot;error&quot;: &quot;Insufficient funds&quot;}, 400
+
+    db.execute(                                      # Line 7
+        &quot;UPDATE wallets SET balance = %s WHERE id = %s&quot;,
+        (sender.balance - amount, sender_id),
+    )
+    db.execute(                                      # Line 8
+        &quot;UPDATE wallets SET balance = %s WHERE id = %s&quot;,
+        (receiver.balance + amount, receiver_id),
+    )
+
+    # Notify all webhook subscribers for receiver
+    webhooks = db.query(&quot;SELECT url FROM webhooks WHERE user_id = %s&quot;, (receiver_id,)) # Line 9
+    for wh in webhooks:
+        try:
+            http_client.post(wh.url, json={&quot;event&quot;: &quot;credit&quot;, &quot;amount&quot;: amount})       # Line 10
+        except Exception:
+            pass                                                                       # Line 11
+
+    return {&quot;status&quot;: &quot;ok&quot;}, 200</code></pre></div>
+<h4 id="the-l5-staff-grade-pr-review-all-7-critical-bugs-caught">The L5 Staff-Grade PR Review (All 7 Critical Bugs Caught!)<a class="anchor" href="#the-l5-staff-grade-pr-review-all-7-critical-bugs-caught">#</a></h4>
+<ol><li><strong>[P0 — Security / AuthZ — Line 1]: Broken Access Control (IDOR) &amp; Missing Validation!</strong><ul><li><code>sender_id</code> is trusted blindly from <code>request.json</code> without verifying <code>sender_id == request.authenticated_user.id</code>! Any attacker can drain <em>anyone else&#x27;s</em> wallet! Also missing <code>amount &gt; 0</code> check (a negative <code>amount = -1000</code> <em>steals</em> $1,000 from the receiver!) and <code>sender_id != receiver_id</code> check (self-transfer doubles money on Line 7/8!).</li></ul></li><li><strong>[P0 — Security — Lines 4–5]: Classic SQL Injection!</strong><ul><li>String f-interpolation <code>f&quot;... id = &#x27;{sender_id}&#x27;&quot;</code> lets an attacker execute arbitrary SQL. Must use <strong>parameterized queries</strong> (<code>%s</code>).</li></ul></li><li><strong>[P0 — Data Integrity — Line 3]: Floating-Point Arithmetic for Money!</strong><ul><li><code>float(&quot;0.1&quot;) + float(&quot;0.2&quot;) == 0.30000000000000004</code>! Never use binary <code>float</code> for currency. Store <strong>integer minor units (<code>amount_cents: int</code>)</strong> or fixed-precision <code>Decimal</code>.</li></ul></li><li><strong>[P0 — Concurrency &amp; Atomicity — Lines 4–8]: No Transaction + Lost-Update Race + Deadlock Risk!</strong><ul><li>Two simultaneous <code>$100</code> requests on a <code>$100</code> balance both read <code>balance = 100</code> on Line 4 and both succeed → <strong>free money / double spend!</strong></li><li>No <code>BEGIN ... COMMIT</code> transaction: if the process crashes between Line 7 and Line 8, money vanishes from the universe!</li><li><strong>Fix:</strong> Wrap in a single ACID transaction, acquire row locks with <strong><code>SELECT ... FOR UPDATE</code> in deterministic ascending ID order</strong> (<code>min(sender, receiver)</code> then <code>max(sender, receiver)</code>) to prevent <strong>deadlocks</strong> when Alice pays Bob while Bob pays Alice, and check <code>balance &gt;= amount</code> <em>inside</em> the locked transaction!</li></ul></li><li><strong>[P0 — API / Reliability]: Zero Idempotency Key!</strong><ul><li>If the client times out after Line 8 and retries, the sender gets charged <strong>twice</strong>! Require an <code>Idempotency-Key</code> header enforced via a <code>UNIQUE</code> constraint inside the same transaction.</li></ul></li><li><strong>[P1 — Latency &amp; Failure Coupling — Lines 9–11]: Synchronous Outbound Webhooks Inside Request Path + Dual Write + SSRF!</strong><ul><li>Calling arbitrary external <code>wh.url</code> synchronously blocks the transfer API (and has <strong>no timeout</strong> — a malicious slow server hangs all app worker threads!).</li><li>Calling user-supplied <code>wh.url</code> without egress IP filtering creates an <strong>SSRF vulnerability</strong> (attackers point webhook to <code>http://169.254.169.254/latest/meta-data/</code>!).</li><li>Swallowing exceptions (<code>except Exception: pass</code>) silently drops webhooks.</li><li><strong>Fix:</strong> Insert a webhook event into a <strong>Transactional Outbox</strong> inside the same DB transaction; deliver asynchronously from isolated egress workers with timeouts, retries + jitter, SSRF allow/blocklists, and a DLQ!</li></ul></li><li><strong>[P2 — Edge Cases — Lines 4–5]: Unhandled <code>IndexError</code> on Non-Existent Account!</strong><ul><li><code>[0]</code> throws an unhandled <code>500 Internal Server Error</code> if <code>sender_id</code> or <code>receiver_id</code> doesn&#x27;t exist. Return clean <code>404 Not Found</code> (or <code>400</code>).</li></ul></li></ol>
+<hr />
+<h2 id="4-the-gauntlet-practical-craft-follow-ups">4. The Gauntlet (Practical Craft Follow-Ups)<a class="anchor" href="#4-the-gauntlet-practical-craft-follow-ups">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-designing-lfu-cache-in-strict-o1" data-srs-card="10-practical-coding-pr-review.html#question-1-designing-lfu-cache-in-strict-o1"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Designing LFU Cache in Strict <span class="math-inline">$O(1)$</span></h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Microsoft):</strong> <em>Upgrade your LRU Cache to an <strong>LFU (Least Frequently Used)</strong> Cache with LRU tie-breaking — still strict <span class="math-inline">$O(1)$</span> <code>get</code> and <code>put</code>!</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Maintain <strong>two hash maps</strong> + an integer <code>min_freq</code>:<ol><li><code>key_to_node: dict[K, Node]</code> (stores <code>key, val, freq</code>)</li><li><code>freq_to_dll: dict[int, DoublyLinkedList]</code> (each frequency bucket is its own LRU Doubly Linked List!)</li></ol></li><li>On <code>get(key)</code>: remove <code>node</code> from <code>freq_to_dll[f]</code>, increment <code>node.freq = f + 1</code>, insert at front of <code>freq_to_dll[f + 1]</code>. If <code>f == min_freq</code> and <code>freq_to_dll[f]</code> is now empty, increment <code>min_freq += 1</code>!</li><li>On <code>put(key, val)</code> when full: evict tail of <code>freq_to_dll[min_freq]</code>, insert new node into <code>freq_to_dll[1]</code>, reset <code>min_freq = 1</code>!</li><li><strong>Complexity:</strong> Pure <strong><span class="math-inline">$O(1)$</span></strong> time for every op!</li><li><strong>Real-World Senior Note:</strong> Pure LFU suffers from <strong>&quot;frequency pollution&quot;</strong> (a key viral yesterday stays pinned in cache forever!). Modern production caches like <strong>Caffeine</strong> use <strong>W-TinyLFU</strong> (a 4-bit Count-Min Sketch that periodically halves all counters to decay old popularity!).</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('10-practical-coding-pr-review.html#question-1-designing-lfu-cache-in-strict-o1', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('10-practical-coding-pr-review.html#question-1-designing-lfu-cache-in-strict-o1', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('10-practical-coding-pr-review.html#question-1-designing-lfu-cache-in-strict-o1', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-how-do-you-structure-tests-in-a-45-minute-machine-coding-round" data-srs-card="10-practical-coding-pr-review.html#question-2-how-do-you-structure-tests-in-a-45-minute-machine-coding-round"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>How Do You Structure Tests in a 45-Minute Machine-Coding Round?</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Atlassian / Stripe):</strong> <em>You have 8 minutes left after finishing your Router / Rate Limiter. What tests give the strongest Senior signal?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong> Don&#x27;t waste time writing 10 redundant happy-path tests. Write <strong>5 surgical tests</strong> covering:<ol><li><strong>Happy path</strong> (core contract works end-to-end).</li><li><strong>Boundary / Edge cases</strong> (empty input, capacity = 1, exact TTL boundary <code>now == expiresAt</code>, invalid/negative inputs).</li><li><strong>Priority / Conflict behavior</strong> (e.g., exact route beats <code>:param</code> beats <code>*</code>; LRU evicts least-recently <em>used</em>, not inserted).</li><li><strong>Deterministic time progression</strong> (using an injected <code>FakeClock.advance(5000)</code> — never <code>sleep()</code>!).</li><li><strong>Concurrency stress test</strong> (if thread-safety was required: <code>ExecutorService</code> + <code>CountDownLatch</code> launching 16 threads hammering shared keys simultaneously and asserting zero lost updates/exceptions).</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('10-practical-coding-pr-review.html#question-2-how-do-you-structure-tests-in-a-45-minute-machine-coding-round', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('10-practical-coding-pr-review.html#question-2-how-do-you-structure-tests-in-a-45-minute-machine-coding-round', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('10-practical-coding-pr-review.html#question-2-how-do-you-structure-tests-in-a-45-minute-machine-coding-round', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-10-quick-reference-checklist">Chapter 10 Quick-Reference Checklist<a class="anchor" href="#chapter-10-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>In practical coding rounds, do I keep v1 clean and modular (without premature over-engineering) so v2/v3 requirements slot in smoothly?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I always inject a <code>Clock</code> / <code>TimeProvider</code> when time or TTL is involved?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I know why <code>ReadWriteLock</code> fails on LRU caches and how lock striping / Caffeine read-buffers fix it?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Code Review / Debugging rounds, do I scan systematically using <strong>S.C.A.L.E.</strong> (Security → Concurrency → API/Invariants → Latency/Resources → Edge Cases)?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>4 Signature Practical Builds:</strong> Thread-safe LRU + TTL + injectable <code>Clock</code>; Hierarchical Path Router (Radix/Trie + wildcard priority); Multi-part File Collection Aggregator; Versioned KV (<code>TimeMap</code> + <code>bisect_right</code>).</li><li><strong>Evolution Discipline:</strong> Keep Part 1 dead simple &amp; working with unit tests in 15 min; structure interfaces so Part 2/3 requirements (weights, TTL, tags, snapshots) plug in without a rewrite!</li><li><strong>S.C.A.L.E. PR Review Order:</strong> <strong>S</strong>ecurity/AuthZ → <strong>C</strong>orrectness/Concurrency (TOCTOU, locks, floats for money!) → <strong>A</strong>vailability/Scale (N+1, unbounded queries, timeouts) → <strong>L</strong>egibility → <strong>E</strong>dge Cases &amp; Tests.</li><li><strong>Testing Signal:</strong> Always inject <code>Clock</code> (zero <code>Thread.sleep()</code> flaky tests!) and test empty, duplicate, boundary, and concurrent contention cases.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="09-dp-and-greedy.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 9: DP &amp; Greedy Proofs</span></a>
+        <a class="pager-card next" href="11-solid-patterns.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 11: Pragmatic SOLID &amp; Patterns</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-the-four-high-frequency-practical-coding-archetypes">2. The Four High-Frequency Practical Coding Archetypes</a><a class="lvl-3" href="#archetype-1-production-lru-cache-with-ttl-testable-clock-thread-safety-java">Archetype 1: Production LRU Cache With TTL + Testable Clock + Thread Safety (Java)</a><a class="lvl-3" href="#archetype-2-hierarchical-path-router-with-wildcards-priority-atlassian-signature">Archetype 2: Hierarchical Path Router With Wildcards &amp; Priority (Atlassian Signature!)</a><a class="lvl-3" href="#archetype-3-file-collection-aggregator-multi-part-evolution-atlassian-classic">Archetype 3: File Collection Aggregator — Multi-Part Evolution (Atlassian Classic!)</a><a class="lvl-3" href="#archetype-4-versioned-key-value-store-timemap-snapshots">Archetype 4: Versioned Key-Value Store (TimeMap + Snapshots)</a><a class="lvl-2" href="#3-the-2026-mandatory-skill-code-review-ai-codebase-debugging-rounds">3. The 2026 Mandatory Skill: Code Review &amp; AI-Codebase Debugging Rounds</a><a class="lvl-3" href="#the-scale-pr-review-framework-use-this-exact-priority-order">The S.C.A.L.E. PR Review Framework (Use This Exact Priority Order!)</a><a class="lvl-3" href="#worked-pr-audit-exercise-find-all-7-senior-level-bugs">Worked PR Audit Exercise: Find All 7 Senior-Level Bugs!</a><a class="lvl-2" href="#4-the-gauntlet-practical-craft-follow-ups">4. The Gauntlet (Practical Craft Follow-Ups)</a><a class="lvl-3" href="#question-1-designing-lfu-cache-in-strict-o1">Question 1: Designing LFU Cache in Strict $O(1)$</a><a class="lvl-3" href="#question-2-how-do-you-structure-tests-in-a-45-minute-machine-coding-round">Question 2: How Do You Structure Tests in a 45-Minute Machine-Coding Round?</a><a class="lvl-3" href="#chapter-10-quick-reference-checklist">Chapter 10 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

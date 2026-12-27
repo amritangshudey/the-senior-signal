@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appendix A: Latency, Scale, GPU &amp; Back-of-the-Envelope Cheat Sheet — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part VI</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link active" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">A</div>
+        <div class="chapter-kicker">◆ Part VI • Senior Tie-Breakers &amp; Appendices</div>
+        <h1>Appendix A: Latency, Scale, GPU &amp; Back-of-the-Envelope Cheat Sheet</h1>
+        <p class="chapter-epigraph"><em>&quot;Keep this single reference sheet taped next to your desk during prep. Memorize the orders of magnitude — not exact decimals — so you can derive any global system&#x27;s architecture in 60 seconds.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~5 min read</span>
+          <span>•</span>
+          <span>890 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Meta E5</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <h2 id="1-latency-numbers-every-senior-engineer-must-know-2026-modern-hardware">1. Latency Numbers Every Senior Engineer Must Know (2026 Modern Hardware)<a class="anchor" href="#1-latency-numbers-every-senior-engineer-must-know-2026-modern-hardware">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Operation</th><th style="text-align:right">Latency</th><th style="text-align:left">Human Scale Analogy (<code>1 ns = 1 sec</code>)</th></tr></thead><tbody><tr><td style="text-align:left">L1 CPU Cache Hit</td><td style="text-align:right"><code>~1 ns</code></td><td style="text-align:left">1 second</td></tr><tr><td style="text-align:left">Branch Mispredict</td><td style="text-align:right"><code>~3–5 ns</code></td><td style="text-align:left">4 seconds</td></tr><tr><td style="text-align:left">L2 CPU Cache Hit</td><td style="text-align:right"><code>~4–10 ns</code></td><td style="text-align:left">7 seconds</td></tr><tr><td style="text-align:left">Mutex Lock / Unlock (uncontended)</td><td style="text-align:right"><code>~15–25 ns</code></td><td style="text-align:left">20 seconds</td></tr><tr><td style="text-align:left">Main Memory (RAM) Reference</td><td style="text-align:right"><code>~100 ns</code></td><td style="text-align:left">1.6 minutes</td></tr><tr><td style="text-align:left">Compress 1 KB (LZ4 / Snappy)</td><td style="text-align:right"><code>~1–3 µs</code></td><td style="text-align:left">30 minutes</td></tr><tr><td style="text-align:left">NVMe SSD Random 4 KB Read</td><td style="text-align:right"><code>~50–100 µs</code></td><td style="text-align:left">~1 day</td></tr><tr><td style="text-align:left">Same-AZ Datacenter Network RTT</td><td style="text-align:right"><code>~0.3–0.5 ms</code></td><td style="text-align:left">~5 days</td></tr><tr><td style="text-align:left">Cross-AZ Network RTT (same region)</td><td style="text-align:right"><code>~1–2 ms</code></td><td style="text-align:left">~2 weeks</td></tr><tr><td style="text-align:left">Redis Point <code>GET</code> (same AZ)</td><td style="text-align:right"><code>~0.5–1.5 ms</code></td><td style="text-align:left">~10 days</td></tr><tr><td style="text-align:left">Postgres Indexed Point Query</td><td style="text-align:right"><code>~1–5 ms</code></td><td style="text-align:left">~1 month</td></tr><tr><td style="text-align:left">US-East ↔ US-West Round Trip</td><td style="text-align:right"><code>~65–75 ms</code></td><td style="text-align:left">~2.2 years</td></tr><tr><td style="text-align:left">US-East ↔ Europe (London/Frankfurt)</td><td style="text-align:right"><code>~75–90 ms</code></td><td style="text-align:left">~2.7 years</td></tr><tr><td style="text-align:left">US-West ↔ APAC (Tokyo/Singapore)</td><td style="text-align:right"><code>~110–180 ms</code></td><td style="text-align:left">~4.5 years</td></tr><tr><td style="text-align:left">Fast Small LLM TTFT (Streaming)</td><td style="text-align:right"><code>~150–400 ms</code></td><td style="text-align:left">~9 years</td></tr><tr><td style="text-align:left">Frontier Reasoning LLM TTFT</td><td style="text-align:right"><code>~1–4 sec</code></td><td style="text-align:left">~60+ years</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-powers-of-2-10-zero-hesitation-arithmetic">2. Powers of 2 &amp; 10 (Zero-Hesitation Arithmetic)<a class="anchor" href="#2-powers-of-2-10-zero-hesitation-arithmetic">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Power</th><th style="text-align:left">Exact / Approx</th><th style="text-align:left">Data Size</th><th style="text-align:left">Quick Interview Shortcut</th></tr></thead><tbody><tr><td style="text-align:left"><span class="math-inline">$10^3$</span> / <span class="math-inline">$2^{10}$</span></td><td style="text-align:left"><code>1,000</code> / <code>1,024</code></td><td style="text-align:left"><strong>1 KB</strong></td><td style="text-align:left">1 tweet + metadata ≈ 1 KB</td></tr><tr><td style="text-align:left"><span class="math-inline">$10^6$</span> / <span class="math-inline">$2^{20}$</span></td><td style="text-align:left"><code>1 Million</code></td><td style="text-align:left"><strong>1 MB</strong></td><td style="text-align:left">1M × 1 KB = <strong>1 GB</strong></td></tr><tr><td style="text-align:left"><span class="math-inline">$10^9$</span> / <span class="math-inline">$2^{30}$</span></td><td style="text-align:left"><code>1 Billion</code></td><td style="text-align:left"><strong>1 GB</strong></td><td style="text-align:left">1B × 1 KB = <strong>1 TB</strong></td></tr><tr><td style="text-align:left"><span class="math-inline">$10^{12}$</span> / <span class="math-inline">$2^{40}$</span></td><td style="text-align:left"><code>1 Trillion</code></td><td style="text-align:left"><strong>1 TB</strong></td><td style="text-align:left">1B × 1 MB = <strong>1 PB</strong></td></tr></tbody></table></div>
+<ul><li><strong>Seconds / Day:</strong> <code>86,400</code> → <strong><code>10^5</code></strong> (<code>100M req/day ≈ 1,000 avg RPS</code>, <strong><code>3,000 peak RPS</code></strong> at 3×!)</li><li><strong>Seconds / Month:</strong> <code>2.6 × 10^6</code> | <strong>Seconds / Year:</strong> <code>3.15 × 10^7</code> | <strong>Days / 5 Years:</strong> <code>~1,825</code> (<code>≈ 2,000</code>)</li><li><strong>Bandwidth Shortcut:</strong> <code>100 MB/s ≈ 0.8 Gbps</code> (<code>1 GB/s = 8 Gbps</code> — remember <code>1 Byte = 8 bits</code>!)</li></ul>
+<hr />
+<h2 id="3-single-node-practical-throughput-ceilings">3. Single-Node Practical Throughput Ceilings<a class="anchor" href="#3-single-node-practical-throughput-ceilings">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Safe Single-Node Ceiling</th><th style="text-align:left">Scale-Out Trigger</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Stateless App Server (16 vCPU)</strong></td><td style="text-align:left"><code>5K–20K RPS</code></td><td style="text-align:left">Autoscale behind L7 LB (<code>≥ 3</code> pods across AZs)</td></tr><tr><td style="text-align:left"><strong>PostgreSQL / MySQL Primary (NVMe)</strong></td><td style="text-align:left"><code>5K–15K writes/s</code>, <code>30K–50K reads/s</code>, <code>≤ 4 TB</code></td><td style="text-align:left">Read Replicas → Cache → Partitioning → Horizontal Sharding</td></tr><tr><td style="text-align:left"><strong>Redis Single Node (64 GB)</strong></td><td style="text-align:left"><code>80K–120K ops/s</code> (single-threaded)</td><td style="text-align:left">Redis Cluster + L1 local in-process cache for hot keys</td></tr><tr><td style="text-align:left"><strong>Kafka Single Partition</strong></td><td style="text-align:left"><code>10–50 MB/s</code> writes</td><td style="text-align:left">Add partitions (<code>max_consumers == partitions</code>)</td></tr><tr><td style="text-align:left"><strong>WebSocket Gateway (<code>epoll</code>/Go)</strong></td><td style="text-align:left"><code>50K–150K</code> open idle conns / node</td><td style="text-align:left">Horizontal GW fleet + Redis Session Directory</td></tr><tr><td style="text-align:left"><strong>HNSW Vector Index (1536d FP32)</strong></td><td style="text-align:left"><code>~10M vectors ≈ 70–90 GB RAM</code></td><td style="text-align:left">INT8 Scalar Quantization (4× smaller!) or DiskANN / Sharded</td></tr></tbody></table></div>
+<hr />
+<h2 id="4-availability-the-nines-downtime-table">4. Availability (&quot;The Nines&quot;) Downtime Table<a class="anchor" href="#4-availability-the-nines-downtime-table">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Availability SLA</th><th style="text-align:left">Allowed Downtime / Year</th><th style="text-align:left">Allowed Downtime / Month (30d)</th><th style="text-align:left">Architecture Required</th></tr></thead><tbody><tr><td style="text-align:left"><strong>99% (Two 9s)</strong></td><td style="text-align:left"><code>3.65 days</code></td><td style="text-align:left"><code>7.2 hours</code></td><td style="text-align:left">Single AZ + automated restart</td></tr><tr><td style="text-align:left"><strong>99.9% (Three 9s)</strong></td><td style="text-align:left"><code>8.76 hours</code></td><td style="text-align:left"><code>43.2 minutes</code></td><td style="text-align:left">Multi-AZ HA, zero-downtime deploys</td></tr><tr><td style="text-align:left"><strong>99.95%</strong></td><td style="text-align:left"><code>4.38 hours</code></td><td style="text-align:left"><code>21.6 minutes</code></td><td style="text-align:left">Multi-AZ + automatic failover + circuit breakers</td></tr><tr><td style="text-align:left"><strong>99.99% (Four 9s)</strong></td><td style="text-align:left"><code>52.6 minutes</code></td><td style="text-align:left"><code>4.3 minutes</code></td><td style="text-align:left">Multi-Region Active-Active / Fast Failover + Cells</td></tr><tr><td style="text-align:left"><strong>99.999% (Five 9s)</strong></td><td style="text-align:left"><code>5.26 minutes</code></td><td style="text-align:left"><code>26 seconds</code></td><td style="text-align:left">Global Active-Active (Spanner/Anycast) + Automated Chaos</td></tr></tbody></table></div>
+<hr />
+<h2 id="5-2026-gpu-llm-agentic-economics-cheat-sheet">5. 2026 GPU, LLM &amp; Agentic Economics Cheat Sheet<a class="anchor" href="#5-2026-gpu-llm-agentic-economics-cheat-sheet">#</a></h2>
+<ul><li><strong>Token Conversion Rule of Thumb:</strong> <code>1 token ≈ 4 English characters ≈ 0.75 words</code> (<code>1,000 tokens ≈ 750 words</code>).</li><li><strong>Model Weight VRAM:</strong> <code>Params (B) × Bytes/Param</code> (<code>70B FP16 = 140 GB</code>, <code>70B FP8 = 70 GB</code>, <code>8B FP16 = 16 GB</code>).</li><li><strong>KV-Cache VRAM Formula:</strong> <span class="math-inline">$2 \times L \times H_{kv} \times D_{head} \times \text{Bytes} \times \text{SeqLen} \times \text{BatchSize}$</span><ul><li><em>Rule of thumb (70B GQA FP16):</em> <code>~320 KB / token</code> → <code>10 GB</code> per single <code>32K</code>-context user!</li></ul></li><li><strong>NVIDIA H100 (80 GB HBM3):</strong> <code>3.35 TB/s</code> memory bandwidth (~72 GB usable VRAM after CUDA overhead).<ul><li>Decode floor @ batch=1 for <code>70 GB</code> FP8 model: <code>70 GB / 3.35 TB/s ≈ 21 ms/token</code> (<code>~48 tok/s</code>).</li></ul></li><li><strong>Prefix Caching Savings:</strong> <code>50–90%</code> input cost reduction &amp; <code>5–10×</code> faster TTFT when static instructions + tool schemas come <strong>first</strong> in prompts and multi-turn routing uses <strong>prefix-aware consistent hashing</strong>.</li><li><strong>Firecracker MicroVM Cold Start:</strong> From memory snapshot: <strong><code>~50–150 ms</code></strong> (<code>~5 MB</code> RAM overhead per sandbox).</li></ul>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="24-behavioral-leadership.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 24: Senior Behavioral &amp; Leadership</span></a>
+        <a class="pager-card next" href="appendix-b-patterns.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Appendix B: Algorithm Pattern Selector</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-latency-numbers-every-senior-engineer-must-know-2026-modern-hardware">1. Latency Numbers Every Senior Engineer Must Know (2026 Modern Hardware)</a><a class="lvl-2" href="#2-powers-of-2-10-zero-hesitation-arithmetic">2. Powers of 2 &amp; 10 (Zero-Hesitation Arithmetic)</a><a class="lvl-2" href="#3-single-node-practical-throughput-ceilings">3. Single-Node Practical Throughput Ceilings</a><a class="lvl-2" href="#4-availability-the-nines-downtime-table">4. Availability (&quot;The Nines&quot;) Downtime Table</a><a class="lvl-2" href="#5-2026-gpu-llm-agentic-economics-cheat-sheet">5. 2026 GPU, LLM &amp; Agentic Economics Cheat Sheet</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

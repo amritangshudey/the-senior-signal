@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 17: HLD Case Studies — Global Products — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part IV</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link active" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">17</div>
+        <div class="chapter-kicker">◆ Part IV • High-Level System Design</div>
+        <h1>Chapter 17: HLD Case Studies — Global Products</h1>
+        <p class="chapter-epigraph"><em>&quot;Product System Design interviews (Meta, Atlassian, Google, Amazon, Netflix) test whether you can translate messy human workflows — typing together in a doc, messaging 500M people, scrolling a celebrity feed, moving real money, streaming 4K video — into clean, rock-solid distributed systems.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~21 min read</span>
+          <span>•</span>
+          <span>4,474 words</span>
+          <span>•</span>
+          <span class="company-pill">Meta E5</span><span class="company-pill">Atlassian P40</span><span class="company-pill">Google L5</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> Every customer ride payment credited the exact same single <code>merchant_id = &#x27;uber&#x27;</code> wallet row in Postgres — and at 3,000 TPS, row-lock contention collapsed throughput to 200 TPS. Product HLD interviews test how you turn messy global workflows into lock-free, low-latency distributed systems.</p></blockquote>
+<h2 id="case-study-5-real-time-collaborative-document-editor-google-docs-atlassian-confluence">Case Study 5: Real-Time Collaborative Document Editor (Google Docs / Atlassian Confluence)<a class="anchor" href="#case-study-5-real-time-collaborative-document-editor-google-docs-atlassian-confluence">#</a></h2>
+<p><strong>Target Loops:</strong> Google, Atlassian, Microsoft, Notion, Figma</p>
+<h3 id="1-scope-core-technical-choice">1. Scope &amp; Core Technical Choice<a class="anchor" href="#1-scope-core-technical-choice">#</a></h3>
+<ul><li><strong>Goal:</strong> Multiple users edit the same document simultaneously (<code>&lt; 100 ms</code> keystroke sync across peers), live cursors/presence, version history, and <strong>offline editing with automatic merge on reconnect</strong>.</li><li><strong>Scale Math:</strong> 50M DAU, ~2M concurrent active editors, ~2 ops/sec/editor ≈ <code>4M tiny ops/sec</code> (~100 bytes each = <code>400 MB/s</code>), mostly localized within small groups of 2–50 collaborators per document!</li></ul>
+<h3 id="2-the-1-senior-decision-ot-vs-crdt">2. The #1 Senior Decision: OT vs. CRDT<a class="anchor" href="#2-the-1-senior-decision-ot-vs-crdt">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Dimension</th><th style="text-align:left"><strong>Operational Transformation (OT)</strong> <em>(Google Docs)</em></th><th style="text-align:left"><strong>CRDT — e.g., Yjs / Automerge</strong> <em>(Figma, Confluence, Linear)</em></th></tr></thead><tbody><tr><td style="text-align:left"><strong>How Conflicts Resolve</strong></td><td style="text-align:left">A <strong>central server</strong> assigns a canonical sequence number and transforms concurrent ops (<code>insert(pos=3)</code> shifted to <code>pos=4</code>) before broadcasting.</td><td style="text-align:left">Every character has a <strong>globally unique fractional/Lamport ID</strong> (<code>RGA</code> / <code>Fugue</code>). Edits are mathematically <strong>commutative &amp; associative</strong> — any merge order converges to the exact same state!</td></tr><tr><td style="text-align:left"><strong>Offline &amp; Peer-to-Peer</strong></td><td style="text-align:left">Harder (requires rebasing long offline queues against central server).</td><td style="text-align:left"><strong>Native!</strong> Merge offline edits effortlessly without central coordination.</td></tr><tr><td style="text-align:left"><strong>Server Complexity</strong></td><td style="text-align:left">High (central transform engine is notoriously tricky to prove bug-free).</td><td style="text-align:left">Low (server is mostly a fast relay + durable log/snapshot store!).</td></tr><tr><td style="text-align:left"><strong>Memory / Metadata Overhead</strong></td><td style="text-align:left">Low (plain text + revision int).</td><td style="text-align:left">Higher (per-character IDs + tombstones; requires periodic garbage-collected snapshots).</td></tr></tbody></table></div>
+<h3 id="3-api-contract-storage-schemas">3. API Contract &amp; Storage Schemas<a class="anchor" href="#3-api-contract-storage-schemas">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">WS  wss://collab.acme.com/v1/docs/{doc_id}?token=JWT
+-&gt; Client Op:  { &quot;client_id&quot;: &quot;c_7&quot;, &quot;base_rev&quot;: 1042, &quot;crdt_delta_b64&quot;: &quot;...&quot; }
+&lt;- Broadcast:  { &quot;server_rev&quot;: 1043, &quot;author&quot;: &quot;u_2&quot;, &quot;crdt_delta_b64&quot;: &quot;...&quot; }</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Metadata &amp; Snapshot Pointer (PostgreSQL)
+CREATE TABLE documents (
+    doc_id            UUID PRIMARY KEY,
+    owner_id          UUID NOT NULL,
+    latest_rev        BIGINT NOT NULL DEFAULT 0,
+    snapshot_rev      BIGINT NOT NULL DEFAULT 0,
+    snapshot_s3_uri   TEXT NOT NULL,
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Append-Only Operation Log (Cassandra — Partitioned by doc_id + rev_bucket to cap partition size!)
+CREATE TABLE collab.doc_ops (
+    doc_id       UUID,
+    rev_bucket   INT,          -- server_rev / 10000 prevents unbounded wide partitions
+    server_rev   BIGINT,
+    author_id    UUID,
+    delta_bytes  BLOB,
+    created_at   TIMESTAMP,
+    PRIMARY KEY ((doc_id, rev_bucket), server_rev)
+) WITH CLUSTERING ORDER BY (server_rev ASC);</code></pre></div>
+<h3 id="4-high-level-architecture-sticky-document-collaboration-gateway">4. High-Level Architecture (Sticky Document Collaboration Gateway)<a class="anchor" href="#4-high-level-architecture-sticky-document-collaboration-gateway">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    U1[&quot;User A (WebSocket)&quot;] --&gt; Edge[&quot;L7 Proxy&lt;br/&gt;(Consistent Hash by doc_id!)&quot;]
+    U2[&quot;User B (WebSocket)&quot;] --&gt; Edge
+    Edge --&gt; Collab[&quot;Collaboration Server&lt;br/&gt;(Holds hot doc_id in RAM +&lt;br/&gt;Applies OT/CRDT + Broadcasts)&quot;]
+    Collab -- &quot;Append Op Log&lt;br/&gt;(Async Batch every 500ms)&quot; --&gt; OpLog[(&quot;Op Log Store&lt;br/&gt;(Cassandra / Kafka)&quot;)]
+    Collab -- &quot;Periodic Full Snapshot&lt;br/&gt;(Every 100 ops or 60s)&quot; --&gt; S3[(&quot;Snapshot Blob Store (S3) +&lt;br/&gt;Postgres Metadata / ACLs&quot;)]
+    Collab -. &quot;Multi-Pod Fan-Out&lt;br/&gt;(if &gt;1 pod holds doc)&quot; .- PubSub[&quot;Redis Pub/Sub&quot;]">flowchart LR
+    U1[&quot;User A (WebSocket)&quot;] --&gt; Edge[&quot;L7 Proxy&lt;br/&gt;(Consistent Hash by doc_id!)&quot;]
+    U2[&quot;User B (WebSocket)&quot;] --&gt; Edge
+    Edge --&gt; Collab[&quot;Collaboration Server&lt;br/&gt;(Holds hot doc_id in RAM +&lt;br/&gt;Applies OT/CRDT + Broadcasts)&quot;]
+    Collab -- &quot;Append Op Log&lt;br/&gt;(Async Batch every 500ms)&quot; --&gt; OpLog[(&quot;Op Log Store&lt;br/&gt;(Cassandra / Kafka)&quot;)]
+    Collab -- &quot;Periodic Full Snapshot&lt;br/&gt;(Every 100 ops or 60s)&quot; --&gt; S3[(&quot;Snapshot Blob Store (S3) +&lt;br/&gt;Postgres Metadata / ACLs&quot;)]
+    Collab -. &quot;Multi-Pod Fan-Out&lt;br/&gt;(if &gt;1 pod holds doc)&quot; .- PubSub[&quot;Redis Pub/Sub&quot;]</div></div>
+<h3 id="4-senior-deep-dives">4. Senior Deep Dives<a class="anchor" href="#4-senior-deep-dives">#</a></h3>
+<ol><li><strong>Why Consistent Hashing by <code>doc_id</code> Is Game-Changing:</strong> Routing all editors of <code>doc_42</code> to the <strong>same Collaboration Server</strong> lets it hold the live document state in RAM and broadcast keystrokes directly over local WebSockets in <code>&lt; 20 ms</code> (with Redis Pub/Sub only needed as a cross-node fallback during rolling deploys or viral 1,000-viewer docs!).</li><li><strong>Snapshots + Op-Log Compaction (Fast Document Load!):</strong> Replaying 500,000 historical keystrokes when opening a doc would take 10 seconds! Periodically compact <code>Snapshot(rev=10,000)</code> to S3; opening a doc simply fetches <code>Snapshot(10,000)</code> + replays the tiny tail <code>ops[10,001..10,042]</code> in <code>&lt; 50 ms</code> — AND powers <strong>Time-Travel Version History</strong> for free!</li><li><strong>Separating Ephemeral Presence from Durable Edits:</strong> Never write cursor positions or &quot;Alice is typing...&quot; to disk or Kafka! Broadcast presence purely in-memory over WebSockets with a 5-second heartbeat TTL.</li></ol>
+<hr />
+<h2 id="case-study-6-global-real-time-chat-system-whatsapp-slack-500m-dau">Case Study 6: Global Real-Time Chat System (WhatsApp / Slack — 500M DAU)<a class="anchor" href="#case-study-6-global-real-time-chat-system-whatsapp-slack-500m-dau">#</a></h2>
+<p><strong>Target Loops:</strong> Meta E5, Microsoft Teams, Slack, Atlassian</p>
+<h3 id="1-scope-scale-math">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math">#</a></h3>
+<ul><li><strong>Goal:</strong> 1-on-1 chat, group chat (up to 500 members — plus Slack curveball: 50K-member channel!), online/offline delivery, read receipts, strict per-conversation message ordering, multi-device sync.</li><li><strong>Math:</strong> 500M DAU × 40 messages/day = <code>20B msgs/day</code> ≈ <code>230K avg msg/s</code>, <strong><code>700K peak msg/s</code></strong>. Concurrent open WebSockets ≈ <code>50M connections</code> → at ~100K WebSockets per tuned <code>epoll</code>/Go/Erlang gateway node, we need <strong><code>~500–600 Chat Gateway nodes</code></strong>!</li><li><strong>Storage:</strong> <code>20B msgs/day × 200 B = 4 TB/day ≈ 1.4 PB/year</code> → <strong>LSM-Tree Wide-Column Store (Cassandra / HBase / ScyllaDB)</strong> partitioned by <code>(conversation_id, message_id DESC)</code>!</li></ul>
+<h3 id="2-api-contract-cassandra-message-schema">2. API Contract &amp; Cassandra Message Schema<a class="anchor" href="#2-api-contract-cassandra-message-schema">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">WS   wss://chat.acme.com/v1/ws   -&gt; { &quot;type&quot;: &quot;SEND&quot;, &quot;conv_id&quot;: &quot;c_88&quot;, &quot;client_msg_id&quot;: &quot;uuid&quot;, &quot;body&quot;: &quot;hi&quot; }
+GET  /v1/conversations/{conv_id}/messages?before_seq=9021&amp;limit=50</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Cassandra Message Store (Time-bucketed Partition Key prevents 10-year chats from exceeding 100MB!)
+CREATE TABLE chat.messages_by_conv (
+    conversation_id  UUID,
+    month_bucket     INT,       -- e.g. 202612 (YYYYMM)
+    seq_id           BIGINT,    -- Server-assigned monotonic per-conversation sequence
+    sender_id        UUID,
+    client_msg_id    UUID,      -- Idempotent retry deduplication
+    body_ciphertext  BLOB,
+    created_at       TIMESTAMP,
+    PRIMARY KEY ((conversation_id, month_bucket), seq_id)
+) WITH CLUSTERING ORDER BY (seq_id DESC);
+
+-- Inbox Metadata (Last-read cursor &amp; unread counters per user)
+CREATE TABLE chat.user_conversations (
+    user_id            UUID,
+    conversation_id    UUID,
+    last_read_seq_id   BIGINT,
+    last_msg_ts        TIMESTAMP,
+    PRIMARY KEY ((user_id), last_msg_ts, conversation_id)
+) WITH CLUSTERING ORDER BY (last_msg_ts DESC);</code></pre></div>
+<h3 id="3-high-level-architecture">3. High-Level Architecture<a class="anchor" href="#3-high-level-architecture">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Alice[&quot;Alice (WS)&quot;] --&gt; GW1[&quot;Stateful WS Gateway #1&quot;]
+    GW1 -- &quot;gRPC SendMessage&quot; --&gt; ChatSvc[&quot;Stateless Chat Service&lt;br/&gt;(Assigns Monotonic SeqID)&quot;]
+    ChatSvc --&gt; DB[(&quot;Message Store (Cassandra)&lt;br/&gt;PK: conversation_id&lt;br/&gt;CK: seq_id DESC&quot;)]
+    ChatSvc --&gt; Dir[&quot;Session Directory (Redis)&lt;br/&gt;user_id → [gateway_node_id]&quot;]
+    ChatSvc -- &quot;Online: Direct gRPC Push&quot; --&gt; GW2[&quot;Stateful WS Gateway #2&quot;]
+    GW2 --&gt; Bob[&quot;Bob (WS)&quot;]
+    ChatSvc -- &quot;Offline: Async Push&quot; --&gt; Push[&quot;APNs / FCM Push Queue&quot;]">flowchart LR
+    Alice[&quot;Alice (WS)&quot;] --&gt; GW1[&quot;Stateful WS Gateway #1&quot;]
+    GW1 -- &quot;gRPC SendMessage&quot; --&gt; ChatSvc[&quot;Stateless Chat Service&lt;br/&gt;(Assigns Monotonic SeqID)&quot;]
+    ChatSvc --&gt; DB[(&quot;Message Store (Cassandra)&lt;br/&gt;PK: conversation_id&lt;br/&gt;CK: seq_id DESC&quot;)]
+    ChatSvc --&gt; Dir[&quot;Session Directory (Redis)&lt;br/&gt;user_id → [gateway_node_id]&quot;]
+    ChatSvc -- &quot;Online: Direct gRPC Push&quot; --&gt; GW2[&quot;Stateful WS Gateway #2&quot;]
+    GW2 --&gt; Bob[&quot;Bob (WS)&quot;]
+    ChatSvc -- &quot;Offline: Async Push&quot; --&gt; Push[&quot;APNs / FCM Push Queue&quot;]</div></div>
+<h3 id="4-senior-deep-dives-1">4. Senior Deep Dives<a class="anchor" href="#4-senior-deep-dives-1">#</a></h3>
+<ol><li><strong>Per-Conversation Ordering Without Wall-Clock Bugs:</strong> Never order messages by client timestamps (phones have skewed clocks!). The Chat Service assigns a <strong>server-side Snowflake / per-conversation monotonic <code>seq_id</code></strong> (<code>1, 2, 3...</code>), guaranteeing every participant and device displays the exact same conversation order!</li><li><strong>Small Group (≤ 500) vs. Mega-Channel (50K Members — Slack Curveball!):</strong><ul><li><em>Small Group:</em> Fan-out on write — look up each member&#x27;s active gateway in Redis and push directly.</li><li><em>Mega-Channel (50K members):</em> Don&#x27;t copy 50K rows to every user&#x27;s inbox! Store the message <strong>once</strong> in <code>channel_messages(channel_id, seq_id)</code>. Maintain a channel-level Pub/Sub subscription per Gateway node (so if 200 members sit on Gateway #7, send <strong>1 message</strong> to Gateway #7 and let it fan out locally in memory!).</li></ul></li><li><strong>Sync-On-Reconnect &amp; Multi-Device Consistency:</strong> Each device persists <code>last_acked_seq_id</code> per conversation locally (SQLite). After waking from airplane mode, the client sends <code>GET /sync?since_cursor=...</code> and pulls every missed message cleanly in chronological batches — eliminating message gaps!</li><li><strong>Presence Heartbeat Storm Prevention:</strong> Never broadcast &quot;User X came online&quot; to all 1,000 friends globally on every reconnect! Use <strong>Lazy / Pull-on-Open Presence</strong> (only query/subscribe to presence for contacts currently visible in the user&#x27;s open chat list!) with a 30s Redis TTL heartbeat!</li></ol>
+<hr />
+<h2 id="case-study-7-high-scale-social-timeline-home-feed-x-instagram-linkedin">Case Study 7: High-Scale Social Timeline / Home Feed (X / Instagram / LinkedIn)<a class="anchor" href="#case-study-7-high-scale-social-timeline-home-feed-x-instagram-linkedin">#</a></h2>
+<p><strong>Target Loops:</strong> Meta E5, Google, Amazon, LinkedIn</p>
+<h3 id="1-scope-scale-math-1">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math-1">#</a></h3>
+<ul><li><strong>Goal:</strong> Follow users, publish posts (text + media), render personalized Home Feed (<code>&lt; 200 ms</code> p99).</li><li><strong>Math:</strong> 300M DAU, 100:1 read/write ratio → <strong><code>300K feed reads/s</code></strong>, <strong><code>3K post writes/s</code></strong>.</li></ul>
+<h3 id="2-api-contract-timeline-data-model">2. API Contract &amp; Timeline Data Model<a class="anchor" href="#2-api-contract-timeline-data-model">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">POST /v1/posts                      { &quot;text&quot;: &quot;...&quot;, &quot;media_ids&quot;: [&quot;m_1&quot;] }  -&gt; 201 Created { &quot;post_id&quot;: &quot;7284...&quot; }
+GET  /v1/feed/home?cursor=728400&amp;limit=30   -&gt; 200 OK { &quot;items&quot;: [...], &quot;next_cursor&quot;: &quot;728310&quot; }</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Canonical Post &amp; Follow Graph (Sharded PostgreSQL / MySQL)
+CREATE TABLE posts (
+    post_id       BIGINT PRIMARY KEY,       -- 64-bit Snowflake ID (time-sortable!)
+    author_id     BIGINT NOT NULL,
+    body          TEXT NOT NULL,
+    media_urls    JSONB,
+    is_deleted    BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_posts_author_time ON posts (author_id, post_id DESC);
+
+CREATE TABLE follows (
+    follower_id   BIGINT NOT NULL,
+    followee_id   BIGINT NOT NULL,
+    is_celebrity  BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (follower_id, followee_id)
+);
+CREATE INDEX idx_follows_followee ON follows (followee_id, follower_id);
+-- Redis Home Timeline (ONLY 16 bytes/entry!):
+-- ZADD timeline:{user_id} &lt;snowflake_post_id&gt; &lt;post_id&gt;  +  ZREMRANGEBYRANK timeline:{user_id} 0 -501</code></pre></div>
+<h3 id="3-the-signature-senior-architecture-hybrid-fan-out">3. The Signature Senior Architecture: Hybrid Fan-Out!<a class="anchor" href="#3-the-signature-senior-architecture-hybrid-fan-out">#</a></h3>
+<div class="widget-mount" data-widget="fanout-sim"></div>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart TB
+    Author[&quot;Author Publishes Post&quot;] --&gt; PostSvc[&quot;Post Service&quot;]
+    PostSvc --&gt; PostDB[(&quot;Post Store (Sharded DB) +&lt;br/&gt;Media via S3 Presigned + CDN&quot;)]
+    PostSvc --&gt; Check{&quot;Author Followers&lt;br/&gt;&gt; 10K (Celebrity)?&quot;}
+    Check -- &quot;No (99.9% Normal Users)&lt;br/&gt;Fan-Out-On-Write (Push)&quot; --&gt; Kafka[&quot;Kafka Fan-Out Workers&quot;]
+    Kafka --&gt; Inbox[(&quot;Precomputed Home Timelines&lt;br/&gt;Redis Lists/ZSETs&lt;br/&gt;(Stores ONLY post_id + score!)&quot;)]
+    Check -- &quot;Yes (0.1% Celebrities)&lt;br/&gt;Fan-Out-On-Read (Pull)&quot; --&gt; CelebCache[(&quot;Celebrity Post Cache&lt;br/&gt;(Author&#x27;s Recent Posts)&quot;)]
+
+    Viewer[&quot;Viewer Requests Feed&quot;] --&gt; FeedSvc[&quot;Feed Aggregator + ML Ranker&quot;]
+    FeedSvc --&gt; Inbox
+    FeedSvc --&gt; CelebCache
+    FeedSvc -- &quot;Hydrate Top 50 post_ids&lt;br/&gt;(Batch MGET from Post Cache)&quot; --&gt; PostDB">flowchart TB
+    Author[&quot;Author Publishes Post&quot;] --&gt; PostSvc[&quot;Post Service&quot;]
+    PostSvc --&gt; PostDB[(&quot;Post Store (Sharded DB) +&lt;br/&gt;Media via S3 Presigned + CDN&quot;)]
+    PostSvc --&gt; Check{&quot;Author Followers&lt;br/&gt;&gt; 10K (Celebrity)?&quot;}
+    Check -- &quot;No (99.9% Normal Users)&lt;br/&gt;Fan-Out-On-Write (Push)&quot; --&gt; Kafka[&quot;Kafka Fan-Out Workers&quot;]
+    Kafka --&gt; Inbox[(&quot;Precomputed Home Timelines&lt;br/&gt;Redis Lists/ZSETs&lt;br/&gt;(Stores ONLY post_id + score!)&quot;)]
+    Check -- &quot;Yes (0.1% Celebrities)&lt;br/&gt;Fan-Out-On-Read (Pull)&quot; --&gt; CelebCache[(&quot;Celebrity Post Cache&lt;br/&gt;(Author&#x27;s Recent Posts)&quot;)]
+
+    Viewer[&quot;Viewer Requests Feed&quot;] --&gt; FeedSvc[&quot;Feed Aggregator + ML Ranker&quot;]
+    FeedSvc --&gt; Inbox
+    FeedSvc --&gt; CelebCache
+    FeedSvc -- &quot;Hydrate Top 50 post_ids&lt;br/&gt;(Batch MGET from Post Cache)&quot; --&gt; PostDB</div></div>
+<h3 id="3-senior-deep-dives">3. Senior Deep Dives<a class="anchor" href="#3-senior-deep-dives">#</a></h3>
+<ol><li><strong>Why Pure Push AND Pure Pull Both Fail:</strong><ul><li><em>Pure Fan-Out-on-Write (Push):</em> Instant <span class="math-inline">$O(1)$</span> feed reads, <strong>BUT</strong> when Taylor Swift (100M followers) tweets, writing 100M Redis entries stalls the entire fan-out fleet for minutes (<strong>Celebrity Write Amplification!</strong>).</li><li><em>Pure Fan-Out-on-Read (Pull):</em> Zero write amplification, <strong>BUT</strong> a user following 2,000 accounts triggers 2,000 scatter-gather DB reads on every scroll!</li><li><strong>Hybrid Solution:</strong> Push for normal accounts (<code>&lt; 10K</code> followers); Pull + merge the ~5–20 celebrities the viewer follows at read time (each celebrity&#x27;s recent 50 posts sit in a tiny hot L1/Redis cache!).</li></ul></li><li><strong>Store ONLY <code>(post_id, timestamp)</code> in Timeline Caches (Tiny RAM Footprint!):</strong><ul><li>Never duplicate full post JSON into 10,000 followers&#x27; feeds! Storing 16 bytes per entry × 500 cached posts/user × 100M active users = <code>800 GB</code> total across Redis shards — AND editing/deleting a post updates the single canonical Post object automatically!</li></ul></li><li><strong>2-Stage Ranking Funnel:</strong> Candidate Generation (top 500 from Inbox + Celebrities + Out-of-Network recs) → Lightweight Scorer → Heavy ML Ranker on Top 50 → Hydration + Cursor Pagination!</li></ol>
+<hr />
+<h2 id="case-study-8-global-double-entry-payment-ledger-system-stripe-google-pay">Case Study 8: Global Double-Entry Payment &amp; Ledger System (Stripe / Google Pay)<a class="anchor" href="#case-study-8-global-double-entry-payment-ledger-system-stripe-google-pay">#</a></h2>
+<p><strong>Target Loops:</strong> Stripe, Google, Amazon, Uber, Atlassian</p>
+<h3 id="1-scope-non-negotiable-invariants">1. Scope &amp; Non-Negotiable Invariants<a class="anchor" href="#1-scope-non-negotiable-invariants">#</a></h3>
+<ul><li><strong>Goal:</strong> Process <strong>5,000 payments/sec peak</strong> with <strong>ZERO double-charges, ZERO lost money, 100% auditability</strong>, integrating with unreliable external Payment Service Providers (Visa/Mastercard/Stripe/Adyen).</li><li><strong>Consistency Mandate:</strong> Strict <strong>ACID / Serializability (PC/EC)</strong> — never use eventual consistency for balances!</li></ul>
+<h3 id="2-api-contract-strict-acid-double-entry-ddl-postgresql">2. API Contract &amp; Strict ACID Double-Entry DDL (PostgreSQL)<a class="anchor" href="#2-api-contract-strict-acid-double-entry-ddl-postgresql">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">POST /v1/payments
+Idempotency-Key: pay_req_01J9X...
+{ &quot;merchant_id&quot;: &quot;m_uber&quot;, &quot;buyer_account_id&quot;: &quot;a_91&quot;, &quot;amount_minor&quot;: 1850, &quot;currency&quot;: &quot;USD&quot; }
+
+200 OK  { &quot;payment_id&quot;: &quot;pmt_441&quot;, &quot;status&quot;: &quot;CAPTURED&quot; }</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- 1. Payment State Machine &amp; Idempotency Barrier
+CREATE TABLE payments (
+    payment_id       UUID PRIMARY KEY,
+    merchant_id      UUID NOT NULL,
+    idempotency_key  VARCHAR(128) NOT NULL,
+    amount_minor     BIGINT NOT NULL CHECK (amount_minor &gt; 0),  -- Integer cents (NEVER float!)
+    currency         CHAR(3) NOT NULL,
+    status           VARCHAR(16) NOT NULL CHECK (status IN (&#x27;PENDING&#x27;,&#x27;AUTHORIZED&#x27;,&#x27;CAPTURED&#x27;,&#x27;FAILED&#x27;)),
+    psp_ref_id       VARCHAR(128),
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (merchant_id, idempotency_key)
+);
+
+-- 2. Immutable Append-Only Double-Entry Ledger (Sum of signed legs per journal_id MUST == 0!)
+CREATE TABLE ledger_entries (
+    entry_id         BIGSERIAL PRIMARY KEY,
+    journal_id       UUID NOT NULL,          -- Groups matching Debit + Credit legs atomically
+    account_id       UUID NOT NULL,
+    direction        CHAR(1) NOT NULL CHECK (direction IN (&#x27;D&#x27;, &#x27;C&#x27;)),
+    amount_minor     BIGINT NOT NULL CHECK (amount_minor &gt; 0),
+    currency         CHAR(3) NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_ledger_account_time ON ledger_entries (account_id, created_at DESC);</code></pre></div>
+<h3 id="3-high-level-architecture-1">3. High-Level Architecture<a class="anchor" href="#3-high-level-architecture-1">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Client[&quot;Checkout Client&lt;br/&gt;(Idempotency-Key: UUID)&quot;] --&gt; PayAPI[&quot;Payment Service&lt;br/&gt;(State Machine:&lt;br/&gt;INIT → AUTH → CAPTURED)&quot;]
+    PayAPI -- &quot;1. Atomic ACID Tx:&lt;br/&gt;Claim Key + Ledger Debit/Credit&lt;br/&gt;+ Outbox Event&quot; --&gt; LedgerDB[(&quot;Double-Entry Ledger DB&lt;br/&gt;(Sharded Postgres / Spanner)&quot;)]
+    PayAPI -- &quot;2. External Call w/&lt;br/&gt;Same Idempotency Key&quot; --&gt; PSP[&quot;External PSP&lt;br/&gt;(Stripe / Adyen / Card Network)&quot;]
+    PSP -- &quot;3. Async Webhook&lt;br/&gt;(Signed HMAC + Dedupe)&quot; --&gt; PayAPI
+    LedgerDB -- &quot;CDC / Nightly T+1&quot; --&gt; Recon[&quot;Reconciliation Engine&lt;br/&gt;(Compares Internal Ledger vs.&lt;br/&gt;PSP Settlement File → Flags Drift!)&quot;]">flowchart LR
+    Client[&quot;Checkout Client&lt;br/&gt;(Idempotency-Key: UUID)&quot;] --&gt; PayAPI[&quot;Payment Service&lt;br/&gt;(State Machine:&lt;br/&gt;INIT → AUTH → CAPTURED)&quot;]
+    PayAPI -- &quot;1. Atomic ACID Tx:&lt;br/&gt;Claim Key + Ledger Debit/Credit&lt;br/&gt;+ Outbox Event&quot; --&gt; LedgerDB[(&quot;Double-Entry Ledger DB&lt;br/&gt;(Sharded Postgres / Spanner)&quot;)]
+    PayAPI -- &quot;2. External Call w/&lt;br/&gt;Same Idempotency Key&quot; --&gt; PSP[&quot;External PSP&lt;br/&gt;(Stripe / Adyen / Card Network)&quot;]
+    PSP -- &quot;3. Async Webhook&lt;br/&gt;(Signed HMAC + Dedupe)&quot; --&gt; PayAPI
+    LedgerDB -- &quot;CDC / Nightly T+1&quot; --&gt; Recon[&quot;Reconciliation Engine&lt;br/&gt;(Compares Internal Ledger vs.&lt;br/&gt;PSP Settlement File → Flags Drift!)&quot;]</div></div>
+<h3 id="4-senior-deep-dives-2">4. Senior Deep Dives<a class="anchor" href="#4-senior-deep-dives-2">#</a></h3>
+<ol><li><strong>Strict End-to-End Idempotency (Client → Us → PSP):</strong><ul><li>Client generates <code>Idempotency-Key</code> before clicking Pay. We enforce a <code>UNIQUE</code> constraint on <code>(merchant_id, idempotency_key)</code> inside our ACID transaction AND pass a deterministic derived key to the external PSP so network timeouts + retries NEVER double-charge a card!</li></ul></li><li><strong>Never Hold a DB Transaction Open Across an External HTTP Call to a PSP!</strong><ul><li><em>Classic L4 Mistake:</em> <code>BEGIN TX → call Stripe API (takes 2 seconds!) → COMMIT</code>. At 5,000 TPS, 10,000 open DB connections melt Postgres in 3 seconds!</li><li><strong>L5 Pattern (3-Step State Machine):</strong><ol><li><em>Fast Local Tx 1 (5ms):</em> Persist payment in <code>PENDING</code> state + claim idempotency key → <code>COMMIT</code>.</li><li><em>External Network Call (no DB lock held!):</em> Call PSP with timeout &amp; idempotency key.</li><li><em>Fast Local Tx 2 (5ms):</em> Transition <code>PENDING → SUCCEEDED / FAILED</code>, append balanced double-entry <code>LedgerJournal</code> legs (sum = 0!), write <code>OutboxEvent</code> → <code>COMMIT</code>.</li></ol></li></ul></li><li><strong>Reconciliation (The Secret Weapon of Real Fintech Systems):</strong><ul><li>What if our server crashes right after the PSP captures <code>$50</code> and before Tx 2 commits?</li><li>Two nets catch it: (a) Async <strong>PSP Webhook</strong> reconciles the <code>PENDING</code> payment within seconds; (b) <strong>Daily T+1 Settlement Reconciliation</strong> diffs every cent in our internal ledger against the bank&#x27;s settlement file, auto-resolving known pending states and paging on-call for <em>any</em> $0.01 discrepancy!</li></ul></li></ol>
+<hr />
+<h2 id="case-study-9-global-video-streaming-adaptive-bitrate-platform-youtube-netflix">Case Study 9: Global Video Streaming &amp; Adaptive Bitrate Platform (YouTube / Netflix)<a class="anchor" href="#case-study-9-global-video-streaming-adaptive-bitrate-platform-youtube-netflix">#</a></h2>
+<p><strong>Target Loops:</strong> Google (YouTube), Netflix, Meta, Amazon Prime Video</p>
+<h3 id="1-scope-scale-math-2">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math-2">#</a></h3>
+<ul><li><strong>Goal:</strong> Upload videos up to 10 GB, transcode into multiple resolutions/codecs, and stream globally to <strong>100M DAU</strong> with instant start (<code>&lt; 1s</code>) and zero buffering across 3G to Fiber.</li><li><strong>Math:</strong> 100M DAU × 30 min/day × ~3 Mbps avg bitrate ≈ <strong><code>~100+ Tbps</code> global egress bandwidth!</strong><ul><li><strong>Therefore:</strong> Origin servers CANNOT serve video! 95%+ of bytes MUST be served from <strong>Global Edge CDN / ISP-embedded PoPs</strong> (like Netflix Open Connect / Google Global Cache)!</li></ul></li></ul>
+<h3 id="2-api-contract-video-transcode-metadata-schema">2. API Contract &amp; Video / Transcode Metadata Schema<a class="anchor" href="#2-api-contract-video-transcode-metadata-schema">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">POST /v1/videos/init-upload   { &quot;title&quot;: &quot;...&quot;, &quot;size_bytes&quot;: 4200000000 }
+-&gt; 201 Created { &quot;video_id&quot;: &quot;vid_91&quot;, &quot;presigned_part_urls&quot;: [&quot;https://s3.../part1&quot;, ...] }
+
+GET  /v1/videos/vid_91/manifest.m3u8   -&gt; Redirects to nearest Edge CDN ABR HLS Playlist</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">CREATE TABLE videos (
+    video_id        UUID PRIMARY KEY,
+    creator_id      UUID NOT NULL,
+    status          VARCHAR(20) NOT NULL CHECK (status IN (&#x27;UPLOADING&#x27;,&#x27;TRANSCODING&#x27;,&#x27;READY&#x27;,&#x27;FAILED&#x27;)),
+    duration_sec    INT,
+    raw_s3_uri      TEXT NOT NULL,
+    hls_manifest_url TEXT,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE transcode_chunks (
+    video_id        UUID NOT NULL,
+    chunk_index     INT NOT NULL,
+    rendition       VARCHAR(16) NOT NULL,   -- &#x27;360p_h264&#x27;, &#x27;1080p_h264&#x27;, &#x27;4k_av1&#x27;
+    status          VARCHAR(16) NOT NULL,
+    output_s3_uri   TEXT,
+    PRIMARY KEY (video_id, chunk_index, rendition)
+);</code></pre></div>
+<h3 id="3-high-level-architecture-direct-upload-async-dag-transcode-edge-hlsdash">3. High-Level Architecture (Direct Upload → Async DAG Transcode → Edge HLS/DASH)<a class="anchor" href="#3-high-level-architecture-direct-upload-async-dag-transcode-edge-hlsdash">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Creator[&quot;Creator App&quot;] -- &quot;1. Init Upload&quot; --&gt; UploadSvc[&quot;Upload Service&quot;]
+    Creator -- &quot;2. Multipart Direct Upload&lt;br/&gt;(Presigned S3 URLs)&quot; --&gt; RawS3[(&quot;Raw Video Bucket (S3)&quot;)]
+    RawS3 -- &quot;3. S3 Event → Kafka&quot; --&gt; DAG[&quot;Transcoding DAG Orchestrator&lt;br/&gt;Split into 4s GOP Chunks →&lt;br/&gt;Parallel GPU/CPU Workers&lt;br/&gt;(360p/720p/1080p/4K + AV1/H.264)&quot;]
+    DAG --&gt; EncS3[(&quot;Encoded Segments (S3)&lt;br/&gt;+ HLS/DASH Manifests (.m3u8)&quot;)]
+    EncS3 --&gt; Shield[&quot;Origin Shield&quot;]
+    Shield --&gt; CDN[&quot;Global Edge CDN / ISP PoPs&lt;br/&gt;(Top 5% Viral Videos Pushed;&lt;br/&gt;Long-Tail Pulled on Demand)&quot;]
+    Viewer[&quot;Viewer Player (ABR)&quot;] -- &quot;Adaptive Bitrate Fetch&lt;br/&gt;4s Chunks&quot; --&gt; CDN">flowchart LR
+    Creator[&quot;Creator App&quot;] -- &quot;1. Init Upload&quot; --&gt; UploadSvc[&quot;Upload Service&quot;]
+    Creator -- &quot;2. Multipart Direct Upload&lt;br/&gt;(Presigned S3 URLs)&quot; --&gt; RawS3[(&quot;Raw Video Bucket (S3)&quot;)]
+    RawS3 -- &quot;3. S3 Event → Kafka&quot; --&gt; DAG[&quot;Transcoding DAG Orchestrator&lt;br/&gt;Split into 4s GOP Chunks →&lt;br/&gt;Parallel GPU/CPU Workers&lt;br/&gt;(360p/720p/1080p/4K + AV1/H.264)&quot;]
+    DAG --&gt; EncS3[(&quot;Encoded Segments (S3)&lt;br/&gt;+ HLS/DASH Manifests (.m3u8)&quot;)]
+    EncS3 --&gt; Shield[&quot;Origin Shield&quot;]
+    Shield --&gt; CDN[&quot;Global Edge CDN / ISP PoPs&lt;br/&gt;(Top 5% Viral Videos Pushed;&lt;br/&gt;Long-Tail Pulled on Demand)&quot;]
+    Viewer[&quot;Viewer Player (ABR)&quot;] -- &quot;Adaptive Bitrate Fetch&lt;br/&gt;4s Chunks&quot; --&gt; CDN</div></div>
+<h3 id="3-senior-deep-dives-1">3. Senior Deep Dives<a class="anchor" href="#3-senior-deep-dives-1">#</a></h3>
+<ol><li><strong>Parallel Chunked Transcoding (Cuts 2-Hour Encode to 3 Minutes!):</strong><ul><li>Encoding a 2-hour 4K video sequentially on 1 machine takes hours. Split the raw video at <strong>GOP (Group of Pictures / Keyframe) boundaries</strong> into hundreds of 4–10 second chunks, transcode all chunks in parallel across spot-instance workers, and stitch into <strong>HLS / MPEG-DASH</strong> manifest playlists!</li></ul></li><li><strong>Adaptive Bitrate Streaming (ABR):</strong><ul><li>The video player downloads a tiny <code>.m3u8</code> manifest listing available bitrates (<code>360p</code>, <code>720p</code>, <code>1080p</code>, <code>4K</code>) for every 4-second segment. Every 4 seconds, the client measures download throughput + buffer health and switches resolutions seamlessly mid-playback without stalling!</li></ul></li><li><strong>Hot vs. Long-Tail CDN Caching Economics:</strong><ul><li><strong>Power-Law Distribution:</strong> Top 5% of videos drive ~85% of global traffic! <strong>Proactively push</strong> new viral/major-release videos to Edge ISP PoPs during off-peak night hours; serve the 95% long-tail via <strong>Pull CDN + Origin Shield</strong> (coalesces regional PoP misses so Origin S3 isn&#x27;t hammered!).</li></ul></li></ol>
+<hr />
+<h2 id="case-study-10-uber-proximity-search-real-time-dispatch-geohash-vs-quadtree-vs-h3">Case Study 10: Uber / Proximity Search &amp; Real-Time Dispatch (Geohash vs. QuadTree vs. H3)<a class="anchor" href="#case-study-10-uber-proximity-search-real-time-dispatch-geohash-vs-quadtree-vs-h3">#</a></h2>
+<p><strong>Target Loops:</strong> Uber, Lyft, DoorDash, Google Maps, Grab, Amazon</p>
+<h3 id="1-scope-scale-math-3">1. Scope &amp; Scale Math<a class="anchor" href="#1-scope-scale-math-3">#</a></h3>
+<ul><li><strong>Goal:</strong> Track live GPS locations of <strong>5M active drivers</strong> (updating every 4 seconds), find nearby drivers within 3 km in <strong><code>&lt; 100 ms</code> p99</strong>, compute road-network ETAs, and dispatch a trip atomically (zero double-assignments!).</li><li><strong>Scale Math:</strong> <code>5M drivers / 4 sec</code> = <strong><code>1.25M GPS location writes/sec</code>!</strong><ul><li><strong>Crucial Architectural Deduction:</strong> PostgreSQL / disk-backed B+ Trees CANNOT absorb 1.25M random geo-updates/sec! Live driver locations are <strong>ephemeral</strong> (stale after 10 seconds!) → <strong>therefore</strong> store live coordinates purely in an <strong>In-Memory Spatial Index Fleet</strong> (sharded by city/region), while asynchronously persisting sampled breadcrumbs to Cassandra for trip history &amp; ML!</li></ul></li><li><strong>RAM Math:</strong> <code>5M drivers × 64 bytes</code> ≈ <strong><code>320 MB</code> total live state!</strong> Fits comfortably in RAM across a handful of regional memory nodes!</li></ul>
+<h3 id="2-the-1-senior-spatial-decision-geohash-vs-quadtree-vs-uber-h3">2. The #1 Senior Spatial Decision: Geohash vs. QuadTree vs. Uber H3<a class="anchor" href="#2-the-1-senior-spatial-decision-geohash-vs-quadtree-vs-uber-h3">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Spatial Index</th><th style="text-align:left">How It Partitions the Earth</th><th style="text-align:left">Strengths</th><th style="text-align:left">Weaknesses / Senior Gotchas</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Geohash (Redis GEO)</strong></td><td style="text-align:left">Interleaves lat/lon bits into a Base32 string (<code>9q8yy</code>) representing a Z-order grid rectangle.</td><td style="text-align:left">Native in Redis (<code>GEOADD</code> / <code>GEOSEARCH</code>), <span class="math-inline">$O(\log N)$</span> sorted-set prefix scan, dead simple to shard.</td><td style="text-align:left"><strong>Boundary Seam Trap:</strong> Two points 10m apart across a meridian can share zero prefix! Must query <strong>center + 8 neighbors</strong>. Rectangles distort near poles and diagonal neighbors are <span class="math-inline">$\sqrt{2}\times$</span> farther!</td></tr><tr><td style="text-align:left"><strong>QuadTree</strong></td><td style="text-align:left">Recursively splits a 2D box into 4 quadrants whenever node count &gt; <code>K</code> (e.g., 100).</td><td style="text-align:left"><strong>Adaptive density:</strong> tiny boxes in dense Manhattan, huge boxes in rural desert — great for <strong>static POIs (Yelp/Google Maps)</strong>!</td><td style="text-align:left"><strong>Expensive under 1.25M writes/sec:</strong> Moving drivers constantly trigger tree splits/merges + mutex contention!</td></tr><tr><td style="text-align:left"><strong>Uber H3 (Hexagonal Grid)</strong></td><td style="text-align:left">Tiles the globe with <strong>uniform hexagons</strong> at 16 hierarchical resolutions (<code>res 7</code> ≈ 1.2 km edge, <code>res 9</code> ≈ 174 m).</td><td style="text-align:left"><strong>Every hexagon has 6 equidistant neighbors</strong> (no diagonal distortion!), <span class="math-inline">$O(1)$</span> bitwise <code>kRing(cell, k)</code> lookup, clean parent/child aggregation for <strong>real-time surge pricing</strong>!</td><td style="text-align:left">Slightly imperfect parent-child area containment (~1% edge wobble — irrelevant for ride dispatch &amp; heatmaps).</td></tr></tbody></table></div>
+<h3 id="3-api-contract-data-models-in-memory-h3-durable-postgres-trips">3. API Contract &amp; Data Models (In-Memory H3 + Durable Postgres Trips)<a class="anchor" href="#3-api-contract-data-models-in-memory-h3-durable-postgres-trips">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">http</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-http">PUT  /v1/drivers/me/location      { &quot;lat&quot;: 37.7749, &quot;lng&quot;: -122.4194, &quot;heading&quot;: 182, &quot;ts_ms&quot;: 1735344000 }
+POST /v1/trips/request            Idempotency-Key: ride_01J...
+                                  { &quot;rider_id&quot;: &quot;r_5&quot;, &quot;pickup&quot;: [37.7749, -122.4194], &quot;dropoff&quot;: [...] }</code></pre></div>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">sql</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-sql">-- Durable Trip Lifecycle (PostgreSQL — Sharded by city_id)
+CREATE TABLE trips (
+    trip_id          UUID PRIMARY KEY,
+    city_id          INT NOT NULL,
+    rider_id         UUID NOT NULL,
+    driver_id        UUID,
+    pickup_h3_res8   BIGINT NOT NULL,
+    status           VARCHAR(20) NOT NULL CHECK (status IN (&#x27;REQUESTED&#x27;,&#x27;OFFERED&#x27;,&#x27;MATCHED&#x27;,&#x27;EN_ROUTE&#x27;,&#x27;DONE&#x27;,&#x27;CANCELLED&#x27;)),
+    fare_minor       BIGINT NOT NULL,
+    idempotency_key  VARCHAR(128) NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (rider_id, idempotency_key)
+);
+
+-- Historical Driver GPS Breadcrumbs (Cassandra — TTL 30 days for dispute/ETA replay)
+CREATE TABLE geo.driver_breadcrumbs (
+    driver_id   UUID,
+    day_bucket  INT,
+    ts_ms       BIGINT,
+    h3_res9     BIGINT,
+    lat         DOUBLE,
+    lng         DOUBLE,
+    PRIMARY KEY ((driver_id, day_bucket), ts_ms)
+) WITH CLUSTERING ORDER BY (ts_ms DESC) AND default_time_to_live = 2592000;
+-- Live In-Memory H3 Index (Per Regional Shard):
+-- Map&lt;H3CellId, ConcurrentHashMap&lt;DriverId, {lat, lng, status, updated_ms}&gt;&gt;
+-- Dispatch Offer Lock (Redis): SET driver_offer:{driver_id} {trip_id} NX PX 15000</code></pre></div>
+<h3 id="4-high-level-architecture">4. High-Level Architecture<a class="anchor" href="#4-high-level-architecture">#</a></h3>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart LR
+    Driver[&quot;Driver App&lt;br/&gt;(4s GPS Ping)&quot;] --&gt; Ingest[&quot;Location Ingest Service&lt;br/&gt;(Computes H3 Res-8/9 Cell)&quot;]
+    Ingest -- &quot;O(1) RAM Upsert&lt;br/&gt;(TTL 15s)&quot; --&gt; GeoIdx[&quot;Regional H3 Spatial Index&lt;br/&gt;(In-Memory + Replicated)&quot;]
+    Ingest -. &quot;Sampled 30s Async&quot; .-&gt; Kafka[&quot;Kafka → Cassandra Breadcrumbs&lt;br/&gt;&amp; H3 Surge Aggregator&quot;]
+
+    Rider[&quot;Rider Requests Ride&quot;] --&gt; Dispatch[&quot;Dispatch / Matching Engine&lt;br/&gt;1. Query H3 k-Ring (7 or 19 cells)&lt;br/&gt;2. Rank Top 20 by Road ETA&lt;br/&gt;3. Atomic Redis Offer Lock (15s)&quot;]
+    Dispatch --&gt; GeoIdx
+    Dispatch --&gt; ETA[&quot;Routing / ETA Service&lt;br/&gt;(Contraction Hierarchies / OSRM)&quot;]
+    Dispatch --&gt; TripDB[(&quot;Trips DB (Postgres)&lt;br/&gt;ACID State Machine&quot;)]">flowchart LR
+    Driver[&quot;Driver App&lt;br/&gt;(4s GPS Ping)&quot;] --&gt; Ingest[&quot;Location Ingest Service&lt;br/&gt;(Computes H3 Res-8/9 Cell)&quot;]
+    Ingest -- &quot;O(1) RAM Upsert&lt;br/&gt;(TTL 15s)&quot; --&gt; GeoIdx[&quot;Regional H3 Spatial Index&lt;br/&gt;(In-Memory + Replicated)&quot;]
+    Ingest -. &quot;Sampled 30s Async&quot; .-&gt; Kafka[&quot;Kafka → Cassandra Breadcrumbs&lt;br/&gt;&amp; H3 Surge Aggregator&quot;]
+
+    Rider[&quot;Rider Requests Ride&quot;] --&gt; Dispatch[&quot;Dispatch / Matching Engine&lt;br/&gt;1. Query H3 k-Ring (7 or 19 cells)&lt;br/&gt;2. Rank Top 20 by Road ETA&lt;br/&gt;3. Atomic Redis Offer Lock (15s)&quot;]
+    Dispatch --&gt; GeoIdx
+    Dispatch --&gt; ETA[&quot;Routing / ETA Service&lt;br/&gt;(Contraction Hierarchies / OSRM)&quot;]
+    Dispatch --&gt; TripDB[(&quot;Trips DB (Postgres)&lt;br/&gt;ACID State Machine&quot;)]</div></div>
+<h3 id="5-senior-deep-dives">5. Senior Deep Dives<a class="anchor" href="#5-senior-deep-dives">#</a></h3>
+<ol><li><strong>Why Straight-Line Distance Fails (2-Stage Spatial Filter → Road-Network ETA):</strong><ul><li>A driver 300m away across a divided highway or river takes 12 minutes to reach the rider!</li><li><strong>Stage 1 (Fast Spatial Candidate Retrieval):</strong> Expand H3 <code>kRing(pickup_h3, k=1..3)</code> (7 → 19 → 37 hexagons) to grab the ~30 nearest <code>AVAILABLE</code> drivers in <code>&lt; 2 ms</code>.</li><li><strong>Stage 2 (Road ETA Ranking):</strong> Call the <strong>Routing Engine</strong> (precomputed road graph using <strong>Contraction Hierarchies</strong> + live traffic edge weights!) to compute true driving ETAs for those 30 candidates in <code>&lt; 20 ms</code>, then run <strong>Batched Bipartite Matching</strong> (every 2 seconds, globally optimize driver-to-rider pairs instead of greedy FCFS — cuts city-wide wait times by 15–20%!).</li></ul></li><li><strong>Preventing Double-Dispatch Race Conditions (Atomic Offer Lease):</strong><ul><li>Two riders request a ride at the same millisecond and both pick Driver #42!</li><li>Acquire an atomic distributed lock <strong><code>SET driver_offer:42 trip_A NX PX 15000</code></strong> in Redis (15-second accept window). If Driver #42 ignores or declines, release the key and cascade to the next candidate; upon accept, atomically transition <code>trips.status = &#x27;MATCHED&#x27;</code> in Postgres and mark Driver #42 <code>ON_TRIP</code> in the H3 index!</li></ul></li><li><strong>Real-Time Surge Pricing via H3 Cell Windows:</strong><ul><li>Every ride request and driver heartbeat emits its <code>h3_res7</code> cell to Kafka/Flink. Flink computes a 2-minute sliding <code>demand / supply</code> ratio per H3 hexagon (smoothed across the 6 adjacent hexagons so surge doesn&#x27;t jump 3× across one street!).</li></ul></li></ol>
+<hr />
+<h2 id="4-the-gauntlet-global-product-curveballs">4. The Gauntlet (Global Product Curveballs)<a class="anchor" href="#4-the-gauntlet-global-product-curveballs">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-collaborative-editor-what-happens-when-10000-viewers-open-one-viral-google-doc" data-srs-card="17-hld-product-cases.html#question-1-collaborative-editor-what-happens-when-10000-viewers-open-one-viral-google-doc"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Collaborative Editor — What Happens When 10,000 Viewers Open One Viral Google Doc?</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Atlassian):</strong> <em>Your sticky Collaboration Server handles 50 active editors smoothly, until a CEO tweets a public doc link and 50,000 read-only viewers open it simultaneously.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Decouple Writers from Read-Only Viewers!</strong> Keep only the active <strong>Editors</strong> (~50 people) connected to the authoritative stateful Collaboration Server.</li><li>Fan out read-only document snapshots + batched 1-second update streams through a <strong>stateless Read-Only Fan-Out Tree / CDN / Edge SSE tier</strong> (and disable live cursor broadcasts once viewers &gt; 100!).</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('17-hld-product-cases.html#question-1-collaborative-editor-what-happens-when-10000-viewers-open-one-viral-google-doc', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('17-hld-product-cases.html#question-1-collaborative-editor-what-happens-when-10000-viewers-open-one-viral-google-doc', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('17-hld-product-cases.html#question-1-collaborative-editor-what-happens-when-10000-viewers-open-one-viral-google-doc', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-payment-system-handling-a-hot-merchant-account-row-lock-eg-uber-starbucks" data-srs-card="17-hld-product-cases.html#question-2-payment-system-handling-a-hot-merchant-account-row-lock-eg-uber-starbucks"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Payment System — Handling a Hot Merchant Account Row Lock (e.g., Uber / Starbucks)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Stripe / Amazon):</strong> <em>Every single customer payment credits the same single <code>merchant_wallet_id = &#x27;uber&#x27;</code> row in Postgres. At 3,000 payments/sec to Uber, row-lock contention on <code>uber</code> collapses throughput to 200 TPS! Fix it.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Append-Only Ledger + Sharded Sub-Accounts!</strong></li><li>Never execute <code>UPDATE wallets SET balance = balance + $5 WHERE id = &#x27;uber&#x27;</code> on every payment!</li><li>Instead: (1) Insert an immutable <code>ledger_entry</code> row (pure append — <strong>zero row-lock contention</strong>!), AND (2) if real-time balance checks are required, shard hot merchant accounts into <strong><code>K=32</code> sub-wallets (<code>uber#0 .. uber#31</code>)</strong>, randomly crediting one sub-wallet per payment (32× write concurrency!) and summing/sweeping them periodically during settlement!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('17-hld-product-cases.html#question-2-payment-system-handling-a-hot-merchant-account-row-lock-eg-uber-starbucks', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('17-hld-product-cases.html#question-2-payment-system-handling-a-hot-merchant-account-row-lock-eg-uber-starbucks', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('17-hld-product-cases.html#question-2-payment-system-handling-a-hot-merchant-account-row-lock-eg-uber-starbucks', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-chat-system-end-to-end-encryption-e2ee-impacts-on-architecture" data-srs-card="17-hld-product-cases.html#question-3-chat-system-end-to-end-encryption-e2ee-impacts-on-architecture"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Chat System — End-to-End Encryption (E2EE) Impacts on Architecture</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Meta / WhatsApp):</strong> <em>Product enables Signal-protocol End-to-End Encryption. Which parts of our Chat architecture break or change?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Server-side full-text search &amp; spam content scanning break</strong> (server only sees opaque ciphertext → search moves <strong>client-side</strong> on local encrypted SQLite index!).</li><li><strong>Media thumbnails &amp; link previews</strong> can no longer be generated on the server → client encrypts the blob with a random AES key before uploading to S3 and sends <code>(media_url, aes_key)</code> inside the E2EE message!</li><li><strong>Group fan-out</strong> uses <strong>Sender Keys</strong> (encrypt payload once with a group symmetric key instead of encrypting <span class="math-inline">$N$</span> times per recipient!).</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('17-hld-product-cases.html#question-3-chat-system-end-to-end-encryption-e2ee-impacts-on-architecture', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('17-hld-product-cases.html#question-3-chat-system-end-to-end-encryption-e2ee-impacts-on-architecture', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('17-hld-product-cases.html#question-3-chat-system-end-to-end-encryption-e2ee-impacts-on-architecture', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-news-feed-handling-user-deletes-a-post-or-user-blocks-someone-immediately" data-srs-card="17-hld-product-cases.html#question-4-news-feed-handling-user-deletes-a-post-or-user-blocks-someone-immediately"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>News Feed — Handling &quot;User Deletes a Post&quot; or &quot;User Blocks Someone&quot; Immediately</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Meta):</strong> <em>After a user deletes an embarrassing post (or blocks a harasser), seeing it linger in cached timelines for 5 minutes is unacceptable. How do you guarantee instant removal?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Because Home Timeline caches store <strong>ONLY <code>post_id</code>s</strong> (not full post bodies!), during <strong>Feed Hydration</strong>, any deleted <code>post_id</code> returns <code>NOT_FOUND</code> from the Post Cache/DB and is <strong>filtered out instantaneously</strong> — zero need to hunt and delete <code>post_id</code> from 10M followers&#x27; Redis lists!</li><li>For <strong>Blocks/Mutes</strong>, fetch the viewer&#x27;s tiny <code>blocked_user_ids</code> set (cached in Redis) during feed assembly and filter out posts from blocked authors on read!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('17-hld-product-cases.html#question-4-news-feed-handling-user-deletes-a-post-or-user-blocks-someone-immediately', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('17-hld-product-cases.html#question-4-news-feed-handling-user-deletes-a-post-or-user-blocks-someone-immediately', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('17-hld-product-cases.html#question-4-news-feed-handling-user-deletes-a-post-or-user-blocks-someone-immediately', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-uber-dispatch-the-airport-staging-lot-hot-h3-cell-contention" data-srs-card="17-hld-product-cases.html#question-5-uber-dispatch-the-airport-staging-lot-hot-h3-cell-contention"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Uber Dispatch — The Airport Staging Lot &amp; Hot H3 Cell Contention</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Uber / Lyft):</strong> <em>500 drivers wait inside the exact same H3 cell at JFK Airport, while 200 riders land simultaneously from a flight. Standard proximity matching breaks fairness (drivers closest to the exit always win) and hammers one H3 cell. Fix it.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Geofenced Virtual FIFO Queue!</strong> Detect when a driver enters the airport staging polygon (<code>ST_Contains</code> / precomputed airport H3 cell set) and switch them from <strong>Spatial Proximity Mode</strong> to a <strong>Redis FIFO Queue (<code>RPUSH airport:JFK:queue driver_id</code>)</strong> with heartbeat eviction if they leave the geofence!</li><li>Dispatch pops drivers strictly in FIFO order (fairness guaranteed!), while pre-assigning incoming riders <strong>Rematch</strong> (drivers dropping off at Departures get priority match at Arrivals to eliminate deadhead miles!).</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('17-hld-product-cases.html#question-5-uber-dispatch-the-airport-staging-lot-hot-h3-cell-contention', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('17-hld-product-cases.html#question-5-uber-dispatch-the-airport-staging-lot-hot-h3-cell-contention', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('17-hld-product-cases.html#question-5-uber-dispatch-the-airport-staging-lot-hot-h3-cell-contention', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-17-quick-reference-checklist">Chapter 17 Quick-Reference Checklist<a class="anchor" href="#chapter-17-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Can I contrast <strong>OT vs. CRDT</strong> cleanly and explain sticky doc routing + snapshot compaction?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Chat HLD, do I assign server-side per-conversation <code>seq_id</code>s, bucket Cassandra partitions by month, separate small groups from 50K mega-channels, and use lazy presence?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Social Feed HLD, do I use <strong>Hybrid Fan-Out</strong> (Push normal, Pull celebrity) storing ONLY <code>post_id</code>s in timelines?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Payments HLD, do I NEVER hold a DB transaction open during external PSP HTTP calls, enforce end-to-end idempotency, shard hot merchant accounts, and run T+1 reconciliation?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Video HLD, do I use Direct Multipart S3 Uploads, GOP-chunk parallel transcoding, ABR HLS/DASH, and Push/Pull CDN economics?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>In Uber/Proximity HLD, can I contrast Geohash vs. QuadTree vs. H3, justify in-memory spatial indexing for 1.25M writes/sec, explain 2-stage H3→Road ETA matching, and prevent double-dispatch with atomic TTL offer locks?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Collab Doc &amp; Global Chat:</strong> Docs = <strong>CRDT (Yjs) vs OT</strong> + sticky <code>doc_id</code> routing + S3 snapshots + separate read-only viewer fan-out; Chat = server monotonic <code>seq_id</code>, Cassandra <code>(conv_id, month_bucket)</code>, lazy presence.</li><li><strong>Social Feed:</strong> <strong>Hybrid Fan-Out</strong> (Push for &lt;10K followers, Pull-merge for celebrities) storing <strong>ONLY <code>post_id</code>s</strong> in Redis timelines (instant deletes on hydration!).</li><li><strong>Payments &amp; Video:</strong> Payments = <strong>3-step state machine (NEVER hold DB tx across PSP HTTP!)</strong> + Idempotency Key + Sharded Hot Merchant sub-wallets + T+1 Reconciliation; Video = Presigned S3 → GOP chunk parallel transcode → ABR HLS/DASH CDN.</li><li><strong>Uber / Proximity Search:</strong> <code>1.25M GPS writes/s</code> live in <strong>In-Memory H3 Hexagonal Shards</strong> (6 equidistant neighbors &gt; Geohash seams / QuadTree write locks) → H3 <code>kRing</code> → Contraction-Hierarchy Road ETA → atomic Redis <code>SET NX PX 15000</code> offer lock.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="16-hld-infra-cases.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 16: Case Studies — Infra</span></a>
+        <a class="pager-card next" href="18-llm-inference.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 18: LLM Inference &amp; Economics</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#case-study-5-real-time-collaborative-document-editor-google-docs-atlassian-confluence">Case Study 5: Real-Time Collaborative Document Editor (Google Docs / Atlassian Confluence)</a><a class="lvl-3" href="#1-scope-core-technical-choice">1. Scope &amp; Core Technical Choice</a><a class="lvl-3" href="#2-the-1-senior-decision-ot-vs-crdt">2. The #1 Senior Decision: OT vs. CRDT</a><a class="lvl-3" href="#3-api-contract-storage-schemas">3. API Contract &amp; Storage Schemas</a><a class="lvl-3" href="#4-high-level-architecture-sticky-document-collaboration-gateway">4. High-Level Architecture (Sticky Document Collaboration Gateway)</a><a class="lvl-3" href="#4-senior-deep-dives">4. Senior Deep Dives</a><a class="lvl-2" href="#case-study-6-global-real-time-chat-system-whatsapp-slack-500m-dau">Case Study 6: Global Real-Time Chat System (WhatsApp / Slack — 500M DAU)</a><a class="lvl-3" href="#1-scope-scale-math">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-api-contract-cassandra-message-schema">2. API Contract &amp; Cassandra Message Schema</a><a class="lvl-3" href="#3-high-level-architecture">3. High-Level Architecture</a><a class="lvl-3" href="#4-senior-deep-dives-1">4. Senior Deep Dives</a><a class="lvl-2" href="#case-study-7-high-scale-social-timeline-home-feed-x-instagram-linkedin">Case Study 7: High-Scale Social Timeline / Home Feed (X / Instagram / LinkedIn)</a><a class="lvl-3" href="#1-scope-scale-math-1">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-api-contract-timeline-data-model">2. API Contract &amp; Timeline Data Model</a><a class="lvl-3" href="#3-the-signature-senior-architecture-hybrid-fan-out">3. The Signature Senior Architecture: Hybrid Fan-Out!</a><a class="lvl-3" href="#3-senior-deep-dives">3. Senior Deep Dives</a><a class="lvl-2" href="#case-study-8-global-double-entry-payment-ledger-system-stripe-google-pay">Case Study 8: Global Double-Entry Payment &amp; Ledger System (Stripe / Google Pay)</a><a class="lvl-3" href="#1-scope-non-negotiable-invariants">1. Scope &amp; Non-Negotiable Invariants</a><a class="lvl-3" href="#2-api-contract-strict-acid-double-entry-ddl-postgresql">2. API Contract &amp; Strict ACID Double-Entry DDL (PostgreSQL)</a><a class="lvl-3" href="#3-high-level-architecture-1">3. High-Level Architecture</a><a class="lvl-3" href="#4-senior-deep-dives-2">4. Senior Deep Dives</a><a class="lvl-2" href="#case-study-9-global-video-streaming-adaptive-bitrate-platform-youtube-netflix">Case Study 9: Global Video Streaming &amp; Adaptive Bitrate Platform (YouTube / Netflix)</a><a class="lvl-3" href="#1-scope-scale-math-2">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-api-contract-video-transcode-metadata-schema">2. API Contract &amp; Video / Transcode Metadata Schema</a><a class="lvl-3" href="#3-high-level-architecture-direct-upload-async-dag-transcode-edge-hlsdash">3. High-Level Architecture (Direct Upload → Async DAG Transcode → Edge HLS/DASH)</a><a class="lvl-3" href="#3-senior-deep-dives-1">3. Senior Deep Dives</a><a class="lvl-2" href="#case-study-10-uber-proximity-search-real-time-dispatch-geohash-vs-quadtree-vs-h3">Case Study 10: Uber / Proximity Search &amp; Real-Time Dispatch (Geohash vs. QuadTree vs. H3)</a><a class="lvl-3" href="#1-scope-scale-math-3">1. Scope &amp; Scale Math</a><a class="lvl-3" href="#2-the-1-senior-spatial-decision-geohash-vs-quadtree-vs-uber-h3">2. The #1 Senior Spatial Decision: Geohash vs. QuadTree vs. Uber H3</a><a class="lvl-3" href="#3-api-contract-data-models-in-memory-h3-durable-postgres-trips">3. API Contract &amp; Data Models (In-Memory H3 + Durable Postgres Trips)</a><a class="lvl-3" href="#4-high-level-architecture">4. High-Level Architecture</a><a class="lvl-3" href="#5-senior-deep-dives">5. Senior Deep Dives</a><a class="lvl-2" href="#4-the-gauntlet-global-product-curveballs">4. The Gauntlet (Global Product Curveballs)</a><a class="lvl-3" href="#question-1-collaborative-editor-what-happens-when-10000-viewers-open-one-viral-google-doc">Question 1: Collaborative Editor — What Happens When 10,000 Viewers Open One Viral Google Doc?</a><a class="lvl-3" href="#question-2-payment-system-handling-a-hot-merchant-account-row-lock-eg-uber-starbucks">Question 2: Payment System — Handling a Hot Merchant Account Row Lock (e.g., Uber / Starbucks)</a><a class="lvl-3" href="#question-3-chat-system-end-to-end-encryption-e2ee-impacts-on-architecture">Question 3: Chat System — End-to-End Encryption (E2EE) Impacts on Architecture</a><a class="lvl-3" href="#question-4-news-feed-handling-user-deletes-a-post-or-user-blocks-someone-immediately">Question 4: News Feed — Handling &quot;User Deletes a Post&quot; or &quot;User Blocks Someone&quot; Immediately</a><a class="lvl-3" href="#question-5-uber-dispatch-the-airport-staging-lot-hot-h3-cell-contention">Question 5: Uber Dispatch — The Airport Staging Lot &amp; Hot H3 Cell Contention</a><a class="lvl-3" href="#chapter-17-quick-reference-checklist">Chapter 17 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

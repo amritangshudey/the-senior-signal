@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Senior Signal — First-Principles Systems, Algorithms &amp; Architecture</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">L5</span>
+      <span>The Senior Signal</span>
+      <span class="brand-sub">Tier-1 Engineering Interview Manual</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <main class="home-shell">
+    <section class="home-hero">
+      <div class="hero-left">
+        <div class="hero-kicker">◆ 2026 Edition • Senior / Staff Bar</div>
+        <h1 class="hero-title">The <em>Senior</em> Signal</h1>
+        <p class="hero-subtitle">
+          First-principles systems, algorithms, architecture, and AI engineering — written for engineers targeting
+          <strong>Google L5, Microsoft L63/64, Atlassian P40/50, Meta E5, and Amazon SDE III</strong>.
+          No LeetCode fluff. Built with interactive labs, real production code, and Think-First interview gauntlets.
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" id="resume-reading-btn" href="00-prologue.html">Start Reading Prologue →</a>
+          <button class="btn" type="button" onclick="openPlannerModal()">📅 2027→2028 Calendar &amp; Backlog</button>
+          <a class="btn" href="01-os-concurrency.html">Jump to Systems (Ch 1)</a>
+          <a class="btn" href="llms.txt">🤖 llms.txt</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="mastery-card">
+          <div class="mastery-top">
+            <span class="mastery-label">Your Study Mastery</span>
+            <span class="mastery-pct" id="home-mastery-pct">0%</span>
+          </div>
+          <div class="mastery-bar-track">
+            <div class="mastery-bar-fill" id="home-mastery-bar"></div>
+          </div>
+          <div style="font-size:.82rem;color:var(--text-secondary);margin-bottom:14px;">
+            Completed <strong id="home-mastery-count">0 / 29</strong> live chapters. Mark chapters complete as you master their gauntlets.
+          </div>
+          <div class="hero-stats-grid">
+            <div class="stat-box"><div class="stat-num">29</div><div class="stat-lbl">Live Chapters</div></div>
+            <div class="stat-box"><div class="stat-num">85k+</div><div class="stat-lbl">Words Written</div></div>
+            <div class="stat-box"><div class="stat-num">15</div><div class="stat-lbl">Interactive Labs</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="plan-banner" id="home-plan-banner" onclick="openPlannerModal()" role="button" tabindex="0">
+      <div class="plan-banner-left">
+        <span class="plan-banner-icon">🔔</span>
+        <div>
+          <div class="plan-banner-title" id="home-plan-title">Loading your 2027 → Jan 1, 2028 Master Schedule…</div>
+          <div class="plan-banner-sub" id="home-plan-sub">Track monthly milestones, research/publication deadlines, and unfinished backlog items.</div>
+        </div>
+      </div>
+      <div class="plan-banner-right">
+        <span class="plan-banner-pill" id="home-plan-pill">Open Calendar →</span>
+      </div>
+    </section>
+
+    <section class="review-deck" id="weak-cards-deck">
+      <div class="review-deck-head">
+        <div>
+          <div class="part-kicker">◆ Spaced-Repetition Active Recall</div>
+          <h2 class="review-deck-title">Due for Review — Weak-Cards Deck</h2>
+        </div>
+        <div class="review-deck-stats" id="srs-deck-stats"></div>
+      </div>
+      <div class="review-deck-controls">
+        <div class="loop-chips">
+          <button class="loop-chip active" type="button" data-srs-filter="due" onclick="setSrsDeckFilter('due', this)">Due &amp; Weak</button>
+          <button class="loop-chip" type="button" data-srs-filter="again" onclick="setSrsDeckFilter('again', this)">🔴 Again</button>
+          <button class="loop-chip" type="button" data-srs-filter="hard" onclick="setSrsDeckFilter('hard', this)">🟡 Hard</button>
+          <button class="loop-chip" type="button" data-srs-filter="all" onclick="setSrsDeckFilter('all', this)">All Rated</button>
+        </div>
+        <button class="btn" id="srs-reset-btn" type="button" onclick="resetAllSrsRatings()" style="display:none;font-size:.78rem;">Reset SRS</button>
+      </div>
+      <div class="review-deck-list" id="weak-cards-list"></div>
+    </section>
+
+    <div class="loop-section">
+      <div class="loop-title">Highlight Priority Chapters By Target Company Loop</div>
+      <div class="loop-chips">
+        <button class="loop-chip active" type="button" onclick="filterCompanyLoop('all', this)">All Loops</button>
+        <button class="loop-chip" type="button" onclick="filterCompanyLoop('google', this)">Google L5</button>
+        <button class="loop-chip" type="button" onclick="filterCompanyLoop('microsoft', this)">Microsoft L63/64</button>
+        <button class="loop-chip" type="button" onclick="filterCompanyLoop('atlassian', this)">Atlassian P40/50</button>
+        <button class="loop-chip" type="button" onclick="filterCompanyLoop('meta', this)">Meta E5</button>
+        <button class="loop-chip" type="button" onclick="filterCompanyLoop('amazon', this)">Amazon L6</button>
+      </div>
+    </div>
+
+    <div class="bento-grid">
+      <section class="part-card"><div class="part-card-head"><div><div class="part-kicker">Front Matter</div><h2>Orientation &amp; Scoring Engine</h2></div><span class="part-status live">1/1 Live</span></div><p class="part-desc">Decode how Google HC, Microsoft AA, Atlassian Values/Craft, Meta E5, and Amazon Bar Raisers actually grade Senior candidates.</p><div class="chapter-list"><a class="chapter-row" href="00-prologue.html" data-companies="google,microsoft,atlassian,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Prologue: The Senior Bar &amp; Rubrics</span></span><span class="ch-row-meta"><span>8m</span></span></a></div></section><section class="part-card featured"><div class="part-card-head"><div><div class="part-kicker">Part I</div><h2>CS &amp; Systems Fundamentals</h2></div><span class="part-status live">4/4 Live</span></div><p class="part-desc">First-principles mechanics from the Linux kernel, CPU cache lines, and TCP sockets to B+ Trees, MVCC isolation, Raft consensus, and fencing tokens.</p><div class="chapter-list"><a class="chapter-row" href="01-os-concurrency.html" data-companies="google,microsoft,atlassian,meta"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 1: OS, Concurrency &amp; Memory</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>21m</span></span></a><a class="chapter-row" href="02-networking.html" data-companies="google,microsoft,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 2: Networking &amp; Load Balancing</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>19m</span></span></a><a class="chapter-row" href="03-databases.html" data-companies="google,microsoft,atlassian,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 3: Database &amp; Storage Internals</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>18m</span></span></a><a class="chapter-row" href="04-distributed-systems.html" data-companies="google,microsoft,atlassian,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 4: Distributed Systems Primitives</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>19m</span></span></a></div></section><section class="part-card"><div class="part-card-head"><div><div class="part-kicker">Part II</div><h2>DSA: Pattern Mastery &amp; Practical Craft</h2></div><span class="part-status live">6/6 Live</span></div><p class="part-desc">Invariant-driven problem solving, amortized &amp; hardware bounds, plus Atlassian/Stripe practical coding and 2026 PR code-review debugging.</p><div class="chapter-list"><a class="chapter-row" href="05-complexity-cache.html" data-companies="google,meta"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 5: Complexity, Amortized &amp; Cache</span></span><span class="ch-row-meta"><span>15m</span></span></a><a class="chapter-row" href="06-linear-window-monotonic.html" data-companies="google,meta,amazon,microsoft"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 6: Linear, Window &amp; Monotonic</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>21m</span></span></a><a class="chapter-row" href="07-trees-tries-heaps.html" data-companies="google,meta,microsoft,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 7: Trees, Tries &amp; Heaps</span></span><span class="ch-row-meta"><span>16m</span></span></a><a class="chapter-row" href="08-graphs-at-scale.html" data-companies="google,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 8: Graphs at Scale</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>16m</span></span></a><a class="chapter-row" href="09-dp-and-greedy.html" data-companies="google,microsoft"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 9: DP &amp; Greedy Proofs</span></span><span class="ch-row-meta"><span>17m</span></span></a><a class="chapter-row" href="10-practical-coding-pr-review.html" data-companies="atlassian,microsoft,google,meta"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 10: Practical Coding &amp; PR Review</span></span><span class="ch-row-meta"><span>14m</span></span></a></div></section><section class="part-card"><div class="part-card-head"><div><div class="part-kicker">Part III</div><h2>Low-Level Design &amp; Machine Coding</h2></div><span class="part-status live">3/3 Live</span></div><p class="part-desc">Pragmatic SOLID, thread-safe extensible APIs, testability, and Senior worked blueprints — including an Agent Tool-Gateway SDK.</p><div class="chapter-list"><a class="chapter-row" href="11-solid-patterns.html" data-companies="atlassian,microsoft,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 11: Pragmatic SOLID &amp; Patterns</span></span><span class="ch-row-meta"><span>12m</span></span></a><a class="chapter-row" href="12-concurrency-apis.html" data-companies="atlassian,microsoft,google"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span></span><span class="ch-row-meta"><span>13m</span></span></a><a class="chapter-row" href="13-lld-blueprints.html" data-companies="atlassian,microsoft,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 13: Worked Senior LLD Blueprints</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>18m</span></span></a></div></section><section class="part-card"><div class="part-card-head"><div><div class="part-kicker">Part IV</div><h2>High-Level System Design</h2></div><span class="part-status live">4/4 Live</span></div><p class="part-desc">The 45-minute L5 driving framework, back-of-the-envelope scale math, core distributed building blocks, and end-to-end global architectures.</p><div class="chapter-list"><a class="chapter-row" href="14-hld-framework.html" data-companies="google,meta,amazon,microsoft,atlassian"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 14: The 45-Min L5 Framework</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>11m</span></span></a><a class="chapter-row" href="15-hld-building-blocks.html" data-companies="google,meta,amazon,atlassian"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 15: Core Building Blocks</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>13m</span></span></a><a class="chapter-row" href="16-hld-infra-cases.html" data-companies="google,microsoft,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 16: Case Studies — Infra</span></span><span class="ch-row-meta"><span>21m</span></span></a><a class="chapter-row" href="17-hld-product-cases.html" data-companies="meta,atlassian,google,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 17: Case Studies — Products</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>21m</span></span></a></div></section><section class="part-card"><div class="part-card-head"><div><div class="part-kicker">Part V</div><h2>AI Systems, LLMs &amp; Agentic Architecture</h2></div><span class="part-status live">4/4 Live</span></div><p class="part-desc">2026 mandatory pillar: KV-cache &amp; inference economics, Hybrid ACL-aware RAG, durable MCP agents &amp; sandboxing, prompt-injection security, and evals.</p><div class="chapter-list"><a class="chapter-row" href="18-llm-inference.html" data-companies="google,microsoft,meta"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 18: LLM Inference &amp; Economics</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>12m</span></span></a><a class="chapter-row" href="19-production-rag.html" data-companies="google,microsoft,atlassian"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 19: Production RAG &amp; Hybrid Search</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>11m</span></span></a><a class="chapter-row" href="20-agentic-systems.html" data-companies="google,microsoft,atlassian,meta"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 20: Agentic Systems &amp; Sandboxing</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>12m</span></span></a><a class="chapter-row" href="21-ai-guardrails-evals.html" data-companies="google,microsoft,atlassian,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 21: Guardrails, Evals &amp; AI HLD</span></span><span class="ch-row-meta"><span>11m</span></span></a></div></section><section class="part-card"><div class="part-card-head"><div><div class="part-kicker">Part VI</div><h2>Senior Tie-Breakers &amp; Appendices</h2></div><span class="part-status live">7/7 Live</span></div><p class="part-desc">Observability &amp; incident triage, Security/AuthZ (OAuth2, OIDC, Google Zanzibar), L5 leadership stories, scale cheat sheets, and the 12-week battle plan.</p><div class="chapter-list"><a class="chapter-row" href="22-observability-triage.html" data-companies="google,microsoft,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 22: Observability &amp; Incident Triage</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>12m</span></span></a><a class="chapter-row" href="23-security-authz.html" data-companies="google,atlassian,microsoft"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 23: Security, AuthZ &amp; Zanzibar</span></span><span class="ch-row-meta"><span>10m</span></span></a><a class="chapter-row" href="24-behavioral-leadership.html" data-companies="google,microsoft,atlassian,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Ch 24: Senior Behavioral &amp; Leadership</span></span><span class="ch-row-meta"><span>10m</span></span></a><a class="chapter-row" href="appendix-a-math.html" data-companies="google,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Appendix A: Scale &amp; LLM Math Sheet</span></span><span class="ch-row-meta"><span>5m</span></span></a><a class="chapter-row" href="appendix-b-patterns.html" data-companies="google,meta"><span class="ch-row-left"><span class="ch-check">✓</span><span>Appendix B: Algorithm Pattern Selector</span></span><span class="ch-row-meta"><span>5m</span></span></a><a class="chapter-row" href="appendix-c-plan.html" data-companies="google,microsoft,atlassian,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Appendix C: 12-Week Battle Plan</span></span><span class="ch-row-meta"><span>4m</span></span></a><a class="chapter-row" href="appendix-d-1yr-master-plan.html" data-companies="google,microsoft,atlassian,meta,amazon"><span class="ch-row-left"><span class="ch-check">✓</span><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span></span><span class="ch-row-meta"><span class="sim-dot">⚡ Lab</span><span>18m</span></span></a></div></section>
+    </div>
+  </main>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

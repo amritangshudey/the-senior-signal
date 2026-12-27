@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 8: Graphs at Scale — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part II</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link active" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">08</div>
+        <div class="chapter-kicker">◆ Part II • DSA: Pattern Mastery &amp; Practical Craft</div>
+        <h1>Chapter 8: Graphs at Scale</h1>
+        <p class="chapter-epigraph"><em>&quot;The hardest part of a Tier-1 graph interview is rarely writing BFS or Dijkstra. It is realizing that a currency conversion problem, a build system, a word transformation, or a game with &#x27;K teleport passes&#x27; is secretly a shortest-path problem on an implicit state-space graph.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~16 min read</span>
+          <span>•</span>
+          <span>3,304 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Meta E5</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> During a Google Maps / Uber routing round, a candidate applied vanilla Dijkstra to &#x27;cheapest flight with at most K stops&#x27; and failed a 4-node test case — because a slightly pricier route with fewer stops was prematurely pruned. Senior graph mastery is <strong>modeling constraints as State-Space Graphs <code>(node, budget)</code></strong>.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<p>Google and Meta <strong>love</strong> graph problems for L5/E5 loops because they test abstraction, state modeling, edge-case discipline (cycles, disconnected components, self-loops, duplicate edges), and picking the exact right algorithm for the graph&#x27;s properties.</p>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Topic</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Algorithm Selection</strong></td><td style="text-align:left">Uses BFS/DFS for everything, or reaches for Dijkstra on unweighted graphs.</td><td style="text-align:left">Selects precisely from the <strong>Shortest Path Matrix</strong> (BFS vs. 0-1 BFS vs. Bidirectional BFS vs. Dijkstra vs. Bellman-Ford vs. A*).</td></tr><tr><td style="text-align:left"><strong>State Modeling</strong></td><td style="text-align:left">Treats only physical locations/IDs as graph nodes.</td><td style="text-align:left">Models compound constraints as <strong>State-Space Graphs</strong> <code>(node, remaining_fuel)</code> or <code>(row, col, keys_bitmask)</code> seamlessly!</td></tr><tr><td style="text-align:left"><strong>Cycle &amp; Dependency Logic</strong></td><td style="text-align:left">Gets confused between directed and undirected cycle detection.</td><td style="text-align:left">Uses <strong>Kahn&#x27;s BFS Topological Sort</strong> (counts processed nodes to detect cycles + naturally exposes parallel execution levels!) or <strong>3-Color DFS (White/Gray/Black)</strong>.</td></tr><tr><td style="text-align:left"><strong>Dynamic Connectivity &amp; SPOFs</strong></td><td style="text-align:left">Re-runs DFS from scratch after every added edge (<span class="math-inline">$O(E \cdot V)$</span>).</td><td style="text-align:left">Reaches immediately for <strong>Union-Find (Path Compression + Union by Rank)</strong> for <span class="math-inline">$O(\alpha(N))$</span> dynamic connectivity and <strong>Tarjan&#x27;s Algorithm</strong> for critical bridges / single points of failure.</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models<a class="anchor" href="#2-core-mechanics-mental-models">#</a></h2>
+<h3 id="21-the-master-graph-algorithm-selector">2.1 The Master Graph Algorithm Selector<a class="anchor" href="#21-the-master-graph-algorithm-selector">#</a></h3>
+<div class="widget-mount" data-widget="pathfinding-grid"></div>
+<div class="diagram-card"><div class="diagram-toolbar"><span class="diagram-badge">◆ Architecture Diagram</span><button class="diagram-zoom-btn" type="button" onclick="openDiagramLightbox(this)">⤢ Expand &amp; Zoom</button></div><div class="mermaid" data-mermaid-src="flowchart TD
+    G[&quot;Graph Problem&quot;] --&gt; Q1{&quot;Shortest Path?&quot;}
+    Q1 -- &quot;Unweighted (cost = 1)&quot; --&gt; BFS[&quot;Standard / Multi-Source BFS&lt;br/&gt;(or Bidirectional BFS if start &amp; end known!)&quot;]
+    Q1 -- &quot;Weights in {0, 1}&quot; --&gt; Z1[&quot;0-1 BFS (Deque)&lt;br/&gt;Push 0-cost to front, 1-cost to back — O(V+E)!&quot;]
+    Q1 -- &quot;Non-negative weights&quot; --&gt; DIJ[&quot;Dijkstra (Min-Heap)&lt;br/&gt;O((V + E) log V)&quot;]
+    Q1 -- &quot;Negative weights OR&lt;br/&gt;At most K stops&quot; --&gt; BF[&quot;Bellman-Ford&lt;br/&gt;O(K · E) or O(V · E)&quot;]
+    Q1 -- &quot;All-pairs (small V ≤ 500)&quot; --&gt; FW[&quot;Floyd-Warshall&lt;br/&gt;O(V³)&quot;]
+
+    G --&gt; Q2{&quot;Ordering / Dependencies?&quot;}
+    Q2 -- &quot;DAG Ordering + Cycle Check&quot; --&gt; TOPO[&quot;Kahn&#x27;s BFS Topological Sort&lt;br/&gt;O(V + E)&quot;]
+
+    G --&gt; Q3{&quot;Connectivity / Components?&quot;}
+    Q3 -- &quot;Dynamic edge additions / MST&quot; --&gt; DSU[&quot;Union-Find (DSU) / Kruskal&lt;br/&gt;O(E · α(V))&quot;]
+    Q3 -- &quot;Single Points of Failure /&lt;br/&gt;Directed Cycles (SCC)&quot; --&gt; TAR[&quot;Tarjan&#x27;s Algorithm&lt;br/&gt;Bridges &amp; SCCs — O(V + E)&quot;]">flowchart TD
+    G[&quot;Graph Problem&quot;] --&gt; Q1{&quot;Shortest Path?&quot;}
+    Q1 -- &quot;Unweighted (cost = 1)&quot; --&gt; BFS[&quot;Standard / Multi-Source BFS&lt;br/&gt;(or Bidirectional BFS if start &amp; end known!)&quot;]
+    Q1 -- &quot;Weights in {0, 1}&quot; --&gt; Z1[&quot;0-1 BFS (Deque)&lt;br/&gt;Push 0-cost to front, 1-cost to back — O(V+E)!&quot;]
+    Q1 -- &quot;Non-negative weights&quot; --&gt; DIJ[&quot;Dijkstra (Min-Heap)&lt;br/&gt;O((V + E) log V)&quot;]
+    Q1 -- &quot;Negative weights OR&lt;br/&gt;At most K stops&quot; --&gt; BF[&quot;Bellman-Ford&lt;br/&gt;O(K · E) or O(V · E)&quot;]
+    Q1 -- &quot;All-pairs (small V ≤ 500)&quot; --&gt; FW[&quot;Floyd-Warshall&lt;br/&gt;O(V³)&quot;]
+
+    G --&gt; Q2{&quot;Ordering / Dependencies?&quot;}
+    Q2 -- &quot;DAG Ordering + Cycle Check&quot; --&gt; TOPO[&quot;Kahn&#x27;s BFS Topological Sort&lt;br/&gt;O(V + E)&quot;]
+
+    G --&gt; Q3{&quot;Connectivity / Components?&quot;}
+    Q3 -- &quot;Dynamic edge additions / MST&quot; --&gt; DSU[&quot;Union-Find (DSU) / Kruskal&lt;br/&gt;O(E · α(V))&quot;]
+    Q3 -- &quot;Single Points of Failure /&lt;br/&gt;Directed Cycles (SCC)&quot; --&gt; TAR[&quot;Tarjan&#x27;s Algorithm&lt;br/&gt;Bridges &amp; SCCs — O(V + E)&quot;]</div></div>
+<hr />
+<h3 id="22-the-5-essential-graph-mechanics-with-subtle-bugs-eliminated">2.2 The 5 Essential Graph Mechanics (With Subtle Bugs Eliminated)<a class="anchor" href="#22-the-5-essential-graph-mechanics-with-subtle-bugs-eliminated">#</a></h3>
+<h4 id="1-bfs-mark-visited-on-enqueue-not-on-dequeue">1. BFS — Mark <code>visited</code> On ENQUEUE, Not On Dequeue!<a class="anchor" href="#1-bfs-mark-visited-on-enqueue-not-on-dequeue">#</a></h4>
+<p>If you mark <code>visited</code> when <em>popping</em> from the queue instead of when <em>pushing</em>, the same node can be pushed hundreds of times by different neighbors on the same level — causing <strong><span class="math-inline">$O(2^V)$</span> memory/time explosion</strong> on dense grids!</p>
+<ul><li><strong>Multi-Source BFS:</strong> Need shortest distance from <em>any</em> gate/hospital/rotten-orange to every cell? Push <strong>all sources</strong> into the queue at <code>dist = 0</code> simultaneously — single <span class="math-inline">$O(V + E)$</span> pass instead of <span class="math-inline">$K$</span> separate BFS runs!</li><li><strong>Bidirectional BFS:</strong> When both <code>start</code> and <code>target</code> are known (e.g., Word Ladder, Social Network 6-Degrees), alternate expanding the <strong>smaller frontier</strong> from both ends. Cuts explored nodes from <span class="math-inline">$b^d$</span> down to <strong><span class="math-inline">$2 \cdot b^{d/2}$</span></strong> (e.g., from <span class="math-inline">$10^6$</span> to <span class="math-inline">$2{,}000$</span>!).</li></ul>
+<h4 id="2-dijkstras-algorithm-the-lazy-stale-entry-pattern">2. Dijkstra&#x27;s Algorithm — The Lazy Stale-Entry Pattern<a class="anchor" href="#2-dijkstras-algorithm-the-lazy-stale-entry-pattern">#</a></h4>
+<p>Python&#x27;s <code>heapq</code> doesn&#x27;t support <code>decrease_key</code>. Instead, push <code>(new_dist, neighbor)</code> whenever you relax an edge, and <strong>skip stale entries</strong> upon popping:</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">if dist &gt; best_dist[node]:
+    continue  # Already settled with a strictly shorter path!</code></pre></div>
+<ul><li><strong>Why Dijkstra BREAKS on Negative Weights:</strong> Dijkstra assumes that once a node is popped as the minimum-distance frontier, no future path through other unvisited nodes can shorten it. A negative edge downstream violates that monotonicity!</li></ul>
+<h4 id="3-directed-cycle-detection-why-a-single-visited-set-fails">3. Directed Cycle Detection — Why a Single <code>visited</code> Set Fails!<a class="anchor" href="#3-directed-cycle-detection-why-a-single-visited-set-fails">#</a></h4>
+<p>In an <strong>undirected</strong> graph, seeing a visited neighbor (other than <code>parent</code>) proves a cycle. In a <strong>directed</strong> graph (<code>A → B</code>, <code>A → C</code>, <code>B → C</code>), <code>C</code> is visited twice via a diamond — <strong>NO cycle!</strong></p>
+<ul><li><strong>Fix (3-Color DFS):</strong><ul><li><code>0 = UNVISITED</code> (White)</li><li><code>1 = IN_CURRENT_STACK</code> (Gray) → hitting a Gray node is a <strong>Back Edge = CYCLE!</strong></li><li><code>2 = FULLY_EXPLORED</code> (Black) → safe cross/forward edge, skip immediately!</li></ul></li></ul>
+<h4 id="4-kahns-topological-sort-why-seniors-prefer-it-over-dfs">4. Kahn&#x27;s Topological Sort (Why Seniors Prefer It Over DFS)<a class="anchor" href="#4-kahns-topological-sort-why-seniors-prefer-it-over-dfs">#</a></h4>
+<p>Compute <code>in_degree[v]</code> for all nodes, enqueue all nodes with <code>in_degree == 0</code>, and repeatedly pop <code>u</code>, decrementing <code>in_degree[v]</code> for each neighbor <code>v</code> (enqueuing <code>v</code> when it hits <code>0</code>).</p>
+<ul><li><strong>Two Bonus Superpowers:</strong><ol><li>If <code>len(order) &lt; V</code>, the graph <strong>contains a cycle</strong>!</li><li>Processing level-by-level tells you the <strong>minimum parallel execution time</strong> (critical path depth for CI/CD build systems or DAG schedulers!).</li></ol></li></ul>
+<h4 id="5-disjoint-set-union-union-find-production-template">5. Disjoint Set Union (Union-Find) — Production Template<a class="anchor" href="#5-disjoint-set-union-union-find-production-template">#</a></h4>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">class UnionFind:
+    &quot;&quot;&quot;Path Compression + Union by Size: O(α(N)) ≈ O(1) amortized per op.&quot;&quot;&quot;
+    def __init__(self, n: int) -&gt; None:
+        self.parent = list(range(n))
+        self.size = [1] * n
+        self.components = n
+
+    def find(self, x: int) -&gt; int:
+        # Iterative path halving avoids recursion stack limits on deep chains
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a: int, b: int) -&gt; bool:
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False  # Already connected (adding this edge creates a cycle!)
+        if self.size[ra] &lt; self.size[rb]:
+            ra, rb = rb, ra
+        self.parent[rb] = ra
+        self.size[ra] += self.size[rb]
+        self.components -= 1
+        return True</code></pre></div>
+<hr />
+<h2 id="3-worked-production-examples-code">3. Worked Production Examples &amp; Code<a class="anchor" href="#3-worked-production-examples-code">#</a></h2>
+<h3 id="example-1-state-space-dijkstra-shortest-path-with-at-most-k-wall-removals-fuel-refills">Example 1: State-Space Dijkstra — Shortest Path With At Most <code>K</code> Wall Removals / Fuel Refills<a class="anchor" href="#example-1-state-space-dijkstra-shortest-path-with-at-most-k-wall-removals-fuel-refills">#</a></h3>
+<p><strong>Problem (Google Classic):</strong> Given an <span class="math-inline">$M \times N$</span> grid with obstacles (<code>1</code>) and open cells (<code>0</code>), find the shortest path from <code>(0, 0)</code> to <code>(M-1, N-1)</code> where you can blast through <strong>at most <code>K</code> obstacles</strong>.</p>
+<p><strong>Mental Model:</strong> A node is NOT <code>(r, c)</code> — it is <code>(r, c, rem_k)</code>! And <strong>Senior Pruning Optimization</strong>:</p>
+<ol><li>If <code>k &gt;= (M - 1) + (N - 1) - 1</code>, the Manhattan path <code>(M-1)+(N-1)</code> is immediately reachable in <strong><span class="math-inline">$O(1)$</span></strong>!</li><li>Track <code>max_rem_k[r][c]</code> (highest remaining blasts seen at <code>(r, c)</code>). If you arrive at <code>(r, c)</code> later in BFS with <code>&lt;= max_rem_k[r][c]</code>, you are <strong>strictly worse</strong> (later step AND fewer/equal blasts left) → <strong>prune immediately!</strong></li></ol>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import deque
+
+def shortest_path_with_k_eliminations(grid: list[list[int]], k: int) -&gt; int:
+    rows, cols = len(grid), len(grid[0])
+    if rows == 1 and cols == 1:
+        return 0
+
+    # Fast-path: enough blasts to walk straight along Manhattan perimeter
+    if k &gt;= rows + cols - 2:
+        return rows + cols - 2
+
+    # max_rem[r][c] = best remaining k with which we&#x27;ve reached (r, c)
+    max_rem = [[-1] * cols for _ in range(rows)]
+    max_rem[0][0] = k
+    queue = deque([(0, 0, k, 0)])  # (r, c, remaining_k, steps)
+
+    while queue:
+        r, c, rem, steps = queue.popleft()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols:
+                nrem = rem - grid[nr][nc]
+                if nrem &lt; 0 or nrem &lt;= max_rem[nr][nc]:
+                    continue
+                if nr == rows - 1 and nc == cols - 1:
+                    return steps + 1
+                max_rem[nr][nc] = nrem
+                queue.append((nr, nc, nrem, steps + 1))
+
+    return -1</code></pre></div>
+<ul><li><strong>Complexity:</strong> <span class="math-inline">$O(M \cdot N \cdot \min(K, M + N))$</span> time and space!</li></ul>
+<hr />
+<h3 id="example-2-tarjans-bridge-finding-algorithm-finding-single-points-of-failure-in-a-network">Example 2: Tarjan&#x27;s Bridge-Finding Algorithm (Finding Single Points of Failure in a Network)<a class="anchor" href="#example-2-tarjans-bridge-finding-algorithm-finding-single-points-of-failure-in-a-network">#</a></h3>
+<p><strong>Problem (Amazon / Google Network Topology):</strong> Given an undirected network of <code>n</code> datacenters and fiber links <code>connections</code>, return all <strong>critical connections (bridges)</strong> whose removal disconnects the network.</p>
+<p><strong>Mental Model:</strong> Run DFS assigning each node a discovery timestamp <code>disc[u]</code> and <code>low[u]</code> = the <em>earliest</em> discovery timestamp reachable from <code>u</code>&#x27;s subtree using at most one back-edge. Edge <code>(u, v)</code> is a <strong>bridge</strong> iff <strong><code>low[v] &gt; disc[u]</code></strong> (meaning <code>v</code>&#x27;s entire subtree has NO alternate path back to <code>u</code> or any ancestor of <code>u</code>!).</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import defaultdict
+
+def find_critical_connections(n: int, connections: list[list[int]]) -&gt; list[list[int]]:
+    graph: dict[int, list[int]] = defaultdict(list)
+    for u, v in connections:
+        graph[u].append(v)
+        graph[v].append(u)
+
+    disc = [-1] * n
+    low = [0] * n
+    timer = 0
+    bridges: list[list[int]] = []
+
+    def dfs(u: int, parent: int) -&gt; None:
+        nonlocal timer
+        disc[u] = low[u] = timer
+        timer += 1
+
+        for v in graph[u]:
+            if v == parent:
+                continue  # Don&#x27;t immediately traverse back along the tree edge
+            if disc[v] == -1:
+                dfs(v, u)
+                low[u] = min(low[u], low[v])
+                if low[v] &gt; disc[u]:
+                    bridges.append([u, v])
+            else:
+                # Back-edge to an already-visited ancestor
+                low[u] = min(low[u], disc[v])
+
+    for i in range(n):
+        if disc[i] == -1:
+            dfs(i, -1)
+    return bridges</code></pre></div>
+<ul><li><strong>Complexity:</strong> <strong><span class="math-inline">$O(V + E)$</span></strong> time, <strong><span class="math-inline">$O(V + E)$</span></strong> space (mention: convert to iterative stack if <span class="math-inline">$V &gt; 10^4$</span> in Python!).</li></ul>
+<hr />
+<h2 id="4-the-gauntlet-tier-1-interview-questions">4. The Gauntlet (Tier-1 Interview Questions)<a class="anchor" href="#4-the-gauntlet-tier-1-interview-questions">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-alien-dictionary-inferring-order-catching-subtle-edge-cases" data-srs-card="08-graphs-at-scale.html#question-1-alien-dictionary-inferring-order-catching-subtle-edge-cases"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Alien Dictionary — Inferring Order + Catching Subtle Edge Cases</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Meta / Airbnb):</strong> <em>Given a list of words sorted lexicographically in an unknown alien alphabet, derive a valid character ordering (or return <code>&quot;&quot;</code> if inconsistent).</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li>Compare each adjacent pair <code>(w1, w2)</code>. Find the <strong>first differing index <code>i</code></strong> → add directed edge <code>w1[i] → w2[i]</code>, then <strong>break</strong>!</li><li><strong>The Classic Edge Case Trap That Sinks 50% of Candidates:</strong> What if <code>w1 = &quot;abc&quot;</code> and <code>w2 = &quot;ab&quot;</code> (no differing char, <code>w2</code> is a strict prefix of <code>w1</code>, yet <code>len(w1) &gt; len(w2)</code>)? That is <strong>impossible</strong> in any lexicographical order → immediately return <code>&quot;&quot;</code>!</li><li><strong>Second Trap:</strong> Initialize <code>in_degree[ch] = 0</code> for <strong>every unique character</strong> across <em>all</em> words (even characters with no edges!), and deduplicate parallel edges <code>(u, v)</code> so <code>in_degree[v]</code> isn&#x27;t double-counted!</li><li>Run <strong>Kahn&#x27;s Topological Sort</strong>. If <code>len(result) &lt; len(unique_chars)</code>, a cycle exists → return <code>&quot;&quot;</code>.</li><li><strong>Complexity:</strong> <span class="math-inline">$O(C)$</span> where <span class="math-inline">$C$</span> is total characters across all words.</li></ol></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import defaultdict, deque
+
+def alien_order(words: list[str]) -&gt; str:
+    adj: dict[str, set[str]] = defaultdict(set)
+    in_deg: dict[str, int] = {ch: 0 for w in words for ch in w}
+
+    for w1, w2 in zip(words, words[1:]):
+        min_len = min(len(w1), len(w2))
+        if len(w1) &gt; len(w2) and w1[:min_len] == w2[:min_len]:
+            return &quot;&quot;  # Invalid prefix ordering (e.g., &quot;abc&quot; before &quot;ab&quot;)
+        for c1, c2 in zip(w1, w2):
+            if c1 != c2:
+                if c2 not in adj[c1]:  # Deduplicate parallel edges!
+                    adj[c1].add(c2)
+                    in_deg[c2] += 1
+                break
+
+    q = deque(ch for ch, deg in in_deg.items() if deg == 0)
+    order: list[str] = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            in_deg[v] -= 1
+            if in_deg[v] == 0:
+                q.append(v)
+
+    return &quot;&quot;.join(order) if len(order) == len(in_deg) else &quot;&quot;</code></pre></div>
+<p><strong>Dry-Run Trace (<code>words = [&quot;wrt&quot;, &quot;wrf&quot;, &quot;er&quot;, &quot;ett&quot;, &quot;rftt&quot;]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Adjacent pairs -&gt; edges:
+  (&quot;wrt&quot;,&quot;wrf&quot;) -&gt; t-&gt;f | (&quot;wrf&quot;,&quot;er&quot;) -&gt; w-&gt;e | (&quot;er&quot;,&quot;ett&quot;) -&gt; r-&gt;t | (&quot;ett&quot;,&quot;rftt&quot;) -&gt; e-&gt;r
+in_deg: {w:0, e:1, r:1, t:1, f:1}
+Kahn BFS: q=[w] -&gt; pop w (e-&gt;0) -&gt; pop e (r-&gt;0) -&gt; pop r (t-&gt;0) -&gt; pop t (f-&gt;0) -&gt; pop f
+order = &quot;wertf&quot; (len 5 == 5 unique chars -&gt; valid!)</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('08-graphs-at-scale.html#question-1-alien-dictionary-inferring-order-catching-subtle-edge-cases', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('08-graphs-at-scale.html#question-1-alien-dictionary-inferring-order-catching-subtle-edge-cases', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('08-graphs-at-scale.html#question-1-alien-dictionary-inferring-order-catching-subtle-edge-cases', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-cheapest-flights-within-k-stops-why-vanilla-dijkstra-fails" data-srs-card="08-graphs-at-scale.html#question-2-cheapest-flights-within-k-stops-why-vanilla-dijkstra-fails"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Cheapest Flights Within <code>K</code> Stops (Why Vanilla Dijkstra Fails!)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Uber):</strong> <em>Given flight prices <code>(src, dst, price)</code>, find the cheapest price from <code>start</code> to <code>end</code> with <strong>at most <code>K</code> intermediate stops</strong>.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>What the Interviewer Is Probing:</strong> Recognizing why standard Dijkstra breaks when there is a secondary constraint (<code>stops &lt;= K</code>)! A slightly <em>more expensive</em> path to node <code>X</code> with <strong>fewer stops</strong> might beat a cheaper path to <code>X</code> that runs out of stops!</li><li><strong>Model L5 Walkthrough (Compare Two Clean Solutions):</strong><ul><li><strong>Option A — Bellman-Ford (K+1 iterations — Cleanest!):</strong> Copy <code>prev = dist[:]</code> at the start of each iteration (crucial! Without copying <code>prev</code>, one iteration can chain multiple hops!) and relax all edges <code>K + 1</code> times. <strong><span class="math-inline">$O(K \cdot E)$</span> time, <span class="math-inline">$O(V)$</span> space</strong>.</li><li><strong>Option B — Modified Dijkstra With <code>min_stops[node]</code> Pruning:</strong> Min-heap pops <code>(cost, node, stops)</code>. Because Dijkstra pops in strictly increasing order of <code>cost</code>, if we already visited <code>node</code> with <strong>fewer or equal <code>stops</code></strong> (and lower cost!), we can skip! Otherwise update <code>min_stops[node] = stops</code> and expand (if <code>stops &lt;= K</code>). Faster on sparse graphs with large <code>K</code>!</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def find_cheapest_price(n: int, flights: list[tuple[int, int, int]], src: int, dst: int, k: int) -&gt; int:
+    INF = float(&quot;inf&quot;)
+    dist = [INF] * n
+    dist[src] = 0
+
+    for _ in range(k + 1):  # At most K stops == at most K + 1 flight edges
+        nxt = dist[:]       # Snapshot prevents chaining &gt;1 edge in a single round!
+        updated = False
+        for u, v, price in flights:
+            if dist[u] != INF and dist[u] + price &lt; nxt[v]:
+                nxt[v] = dist[u] + price
+                updated = True
+        dist = nxt
+        if not updated:
+            break
+
+    return -1 if dist[dst] == INF else int(dist[dst])</code></pre></div>
+<p><strong>Dry-Run Trace (<code>n=4, flights=[(0,1,100),(1,2,100),(2,3,100),(0,2,500)], src=0, dst=3, k=1</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Init:    dist = [0, inf, inf, inf]
+Round 1: nxt  = [0, 100, 500, inf]   (1 flight max: 0-&gt;1=100, 0-&gt;2=500)
+Round 2: nxt  = [0, 100, 200, 600]   (2 flights max: 0-&gt;2-&gt;3 = 500+100 = 600!
+                                      Notice 0-&gt;1-&gt;2-&gt;3 would need Round 3 -&gt; rejected!)
+Result: 600 (vanilla Dijkstra visiting 2 via 0-&gt;1-&gt;2=200 would have pruned 0-&gt;2=500 and FAILED!)</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('08-graphs-at-scale.html#question-2-cheapest-flights-within-k-stops-why-vanilla-dijkstra-fails', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('08-graphs-at-scale.html#question-2-cheapest-flights-within-k-stops-why-vanilla-dijkstra-fails', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('08-graphs-at-scale.html#question-2-cheapest-flights-within-k-stops-why-vanilla-dijkstra-fails', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-accounts-merge-entity-resolution-at-scale" data-srs-card="08-graphs-at-scale.html#question-3-accounts-merge-entity-resolution-at-scale"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Accounts Merge / Entity Resolution at Scale</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Meta / Atlassian):</strong> <em>Given user accounts <code>[[name, email1, email2], ...]</code>, merge any two accounts sharing at least one email, returning each merged account with sorted unique emails.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Map each unique email to its first owner account index.</li><li>Union all accounts that share an email using <strong>Union-Find</strong> (<span class="math-inline">$O(N \cdot \alpha(N))$</span>).</li><li>Group emails by <code>uf.find(account_idx)</code> and sort each group.</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import defaultdict
+
+def accounts_merge(accounts: list[list[str]]) -&gt; list[list[str]]:
+    uf = UnionFind(len(accounts))
+    email_owner: dict[str, int] = {}
+
+    for idx, acc in enumerate(accounts):
+        for email in acc[1:]:
+            if email in email_owner:
+                uf.union(idx, email_owner[email])
+            else:
+                email_owner[email] = idx
+
+    groups: dict[int, list[str]] = defaultdict(list)
+    for email, owner_idx in email_owner.items():
+        groups[uf.find(owner_idx)].append(email)
+
+    return [[accounts[root][0], *sorted(emails)] for root, emails in groups.items()]</code></pre></div>
+<p><strong>Dry-Run Trace (<code>[[&quot;Ali&quot;,&quot;a@x&quot;,&quot;b@x&quot;], [&quot;Ali&quot;,&quot;b@x&quot;,&quot;c@x&quot;], [&quot;Bo&quot;,&quot;d@x&quot;]]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">idx=0: email_owner = {&quot;a@x&quot;:0, &quot;b@x&quot;:0}
+idx=1: &quot;b@x&quot; seen at 0 -&gt; uf.union(1, 0)! email_owner[&quot;c@x&quot;] = 1
+idx=2: email_owner[&quot;d@x&quot;] = 2
+roots: find(0)=find(1)=0 -&gt; [&quot;Ali&quot;, &quot;a@x&quot;, &quot;b@x&quot;, &quot;c@x&quot;]; find(2)=2 -&gt; [&quot;Bo&quot;, &quot;d@x&quot;]</code></pre></div></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Interviewer Curveball:</strong> <em>&quot;Now we have 500 million accounts across 100 machines — how does Union-Find scale?&quot;</em><ul><li><strong>L5 Answer:</strong> Single-machine Union-Find fails when the graph exceeds RAM. Switch to <strong>Distributed Connected Components</strong> in Spark/GraphX or Pregel (iterative <strong>Label Propagation / Hash-to-Min</strong> — each node broadcasts its minimum seen component ID to neighbors until convergence in <span class="math-inline">$O(\log D)$</span> supersteps!).</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('08-graphs-at-scale.html#question-3-accounts-merge-entity-resolution-at-scale', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('08-graphs-at-scale.html#question-3-accounts-merge-entity-resolution-at-scale', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('08-graphs-at-scale.html#question-3-accounts-merge-entity-resolution-at-scale', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-bidirectional-bfs-word-ladder-shortest-social-graph-path" data-srs-card="08-graphs-at-scale.html#question-4-bidirectional-bfs-word-ladder-shortest-social-graph-path"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Bidirectional BFS — Word Ladder / Shortest Social Graph Path</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Meta / Amazon):</strong> <em>Find the shortest transformation sequence from <code>beginWord</code> to <code>endWord</code> changing 1 letter at a time using a dictionary of 50,000 words.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Edge Construction Optimization:</strong> Don&#x27;t compare all pairs of words (<span class="math-inline">$O(N^2 \cdot L)$</span>!). Generate 26 character mutations on the fly when <span class="math-inline">$26 \cdot L$</span> is small (fast <code>set</code> lookup in <span class="math-inline">$O(L)$</span>!), or precompute wildcard buckets (<code>&quot;h*t&quot;</code>, <code>&quot;*ot&quot;</code>, <code>&quot;ho*&quot;</code>).</li><li><strong>Bidirectional BFS:</strong> Maintain <code>front = {beginWord}</code> and <code>back = {endWord}</code>. At each step, always expand <code>min(front, back, key=len)</code>! The instant a neighbor appears in the opposite set, return <code>steps + 1</code>!</li><li><strong>Complexity Drop:</strong> Reduces explored nodes exponentially from <span class="math-inline">$O(b^d)$</span> to <span class="math-inline">$O(b^{d/2})$</span>.</li></ol></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import string
+
+def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -&gt; int:
+    word_set = set(word_list)
+    if end_word not in word_set:
+        return 0
+
+    front, back = {begin_word}, {end_word}
+    word_set.discard(begin_word)
+    word_set.discard(end_word)
+    steps = 1
+
+    while front and back:
+        # Always expand the SMALLER frontier to minimize branching factor
+        if len(front) &gt; len(back):
+            front, back = back, front
+        nxt_front: set[str] = set()
+        for word in front:
+            for i in range(len(word)):
+                prefix, suffix = word[:i], word[i + 1 :]
+                for ch in string.ascii_lowercase:
+                    cand = prefix + ch + suffix
+                    if cand in back:
+                        return steps + 1
+                    if cand in word_set:
+                        word_set.remove(cand)
+                        nxt_front.add(cand)
+        front = nxt_front
+        steps += 1
+    return 0</code></pre></div>
+<p><strong>Dry-Run Trace (<code>begin=&quot;hit&quot;, end=&quot;cog&quot;, dict=[&quot;hot&quot;,&quot;dot&quot;,&quot;dog&quot;,&quot;lot&quot;,&quot;log&quot;,&quot;cog&quot;]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Init:   front={&quot;hit&quot;}, back={&quot;cog&quot;}, steps=1
+Step 1: expand front({&quot;hit&quot;}) -&gt; nxt={&quot;hot&quot;}, steps=2
+Step 2: |front|=1 == |back|=1 -&gt; expand {&quot;hot&quot;} -&gt; nxt={&quot;dot&quot;,&quot;lot&quot;}, steps=3
+Step 3: |front|=2 &gt; |back|=1  -&gt; SWAP! expand {&quot;cog&quot;} -&gt; nxt={&quot;dog&quot;,&quot;log&quot;}, steps=4
+Step 4: expand {&quot;dot&quot;,&quot;lot&quot;}  -&gt; &quot;dot&quot; mutates to &quot;dog&quot; IN back! -&gt; returns 4+1 = 5!</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('08-graphs-at-scale.html#question-4-bidirectional-bfs-word-ladder-shortest-social-graph-path', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('08-graphs-at-scale.html#question-4-bidirectional-bfs-word-ladder-shortest-social-graph-path', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('08-graphs-at-scale.html#question-4-bidirectional-bfs-word-ladder-shortest-social-graph-path', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-currency-arbitrage-dynamic-exchange-rate-queries" data-srs-card="08-graphs-at-scale.html#question-5-currency-arbitrage-dynamic-exchange-rate-queries"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Currency Arbitrage / Dynamic Exchange Rate Queries</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Stripe / Google):</strong> <em>Given exchange rates <code>(USD, EUR, 0.92)</code>, <code>(EUR, GBP, 0.85)</code>, answer queries <code>rate(A, B)</code> — and follow-up: detect if an <strong>arbitrage loop</strong> (product of cycle rates &gt; 1.0) exists!</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Basic Queries:</strong> Build a weighted directed graph (<code>u → v: rate</code>, <code>v → u: 1/rate</code>). Answer queries via BFS/DFS (<span class="math-inline">$O(V+E)$</span>), or if <strong>millions of queries</strong> with static rates, precompute <strong>Weighted Union-Find</strong> (<code>weight[x]</code> = ratio to root!) for <strong><span class="math-inline">$O(1)$</span> amortized queries</strong>!</li></ul></li></ul></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Follow-Up (Arbitrage Detection — Pure Math Elegance!):</strong><ul><li>We want a cycle where <span class="math-inline">$r_1 \cdot r_2 \cdots r_k &gt; 1$</span>.</li><li>Take <span class="math-inline">$-\log$</span> of every edge weight: <span class="math-inline">$-\log(r_1) - \log(r_2) - \dots - \log(r_k) &lt; 0$</span>!</li><li><strong>Multiplicative arbitrage cycle <span class="math-inline">$\iff$</span> Negative-Weight Cycle!</strong> Run <strong>Bellman-Ford</strong> (<span class="math-inline">$O(V \cdot E)$</span>) starting all nodes at <code>dist = 0.0</code> (super-source trick to catch cycles in <em>any</em> disconnected component!): if any edge can still be relaxed on the <span class="math-inline">$V$</span>-th iteration, an arbitrage loop exists!</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import math
+
+def has_currency_arbitrage(currencies: list[str], rates: list[tuple[str, str, float]]) -&gt; bool:
+    &quot;&quot;&quot;Returns True iff a cycle exists whose rate product exceeds 1.0.&quot;&quot;&quot;
+    # Super-source initialization (dist=0.0 for all nodes) catches cycles in any component
+    dist: dict[str, float] = {c: 0.0 for c in currencies}
+    edges = [(u, v, -math.log(rate)) for u, v, rate in rates if rate &gt; 0]
+    eps = 1e-12  # Guard against floating-point noise on exact 1.0 cycles
+
+    for i in range(len(currencies)):
+        updated = False
+        for u, v, w in edges:
+            if dist[u] + w &lt; dist[v] - eps:
+                dist[v] = dist[u] + w
+                updated = True
+                if i == len(currencies) - 1:
+                    return True  # Relaxed on V-th pass =&gt; negative cycle =&gt; arbitrage!
+        if not updated:
+            return False
+    return False</code></pre></div>
+<p><strong>Dry-Run Trace (<code>rates = [(&quot;USD&quot;,&quot;EUR&quot;,0.9), (&quot;EUR&quot;,&quot;JPY&quot;,160.0), (&quot;JPY&quot;,&quot;USD&quot;,0.0071)]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Product = 0.9 * 160 * 0.0071 = 1.0224 &gt; 1.0!
+Weights w = -ln(rate): USD-&gt;EUR: +0.1054, EUR-&gt;JPY: -5.0752, JPY-&gt;USD: +4.9477
+Cycle sum = +0.1054 - 5.0752 + 4.9477 = -0.0221 &lt; 0!
+Pass 1..2: distances shrink around USD-&gt;EUR-&gt;JPY-&gt;USD
+Pass 3 (V-th pass): dist[v] STILL decreases by 0.0221 &gt; eps -&gt; returns True (Arbitrage detected!)</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('08-graphs-at-scale.html#question-5-currency-arbitrage-dynamic-exchange-rate-queries', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('08-graphs-at-scale.html#question-5-currency-arbitrage-dynamic-exchange-rate-queries', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('08-graphs-at-scale.html#question-5-currency-arbitrage-dynamic-exchange-rate-queries', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-8-quick-reference-checklist">Chapter 8 Quick-Reference Checklist<a class="anchor" href="#chapter-8-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Do I mark BFS nodes <code>visited</code> on <strong>enqueue</strong>, not on dequeue?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I use <strong>3-Color DFS</strong> or <strong>Kahn&#x27;s BFS</strong> for directed cycle detection (never a single <code>visited</code> set)?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>When a problem adds a secondary budget (<code>K</code> stops, <code>K</code> blasts, keys held), do I immediately elevate the node to a <strong>State-Space Graph</strong> <code>(node, budget)</code>?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I know how to pick cleanly between BFS, 0-1 BFS, Bidirectional BFS, Dijkstra, Bellman-Ford, Union-Find, and Tarjan?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Shortest-Path Matrix:</strong> Unweighted → <strong>BFS</strong> (or Bidirectional BFS <span class="math-inline">$O(b^{d/2})$</span>!); <code>{0,1}</code> weights → <strong>0-1 Deque BFS</strong>; non-negative → <strong>Dijkstra</strong> (skip stale <code>dist &gt; best[u]</code>); negative weights or <code>&lt;= K</code> stops → <strong>Bellman-Ford</strong> (snapshot <code>prev[:]</code> each round!).</li><li><strong>Zero-Bug Rules:</strong> Mark BFS <code>visited</code> <strong>on enqueue</strong> (not dequeue!); detect directed cycles via <strong>3-Color DFS</strong> (White/Gray/Black) or <strong>Kahn&#x27;s BFS Topo Sort</strong> (<code>len(order) &lt; V</code>).</li><li><strong>Connectivity &amp; SPOFs:</strong> <strong>Union-Find</strong> (iterative path halving + union by size → <span class="math-inline">$O(\alpha(N))$</span>) for dynamic components/MST; <strong>Tarjan&#x27;s</strong> (<code>low[v] &gt; disc[u]</code>) for network bridges!</li><li><strong>Hidden Graph Trick:</strong> Currency arbitrage (<span class="math-inline">$\prod r_i &gt; 1$</span>) transforms via <span class="math-inline">$-\log(r_i)$</span> directly into <strong>Bellman-Ford negative-cycle detection</strong>!</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="07-trees-tries-heaps.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 7: Trees, Tries &amp; Heaps</span></a>
+        <a class="pager-card next" href="09-dp-and-greedy.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 9: DP &amp; Greedy Proofs</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models</a><a class="lvl-3" href="#21-the-master-graph-algorithm-selector">2.1 The Master Graph Algorithm Selector</a><a class="lvl-3" href="#22-the-5-essential-graph-mechanics-with-subtle-bugs-eliminated">2.2 The 5 Essential Graph Mechanics (With Subtle Bugs Eliminated)</a><a class="lvl-2" href="#3-worked-production-examples-code">3. Worked Production Examples &amp; Code</a><a class="lvl-3" href="#example-1-state-space-dijkstra-shortest-path-with-at-most-k-wall-removals-fuel-refills">Example 1: State-Space Dijkstra — Shortest Path With At Most K Wall Removals / Fuel Refills</a><a class="lvl-3" href="#example-2-tarjans-bridge-finding-algorithm-finding-single-points-of-failure-in-a-network">Example 2: Tarjan&#x27;s Bridge-Finding Algorithm (Finding Single Points of Failure in a Network)</a><a class="lvl-2" href="#4-the-gauntlet-tier-1-interview-questions">4. The Gauntlet (Tier-1 Interview Questions)</a><a class="lvl-3" href="#question-1-alien-dictionary-inferring-order-catching-subtle-edge-cases">Question 1: Alien Dictionary — Inferring Order + Catching Subtle Edge Cases</a><a class="lvl-3" href="#question-2-cheapest-flights-within-k-stops-why-vanilla-dijkstra-fails">Question 2: Cheapest Flights Within K Stops (Why Vanilla Dijkstra Fails!)</a><a class="lvl-3" href="#question-3-accounts-merge-entity-resolution-at-scale">Question 3: Accounts Merge / Entity Resolution at Scale</a><a class="lvl-3" href="#question-4-bidirectional-bfs-word-ladder-shortest-social-graph-path">Question 4: Bidirectional BFS — Word Ladder / Shortest Social Graph Path</a><a class="lvl-3" href="#question-5-currency-arbitrage-dynamic-exchange-rate-queries">Question 5: Currency Arbitrage / Dynamic Exchange Rate Queries</a><a class="lvl-3" href="#chapter-8-quick-reference-checklist">Chapter 8 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

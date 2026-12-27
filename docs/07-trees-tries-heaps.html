@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 7: Trees, Tries &amp; Heaps — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span>The Senior Signal</span>
+        <span class="brand-sub">Part II</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
+      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link active" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">07</div>
+        <div class="chapter-kicker">◆ Part II • DSA: Pattern Mastery &amp; Practical Craft</div>
+        <h1>Chapter 7: Trees, Tries &amp; Heaps</h1>
+        <p class="chapter-epigraph"><em>&quot;Hierarchical structures power almost every real system you use — file systems, B+ Tree indexes, URL routers, autocomplete engines, task schedulers, and LSM compaction merges. Mastering trees, tries, and heaps is equally about recursion discipline and real-world engineering.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~16 min read</span>
+          <span>•</span>
+          <span>3,401 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Meta E5</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="qa-mode-controls" id="qa-mode-controls">
+          <span class="qa-count-pill" id="qa-count-pill"></span>
+          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> Go&#x27;s <code>httprouter</code>, Linux IP routing tables, and Elasticsearch autocomplete all abandoned naive 26-slot Tries because pointer chasing blew out L1/L2 caches and gigabytes of RAM — switching to <strong>Compressed Radix Trees</strong> and precomputed Top-K nodes. In interviews, crisp recursion contracts and heap invariants win offers.</p></blockquote>
+<h2 id="1-the-interview-signal">1. The Interview Signal<a class="anchor" href="#1-the-interview-signal">#</a></h2>
+<div class="table-wrap signal-diff"><table><thead><tr><th style="text-align:left">Topic</th><th style="text-align:left">Mid-Level Signal (L4)</th><th style="text-align:left"><strong>Senior Strong-Hire Signal (L5)</strong></th></tr></thead><tbody><tr><td style="text-align:left"><strong>Tree Recursion</strong></td><td style="text-align:left">Mutates messy global variables without clear recursive return contracts; ignores skewed-tree stack overflow.</td><td style="text-align:left">Defines crisp <strong>Post-Order (Bottom-Up)</strong> vs. <strong>Pre-Order (Top-Down)</strong> contracts, separates <em>&quot;value returned to parent&quot;</em> from <em>&quot;global answer updated at node&quot;</em>, and knows when to convert to iterative stack.</td></tr><tr><td style="text-align:left"><strong>Tries (Prefix Trees)</strong></td><td style="text-align:left">Always builds a <code>[26]</code> array per node (crashes on Unicode/punctuation or wastes gigabytes of RAM).</td><td style="text-align:left">Weighs <code>dict</code> vs. fixed array vs. <strong>Compressed Radix Tree</strong> (memory savings), handles prefix vs. exact-word flags (<code>is_end</code>), and caches Top-K suggestions at nodes for <span class="math-inline">$O(L)$</span> autocomplete.</td></tr><tr><td style="text-align:left"><strong>Heaps / Priority Queues</strong></td><td style="text-align:left">Uses <code>sort()</code> repeatedly (<span class="math-inline">$O(N \log N)$</span> per step) or tries to call <code>heap.remove(x)</code> (<span class="math-inline">$O(N)$</span>!).</td><td style="text-align:left">Masters <strong>Top-K Min-Heap (<span class="math-inline">$O(N \log K)$</span>)</strong>, <strong>K-Way Stream Merge</strong>, <strong>Two-Heap Running Median</strong>, and <strong>Lazy Deletion</strong> (HashMap of tombstones) to achieve <span class="math-inline">$O(\log N)$</span> arbitrary deletion!</td></tr><tr><td style="text-align:left"><strong>Dynamic Range Queries</strong></td><td style="text-align:left">Doesn&#x27;t know what to use when array elements are <em>updated</em> between range-sum queries.</td><td style="text-align:left">Immediately deploys a <strong>Fenwick Tree (BIT)</strong> (15 lines of code!) or <strong>Segment Tree</strong> for <span class="math-inline">$O(\log N)$</span> point updates + range queries.</td></tr></tbody></table></div>
+<hr />
+<h2 id="2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models<a class="anchor" href="#2-core-mechanics-mental-models">#</a></h2>
+<h3 id="21-the-two-tree-recursion-archetypes">2.1 The Two Tree Recursion Archetypes<a class="anchor" href="#21-the-two-tree-recursion-archetypes">#</a></h3>
+<p>Almost every non-trivial Binary Tree interview problem (Google/Meta/Microsoft favorite!) fits one of two clean mental models:</p>
+<ol><li><strong>Top-Down (Pre-Order — Pass State Down):</strong> Parent knows something the child needs (e.g., <code>min_allowed</code>, <code>max_allowed</code> for <strong>Validate BST</strong>, or <code>running_sum</code> for <strong>Path Sum</strong>).</li><li><strong>Bottom-Up (Post-Order — Aggregate Info Up):</strong> Parent computes its answer from <code>(left_result, right_result)</code> — <strong>the most powerful pattern in tree interviews</strong>!<ul><li><strong>Key Insight for Path/Diameter Problems:</strong> A path through <code>node</code> can bend (<code>left → node → right</code>) to form a <strong>candidate global answer</strong>, <em>but</em> what <code>node</code> <strong>returns to its parent</strong> can only take <strong>one</strong> branch (<code>node + max(left, right)</code>) so the path doesn&#x27;t fork!</li></ul></li></ol>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">diagram / layout</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-plaintext ascii-art">          [Parent]
+             │  ◄── Can only return ONE single branch upward (no forking!)
+           [Node]
+          /      \
+     (Left)      (Right)   ◄── Complete candidate path CAN bend through Node!</code></pre></div>
+<hr />
+<h3 id="22-lowest-common-ancestor-lca-3-variants-you-must-know-cold">2.2 Lowest Common Ancestor (LCA) — 3 Variants You Must Know Cold<a class="anchor" href="#22-lowest-common-ancestor-lca-3-variants-you-must-know-cold">#</a></h3>
+<ol><li><strong>Standard Binary Tree LCA (<span class="math-inline">$O(N)$</span>):</strong> Post-order DFS. If <code>root in (None, p, q)</code>, return <code>root</code>. Recurse <code>left</code> and <code>right</code>. If <strong>both</strong> are non-null, <code>root</code> is the split point (LCA)! Otherwise return the non-null side.<ul><li><em>Senior Trap:</em> What if <code>p</code> or <code>q</code> might <strong>not exist</strong> in the tree? The standard shortcut returns <code>p</code> even if <code>q</code> is missing! Fix: track a boolean/count of found targets and only return the candidate if <code>found == 2</code>.</li></ul></li><li><strong>BST LCA (<span class="math-inline">$O(H)$</span>):</strong> Exploits ordering — move left if both <code>&lt; root.val</code>, right if both <code>&gt; root.val</code>, else <code>root</code> is LCA! Pure <strong><span class="math-inline">$O(1)$</span> space</strong> iteratively.</li><li><strong>LCA With Parent Pointers (<span class="math-inline">$O(H)$</span> time, <span class="math-inline">$O(1)$</span> space):</strong> Identical to <strong>Intersection of Two Linked Lists</strong>! Walk pointer <code>a</code> from <code>p</code> and <code>b</code> from <code>q</code>; when one hits <code>None</code>, redirect it to the <em>other</em> start node. They meet at the exact LCA in at most <code>h1 + h2</code> steps!</li></ol>
+<hr />
+<h3 id="23-tries-radix-trees-prefix-trees-in-real-systems">2.3 Tries &amp; Radix Trees (Prefix Trees in Real Systems)<a class="anchor" href="#23-tries-radix-trees-prefix-trees-in-real-systems">#</a></h3>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">diagram / layout</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-plaintext ascii-art">Trie for [&quot;app&quot;, &quot;apple&quot;, &quot;api&quot;, &quot;bat&quot;]:         Compressed Radix Tree (HTTP Routers / IP Tables):
+        (root)                                          (root)
+       /      \                                        /      \
+      a        b                                    &quot;ap&quot;      &quot;bat&quot;*
+      |        |                                   /    \
+      p        a                                &quot;p&quot;*    &quot;i&quot;*
+     / \       |                                 |
+    p*  i*     t*                              &quot;le&quot;*
+    |
+    l
+    |
+    e*</code></pre></div>
+<ul><li><strong>Time:</strong> Insert / Search / Prefix check in <strong><span class="math-inline">$O(L)$</span></strong> (length of word — independent of how many millions of words are stored!).</li><li><strong>Memory Reality Check:</strong> A naive Trie with a 26-pointer array per node wastes ~200+ bytes per character. In production (Go <code>httprouter</code>, Linux IP routing, Redis):<ul><li>Use a <strong>Radix Tree (Patricia Trie)</strong> to compress single-child chains (<code>&quot;b&quot; → &quot;a&quot; → &quot;t&quot;</code> becomes <code>&quot;bat&quot;</code>), slashing node count and pointer-chasing cache misses by 5x–10x!</li></ul></li></ul>
+<hr />
+<h3 id="24-heaps-the-four-senior-patterns">2.4 Heaps — The Four Senior Patterns<a class="anchor" href="#24-heaps-the-four-senior-patterns">#</a></h3>
+<ol><li><strong>Top-K Elements (<span class="math-inline">$O(N \log K)$</span>):</strong> Keep a <strong>Min-Heap of size <span class="math-inline">$K$</span></strong> for the <em>K largest</em> elements (evict the smallest whenever size exceeds <span class="math-inline">$K$</span>). Never put all <span class="math-inline">$N$</span> items in a Max-Heap (<span class="math-inline">$O(N \log N)$</span> space/time) when <span class="math-inline">$K \ll N$</span>! <em>(And for offline unsorted arrays, mention <strong>Quickselect</strong> gives <span class="math-inline">$O(N)$</span> average time!)</em></li><li><strong>K-Way Merge (<span class="math-inline">$O(N \log K)$</span>):</strong> Merge <span class="math-inline">$K$</span> sorted lists/files/logs using a size-<span class="math-inline">$K$</span> Min-Heap (seen in Chapter 5&#x27;s External Merge Sort and LSM-Tree compaction!).</li><li><strong>Two-Heap Running Median (<span class="math-inline">$O(\log N)$</span> insert, <span class="math-inline">$O(1)$</span> median):</strong><ul><li><code>low</code> (<strong>Max-Heap</strong>, negated values in Python): holds the smaller half.</li><li><code>high</code> (<strong>Min-Heap</strong>): holds the larger half.</li><li><strong>Balance Invariant:</strong> <code>len(low) == len(high)</code> OR <code>len(low) == len(high) + 1</code>, and <code>max(low) &lt;= min(high)</code>.</li></ul></li><li><strong>Lazy Deletion Heap (<span class="math-inline">$O(\log N)$</span> arbitrary delete!):</strong><ul><li>Standard binary heaps do <strong>not</strong> support <span class="math-inline">$O(\log N)$</span> removal of an arbitrary element by value.</li><li><strong>Fix:</strong> Maintain a HashMap <code>deleted[val] += 1</code> (tombstone count) alongside the heap. Whenever you peek/pop the heap top, discard stale entries while <code>deleted[heap[0]] &gt; 0</code>! <em>(Note: track <code>valid_size</code> separately from <code>len(heap)</code>!)</em></li></ul></li></ol>
+<hr />
+<h3 id="25-fenwick-tree-binary-indexed-tree-15-lines-of-dynamic-range-magic">2.5 Fenwick Tree (Binary Indexed Tree) — 15 Lines of Dynamic Range Magic<a class="anchor" href="#25-fenwick-tree-binary-indexed-tree-15-lines-of-dynamic-range-magic">#</a></h3>
+<p>When an interviewer asks: <em>&quot;Support <code>update(index, delta)</code> AND <code>range_sum(left, right)</code> in <span class="math-inline">$O(\log N)$</span>&quot;</em> — don&#x27;t panic trying to write a 100-line Segment Tree unless you need range-min/max or lazy range updates. A <strong>Fenwick Tree (1-indexed)</strong> does dynamic prefix sums in 15 lines using <code>i &amp; -i</code> (lowest set bit):</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">class FenwickTree:
+    &quot;&quot;&quot;O(log N) point update and prefix/range sum queries; O(N) space.&quot;&quot;&quot;
+    def __init__(self, n: int) -&gt; None:
+        self.n = n
+        self.tree = [0] * (n + 1)
+
+    def update(self, idx: int, delta: int) -&gt; None:
+        i = idx + 1  # Convert 0-based to 1-based
+        while i &lt;= self.n:
+            self.tree[i] += delta
+            i += i &amp; -i  # Move up to covering parent ranges
+
+    def prefix_sum(self, idx: int) -&gt; int:
+        s, i = 0, idx + 1
+        while i &gt; 0:
+            s += self.tree[i]
+            i -= i &amp; -i  # Strip lowest set bit to jump to previous disjoint range
+        return s
+
+    def range_sum(self, left: int, right: int) -&gt; int:
+        return self.prefix_sum(right) - (self.prefix_sum(left - 1) if left &gt; 0 else 0)</code></pre></div>
+<hr />
+<h2 id="3-worked-production-examples-code">3. Worked Production Examples &amp; Code<a class="anchor" href="#3-worked-production-examples-code">#</a></h2>
+<h3 id="example-1-binary-tree-maximum-path-sum-bottom-up-post-order-mastery">Example 1: Binary Tree Maximum Path Sum (Bottom-Up Post-Order Mastery)<a class="anchor" href="#example-1-binary-tree-maximum-path-sum-bottom-up-post-order-mastery">#</a></h3>
+<p><strong>Problem:</strong> Find the maximum sum of <em>any</em> non-empty path between any two nodes (values can be <strong>negative</strong>!).</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional[&quot;TreeNode&quot;] = None, right: Optional[&quot;TreeNode&quot;] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def max_path_sum(root: Optional[TreeNode]) -&gt; int:
+    if not root:
+        return 0
+
+    best = float(&quot;-inf&quot;)
+
+    def max_gain(node: Optional[TreeNode]) -&gt; int:
+        nonlocal best
+        if not node:
+            return 0
+
+        # Ignore negative subtrees (clamping at 0 means &quot;don&#x27;t extend into that child&quot;)
+        left_gain = max(max_gain(node.left), 0)
+        right_gain = max(max_gain(node.right), 0)
+
+        # Complete path bending through &#x27;node&#x27; (candidate global optimum)
+        best = max(best, node.val + left_gain + right_gain)
+
+        # Return best SINGLE downward branch to parent (cannot fork!)
+        return node.val + max(left_gain, right_gain)
+
+    max_gain(root)
+    return int(best)</code></pre></div>
+<ul><li><strong>Edge Cases Handled Cleanly:</strong> All-negative tree (<code>[-3]</code> returns <code>-3</code>, NOT <code>0</code> because <code>best</code> starts at <code>-inf</code> and every node updates <code>best</code> with <code>node.val + 0 + 0</code>!).</li></ul>
+<hr />
+<h3 id="example-2-sliding-window-median-two-heaps-lazy-deletion-google-meta-hard">Example 2: Sliding Window Median (Two Heaps + Lazy Deletion — Google / Meta Hard)<a class="anchor" href="#example-2-sliding-window-median-two-heaps-lazy-deletion-google-meta-hard">#</a></h3>
+<p>Shows <strong>both</strong> the Two-Heap invariant AND Lazy Deletion working together cleanly:</p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import heapq
+from collections import defaultdict
+
+class DualHeapMedian:
+    def __init__(self) -&gt; None:
+        self.low: list[int] = []   # Max-heap (store negated values)
+        self.high: list[int] = []  # Min-heap
+        self.delayed: dict[int, int] = defaultdict(int)
+        self.low_size = 0          # Count of NON-deleted elements in low
+        self.high_size = 0         # Count of NON-deleted elements in high
+
+    def _prune(self, heap: list[int], is_max_heap: bool) -&gt; None:
+        while heap:
+            val = -heap[0] if is_max_heap else heap[0]
+            if self.delayed[val] &gt; 0:
+                self.delayed[val] -= 1
+                if self.delayed[val] == 0:
+                    del self.delayed[val]
+                heapq.heappop(heap)
+            else:
+                break
+
+    def _rebalance(self) -&gt; None:
+        if self.low_size &gt; self.high_size + 1:
+            val = -heapq.heappop(self.low)
+            heapq.heappush(self.high, val)
+            self.low_size -= 1
+            self.high_size += 1
+            self._prune(self.low, True)
+        elif self.low_size &lt; self.high_size:
+            val = heapq.heappop(self.high)
+            heapq.heappush(self.low, -val)
+            self.high_size -= 1
+            self.low_size += 1
+            self._prune(self.high, False)
+
+    def add(self, num: int) -&gt; None:
+        if not self.low or num &lt;= -self.low[0]:
+            heapq.heappush(self.low, -num)
+            self.low_size += 1
+        else:
+            heapq.heappush(self.high, num)
+            self.high_size += 1
+        self._rebalance()
+
+    def remove(self, num: int) -&gt; None:
+        self.delayed[num] += 1
+        if num &lt;= -self.low[0]:
+            self.low_size -= 1
+            if num == -self.low[0]:
+                self._prune(self.low, True)
+        else:
+            self.high_size -= 1
+            if self.high and num == self.high[0]:
+                self._prune(self.high, False)
+        self._rebalance()
+
+    def median(self) -&gt; float:
+        if self.low_size &gt; self.high_size:
+            return float(-self.low[0])
+        return (-self.low[0] + self.high[0]) / 2.0</code></pre></div>
+<ul><li><strong>Complexity:</strong> <span class="math-inline">$O(N \log K)$</span> time, <span class="math-inline">$O(N)$</span> worst-case space (lazy tombstones are cleaned up as they reach heap tops; in long-running streams, periodically compact if <code>len(heap) &gt; 2 * valid_size</code>!).</li></ul>
+<hr />
+<h2 id="4-the-gauntlet-tier-1-interview-questions">4. The Gauntlet (Tier-1 Interview Questions)<a class="anchor" href="#4-the-gauntlet-tier-1-interview-questions">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-serialize-and-deserialize-a-binary-or-n-ary-tree" data-srs-card="07-trees-tries-heaps.html#question-1-serialize-and-deserialize-a-binary-or-n-ary-tree"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Serialize and Deserialize a Binary (or N-ary) Tree</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Microsoft / Meta):</strong> <em>Design an algorithm to serialize an arbitrary binary tree (including negative values and duplicates) into a string and reconstruct the exact original tree.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Pre-order DFS With Null Sentinels (<code>&quot;#&quot;</code>):</strong> Visit <code>node</code> → emit <code>str(node.val)</code>, recurse left, recurse right; emit <code>&quot;#&quot;</code> for <code>None</code>.</li><li><strong>Why Pre-order + Nulls works uniquely (without needing both Pre+Inorder!):</strong> Null sentinels explicitly mark every leaf boundary, so during deserialization a single pass over an iterator (<code>iter(tokens)</code>) reconstructs the exact tree in <strong><span class="math-inline">$O(N)$</span> time and <span class="math-inline">$O(N)$</span> space</strong> — even with duplicate node values!</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from typing import Iterator, Optional
+
+class TreeCodec:
+    def serialize(self, root: Optional[TreeNode]) -&gt; str:
+        tokens: list[str] = []
+        def dfs(node: Optional[TreeNode]) -&gt; None:
+            if not node:
+                tokens.append(&quot;#&quot;)
+                return
+            tokens.append(str(node.val))
+            dfs(node.left)
+            dfs(node.right)
+        dfs(root)
+        return &quot;,&quot;.join(tokens)
+
+    def deserialize(self, data: str) -&gt; Optional[TreeNode]:
+        it: Iterator[str] = iter(data.split(&quot;,&quot;))
+        def build() -&gt; Optional[TreeNode]:
+            tok = next(it)
+            if tok == &quot;#&quot;:
+                return None
+            node = TreeNode(int(tok))
+            node.left = build()
+            node.right = build()
+            return node
+        return build()</code></pre></div>
+<p><strong>Dry-Run Trace (<code>Tree: 1 -&gt; left:2, right:3(left:4, right:5)</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">serialize(1)   -&gt; tokens = [&quot;1&quot;, &quot;2&quot;, &quot;#&quot;, &quot;#&quot;, &quot;3&quot;, &quot;4&quot;, &quot;#&quot;, &quot;#&quot;, &quot;5&quot;, &quot;#&quot;, &quot;#&quot;]
+deserialize():
+  tok=&quot;1&quot; -&gt; Node(1); build left:
+    tok=&quot;2&quot; -&gt; Node(2); left=&quot;#&quot;-&gt;None, right=&quot;#&quot;-&gt;None -&gt; returns Node(2)
+  build right:
+    tok=&quot;3&quot; -&gt; Node(3); left=Node(4), right=Node(5) -&gt; returns Node(3)
+Single linear iterator pass — zero list slicing!</code></pre></div></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Follow-up (N-ary Tree &amp; BST):</strong><ul><li><strong>N-ary Tree:</strong> Emit <code>(val, child_count)</code> (e.g., <code>&quot;5,3,...&quot;</code>) or an end-of-children marker <code>&quot;)&quot;</code> so deserialization knows exactly when a node&#x27;s children end.</li><li><strong>BST Only:</strong> You don&#x27;t even need null sentinels! Emit just Pre-order values, and deserialize using <code>(min_bound, max_bound)</code> — cuts wire size by ~50%!</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-1-serialize-and-deserialize-a-binary-or-n-ary-tree', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-1-serialize-and-deserialize-a-binary-or-n-ary-tree', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-1-serialize-and-deserialize-a-binary-or-n-ary-tree', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-autocomplete-engine-with-top-3-hot-queries-trie-caching" data-srs-card="07-trees-tries-heaps.html#question-2-autocomplete-engine-with-top-3-hot-queries-trie-caching"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Autocomplete Engine With Top-3 Hot Queries (Trie + Caching)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google / Atlassian):</strong> <em>Design an in-memory search autocomplete class supporting <code>input(char)</code> returning the top 3 historical queries matching the current prefix (ranked by frequency, tie-broken lexicographically).</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li><strong>Naive Trie:</strong> Walk down to the prefix node (<span class="math-inline">$O(L)$</span>), then DFS the entire subtree to collect all sentences and sort (<span class="math-inline">$O(S \log S)$</span> — way too slow for prefix <code>&quot;a&quot;</code> with 100K words!).</li><li><strong>Senior Optimization:</strong> Cache a small sorted list (size <span class="math-inline">$\le 3$</span>) of <code>top3</code> hot queries <strong>directly on every Trie node</strong> along the word&#x27;s path!<ul><li>On <code>input(char)</code>: maintain a <code>curr_node</code> cursor! Moving one character forward is <strong><span class="math-inline">$O(1)$</span></strong>, returning <code>curr_node.top3</code> is <strong><span class="math-inline">$O(1)$</span></strong>!</li><li>On finishing a query (weight update): walk the <span class="math-inline">$L$</span> nodes along the path and update each node&#x27;s 3-element list in <strong><span class="math-inline">$O(L)$</span></strong>!</li></ul></li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">from collections import defaultdict
+
+class _AutoNode:
+    __slots__ = (&quot;children&quot;, &quot;top3&quot;)
+    def __init__(self) -&gt; None:
+        self.children: dict[str, _AutoNode] = {}
+        self.top3: list[str] = []
+
+class AutocompleteSystem:
+    def __init__(self, sentences: list[str], times: list[int]) -&gt; None:
+        self.root = _AutoNode()
+        self.freq: dict[str, int] = defaultdict(int)
+        self.buf: list[str] = []
+        self.curr: _AutoNode | None = self.root
+        for s, t in zip(sentences, times):
+            self._add(s, t)
+
+    def _add(self, sentence: str, delta: int) -&gt; None:
+        self.freq[sentence] += delta
+        node = self.root
+        for ch in sentence:
+            node = node.children.setdefault(ch, _AutoNode())
+            if sentence not in node.top3:
+                node.top3.append(sentence)
+            # Keep at most 3 items sorted by (-frequency, lexicographical)
+            node.top3.sort(key=lambda s: (-self.freq[s], s))
+            if len(node.top3) &gt; 3:
+                node.top3.pop()
+
+    def input(self, ch: str) -&gt; list[str]:
+        if ch == &quot;#&quot;:
+            self._add(&quot;&quot;.join(self.buf), 1)
+            self.buf.clear()
+            self.curr = self.root
+            return []
+        self.buf.append(ch)
+        if self.curr is not None:
+            self.curr = self.curr.children.get(ch)
+        return list(self.curr.top3) if self.curr else []</code></pre></div>
+<p><strong>Dry-Run Trace (<code>sentences=[&quot;i love&quot;, &quot;island&quot;, &quot;i love leetcode&quot;], times=[5, 3, 2]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">input(&#x27;i&#x27;) -&gt; curr=root[&#x27;i&#x27;]     -&gt; top3 = [&quot;i love&quot;, &quot;island&quot;, &quot;i love leetcode&quot;] (O(1)!)
+input(&#x27; &#x27;) -&gt; curr=curr[&#x27; &#x27;]     -&gt; top3 = [&quot;i love&quot;, &quot;i love leetcode&quot;]
+input(&#x27;a&#x27;) -&gt; curr=None (miss)   -&gt; returns []
+input(&#x27;#&#x27;) -&gt; inserts &quot;i a&quot; (freq=1), updates top3 on &#x27;i&#x27;,&#x27; &#x27;,&#x27;a&#x27;, resets curr=root -&gt; []</code></pre></div></div></details><details class="gauntlet-reveal"><summary>🔥 Interviewer Curveballs &amp; Red Flags</summary><div class="gauntlet-reveal-body"><ul><li><strong>Interviewer Curveball:</strong> <em>&quot;Memory is tight — storing full strings on every Trie node duplicates strings 20x!&quot;</em><ul><li><strong>L5 Answer:</strong> &quot;Store compact integer <code>sentence_id</code>s in <code>top3</code> referencing a single global <code>id → (text, freq)</code> table, and only cache <code>top3</code> on hot/high-depth nodes (or cap prefix depth to 20 chars)!&quot;</li></ul></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-2-autocomplete-engine-with-top-3-hot-queries-trie-caching', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-2-autocomplete-engine-with-top-3-hot-queries-trie-caching', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-2-autocomplete-engine-with-top-3-hot-queries-trie-caching', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-3-word-search-ii-grid-backtracking-trie-pruning" data-srs-card="07-trees-tries-heaps.html#question-3-word-search-ii-grid-backtracking-trie-pruning"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 3</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Word Search II (Grid Backtracking + Trie Pruning)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Microsoft / Amazon / Meta):</strong> <em>Given an <span class="math-inline">$M \times N$</span> character board and a dictionary of 30,000 words, return all words present on the board.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Searching each word separately takes <span class="math-inline">$O(W \cdot M \cdot N \cdot 3^L)$</span> (times out!).</li><li><strong>Optimal Approach:</strong> Build a <strong>Trie</strong> from all 30,000 words, then run a single DFS starting from each grid cell, walking the grid and Trie <strong>simultaneously</strong> (prune immediately if <code>board[r][c]</code> isn&#x27;t a child of <code>trie_node</code>!).</li><li><strong>Two Crucial Senior Pruning Optimizations:</strong><ol><li>Clear <code>node.word = None</code> once matched to prevent duplicate results without needing a <code>set</code>.</li><li><strong>Prune empty Trie branches bottom-up</strong> (<code>if not child.children: del node.children[ch]</code>)! Once all words under a prefix are found, future grid traversals skip that dead branch completely — often yielding a <strong>10x real-world speedup</strong>!</li></ol></li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">class _TrieNode:
+    __slots__ = (&quot;children&quot;, &quot;word&quot;)
+    def __init__(self) -&gt; None:
+        self.children: dict[str, _TrieNode] = {}
+        self.word: str | None = None
+
+def find_words(board: list[list[str]], words: list[str]) -&gt; list[str]:
+    root = _TrieNode()
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.children.setdefault(ch, _TrieNode())
+        node.word = w
+
+    rows, cols = len(board), len(board[0])
+    found: list[str] = []
+
+    def dfs(r: int, c: int, parent: _TrieNode) -&gt; None:
+        ch = board[r][c]
+        node = parent.children.get(ch)
+        if node is None:
+            return
+        if node.word is not None:
+            found.append(node.word)
+            node.word = None  # Deduplicate without a separate set!
+
+        board[r][c] = &quot;#&quot;  # Mark visited in-place (O(1) extra space)
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols and board[nr][nc] in node.children:
+                dfs(nr, nc, node)
+        board[r][c] = ch   # Backtrack: restore cell
+
+        # Bottom-up Trie pruning: delete exhausted branches immediately!
+        if not node.children and node.word is None:
+            del parent.children[ch]
+
+    for r in range(rows):
+        for c in range(cols):
+            if board[r][c] in root.children:
+                dfs(r, c, root)
+    return found</code></pre></div>
+<p><strong>Dry-Run Trace (<code>board=[[&#x27;o&#x27;,&#x27;a&#x27;], [&#x27;e&#x27;,&#x27;t&#x27;]], words=[&quot;oath&quot;, &quot;eat&quot;, &quot;oat&quot;]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">(0,0)=&#x27;o&#x27; -&gt; matches root[&#x27;o&#x27;] -&gt; board[0][0]=&#x27;#&#x27;
+  -&gt; (0,1)=&#x27;a&#x27; -&gt; matches &#x27;o&#x27;-&gt;&#x27;a&#x27; -&gt; board[0][1]=&#x27;#&#x27;
+    -&gt; (1,1)=&#x27;t&#x27; -&gt; matches &#x27;o&#x27;-&gt;&#x27;a&#x27;-&gt;&#x27;t&#x27; -&gt; node.word=&quot;oat&quot; FOUND! node.word=None
+      -&gt; no neighbor &#x27;h&#x27; -&gt; backtrack (1,1)=&#x27;t&#x27;
+      -&gt; &#x27;t&#x27; still has child &#x27;h&#x27;, so keep branch; backtrack (0,1)=&#x27;a&#x27;, (0,0)=&#x27;o&#x27;
+(1,0)=&#x27;e&#x27; -&gt; &#x27;e&#x27;-&gt;&#x27;a&#x27; (not adjacent) -&gt; prune instantly!
+Result: [&quot;oat&quot;]</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-3-word-search-ii-grid-backtracking-trie-pruning', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-3-word-search-ii-grid-backtracking-trie-pruning', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-3-word-search-ii-grid-backtracking-trie-pruning', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-4-meeting-rooms-server-task-assignment-with-priority-two-heap-simulation" data-srs-card="07-trees-tries-heaps.html#question-4-meeting-rooms-server-task-assignment-with-priority-two-heap-simulation"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 4</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Meeting Rooms / Server Task Assignment With Priority (Two-Heap Simulation)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google):</strong> <em>You have <code>M</code> servers with weights <code>servers[i]</code> and a stream of tasks with durations <code>tasks[j]</code> arriving at second <code>j</code>. Always assign a task to the free server with the <strong>smallest weight</strong> (tie-break by smallest index). If no server is free, wait until the earliest server finishes.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ul><li>Maintain <strong>two Min-Heaps</strong>:<ol><li><code>free_servers</code>: <code>(weight, server_idx)</code></li><li><code>busy_servers</code>: <code>(free_time, weight, server_idx)</code></li></ol></li><li>Maintain a monotonically advancing clock <code>t = max(t, task_arrival_time)</code>.</li><li>If <code>free_servers</code> is empty, fast-forward clock: <code>t = max(t, busy_servers[0][0])</code>!</li><li>Pop all servers from <code>busy_servers</code> with <code>free_time &lt;= t</code> and push them onto <code>free_servers</code>.</li><li>Pop the best server from <code>free_servers</code>, record assignment, and push <code>(t + duration, weight, idx)</code> onto <code>busy_servers</code>.</li><li><strong>Complexity:</strong> <span class="math-inline">$O((N + M) \log M)$</span> time, <span class="math-inline">$O(M)$</span> space. Zero time-step simulation loops (handles <span class="math-inline">$duration = 10^9$</span> instantaneously!).</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">import heapq
+
+def assign_tasks(servers: list[int], tasks: list[int]) -&gt; list[int]:
+    free: list[tuple[int, int]] = [(w, idx) for idx, w in enumerate(servers)]
+    heapq.heapify(free)
+    busy: list[tuple[int, int, int]] = []  # (free_time, weight, server_idx)
+
+    ans: list[int] = []
+    t = 0
+    for j, duration in enumerate(tasks):
+        t = max(t, j)
+        if not free:
+            # Fast-forward clock directly to earliest finishing server!
+            t = max(t, busy[0][0])
+        while busy and busy[0][0] &lt;= t:
+            _, w, idx = heapq.heappop(busy)
+            heapq.heappush(free, (w, idx))
+
+        w, idx = heapq.heappop(free)
+        ans.append(idx)
+        heapq.heappush(busy, (t + duration, w, idx))
+    return ans</code></pre></div>
+<p><strong>Dry-Run Trace (<code>servers = [3, 3, 2], tasks = [1, 2, 3, 2]</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">Init: free=[(2,2), (3,0), (3,1)], busy=[]
+j=0 (dur=1): t=0 -&gt; pop (2,2) -&gt; ans=[2], busy=[(1,2,2)]
+j=1 (dur=2): t=1 -&gt; release (1,2,2) -&gt; free=[(2,2),(3,0),(3,1)] -&gt; pop (2,2) -&gt; ans=[2,2], busy=[(3,2,2)]
+j=2 (dur=3): t=2 -&gt; busy[0]=3&gt;2 -&gt; pop (3,0) -&gt; ans=[2,2,0], busy=[(3,2,2),(5,3,0)]
+j=3 (dur=2): t=3 -&gt; release (3,2,2) -&gt; pop (2,2) -&gt; ans=[2,2,0,2], busy=[(5,2,2),(5,3,0)]
+Result: [2, 2, 0, 2]</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-4-meeting-rooms-server-task-assignment-with-priority-two-heap-simulation', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-4-meeting-rooms-server-task-assignment-with-priority-two-heap-simulation', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-4-meeting-rooms-server-task-assignment-with-priority-two-heap-simulation', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-5-count-of-smaller-numbers-after-self-dynamic-order-statistics" data-srs-card="07-trees-tries-heaps.html#question-5-count-of-smaller-numbers-after-self-dynamic-order-statistics"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 5</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Count of Smaller Numbers After Self (Dynamic Order Statistics)</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google Hard):</strong> <em>Given <code>nums</code>, return an array <code>counts</code> where <code>counts[i]</code> is the number of elements to the right of <code>i</code> that are strictly smaller than <code>nums[i]</code>.</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough (Two Clean <span class="math-inline">$O(N \log N)$</span> Solutions):</strong><ul><li><strong>Approach A — Coordinate Compression + Fenwick Tree (Cleanest in 20 lines!):</strong> Map distinct values to dense ranks <code>0..U-1</code>. Scan <code>nums</code> <strong>from right to left</strong>: query <code>bit.prefix_sum(rank[x] - 1)</code> for how many smaller elements are already seen to the right, then call <code>bit.update(rank[x], +1)</code>.</li><li><strong>Approach B — Merge Sort Inversion Counting:</strong> During Merge Sort on <code>(val, original_idx)</code> pairs, whenever an element from the left half is placed after <code>right_count</code> elements from the right half, add <code>right_count</code> to <code>counts[original_idx]</code>.</li></ul></li></ul>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">python</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-python">def count_smaller(nums: list[int]) -&gt; list[int]:
+    # Coordinate compression handles negatives &amp; huge values (e.g., -10^9..10^9)
+    sorted_unique = sorted(set(nums))
+    rank = {v: i for i, v in enumerate(sorted_unique)}
+    bit = FenwickTree(len(sorted_unique))
+
+    ans = [0] * len(nums)
+    for i in range(len(nums) - 1, -1, -1):
+        r = rank[nums[i]]
+        ans[i] = bit.prefix_sum(r - 1) if r &gt; 0 else 0
+        bit.update(r, 1)
+    return ans</code></pre></div>
+<p><strong>Dry-Run Trace (<code>nums = [5, 2, 6, 1]</code> → <code>rank = {1:0, 2:1, 5:2, 6:3}</code>):</strong></p>
+<div class="code-block"><div class="code-header"><div class="code-header-left"><span class="code-dots"><span></span><span></span><span></span></span><span class="code-lang">text</span></div><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div><pre><code class="language-text">i=3 (val=1, r=0): smaller=0 (r==0)       -&gt; BIT.update(0, +1) -&gt; freq=[1,0,0,0]
+i=2 (val=6, r=3): prefix_sum(2) = 1      -&gt; BIT.update(3, +1) -&gt; freq=[1,0,0,1]
+i=1 (val=2, r=1): prefix_sum(0) = 1      -&gt; BIT.update(1, +1) -&gt; freq=[1,1,0,1]
+i=0 (val=5, r=2): prefix_sum(1) = 2      -&gt; BIT.update(2, +1) -&gt; freq=[1,1,1,1]
+Result: [2, 1, 1, 0]</code></pre></div></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-5-count-of-smaller-numbers-after-self-dynamic-order-statistics', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-5-count-of-smaller-numbers-after-self-dynamic-order-statistics', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('07-trees-tries-heaps.html#question-5-count-of-smaller-numbers-after-self-dynamic-order-statistics', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-7-quick-reference-checklist">Chapter 7 Quick-Reference Checklist<a class="anchor" href="#chapter-7-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>In tree recursion, do I explicitly separate &quot;return value to parent&quot; from &quot;global optimum at current node&quot;?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Do I know all 3 LCA variants (General Tree + missing-node check, BST <span class="math-inline">$O(1)$</span> space, Parent-pointer <span class="math-inline">$O(1)$</span> space)?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I implement Two-Heap Running Median and Lazy Deletion Heap without <span class="math-inline">$O(N)$</span> <code>heap.remove()</code>?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Can I write a 15-line Fenwick Tree (BIT) when dynamic range sums + updates appear?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Tree Recursion Contract:</strong> Separate <strong>value returned to parent</strong> (single non-forking branch) from <strong>global optimum updated at node</strong> (bending path <code>left → node → right</code>)!</li><li><strong>3 LCA Variants:</strong> General Tree post-order (verify both exist if optional!), BST <span class="math-inline">$O(1)$</span>-space walk, and Parent-Pointer 2-pointer intersection (<span class="math-inline">$O(1)$</span> space).</li><li><strong>4 Heap Patterns:</strong> Top-K = <strong>Min-Heap size K</strong> (<span class="math-inline">$O(N \log K)$</span>); K-Way Merge; Two-Heap Median (<code>len(low)</code> equals <code>len(high)</code> or <code>len(high)+1</code>); <strong>Lazy Deletion</strong> with tombstone map (<code>valid_size</code> tracked separately!).</li><li><strong>Dynamic Range Sums:</strong> Write a <strong>15-line 1-indexed Fenwick Tree (BIT)</strong> (<code>i += i &amp; -i</code> / <code>i -= i &amp; -i</code>) for <span class="math-inline">$O(\log N)$</span> updates + prefix queries.</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="06-linear-window-monotonic.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 6: Linear, Window &amp; Monotonic</span></a>
+        <a class="pager-card next" href="08-graphs-at-scale.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 8: Graphs at Scale</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-the-interview-signal">1. The Interview Signal</a><a class="lvl-2" href="#2-core-mechanics-mental-models">2. Core Mechanics &amp; Mental Models</a><a class="lvl-3" href="#21-the-two-tree-recursion-archetypes">2.1 The Two Tree Recursion Archetypes</a><a class="lvl-3" href="#22-lowest-common-ancestor-lca-3-variants-you-must-know-cold">2.2 Lowest Common Ancestor (LCA) — 3 Variants You Must Know Cold</a><a class="lvl-3" href="#23-tries-radix-trees-prefix-trees-in-real-systems">2.3 Tries &amp; Radix Trees (Prefix Trees in Real Systems)</a><a class="lvl-3" href="#24-heaps-the-four-senior-patterns">2.4 Heaps — The Four Senior Patterns</a><a class="lvl-3" href="#25-fenwick-tree-binary-indexed-tree-15-lines-of-dynamic-range-magic">2.5 Fenwick Tree (Binary Indexed Tree) — 15 Lines of Dynamic Range Magic</a><a class="lvl-2" href="#3-worked-production-examples-code">3. Worked Production Examples &amp; Code</a><a class="lvl-3" href="#example-1-binary-tree-maximum-path-sum-bottom-up-post-order-mastery">Example 1: Binary Tree Maximum Path Sum (Bottom-Up Post-Order Mastery)</a><a class="lvl-3" href="#example-2-sliding-window-median-two-heaps-lazy-deletion-google-meta-hard">Example 2: Sliding Window Median (Two Heaps + Lazy Deletion — Google / Meta Hard)</a><a class="lvl-2" href="#4-the-gauntlet-tier-1-interview-questions">4. The Gauntlet (Tier-1 Interview Questions)</a><a class="lvl-3" href="#question-1-serialize-and-deserialize-a-binary-or-n-ary-tree">Question 1: Serialize and Deserialize a Binary (or N-ary) Tree</a><a class="lvl-3" href="#question-2-autocomplete-engine-with-top-3-hot-queries-trie-caching">Question 2: Autocomplete Engine With Top-3 Hot Queries (Trie + Caching)</a><a class="lvl-3" href="#question-3-word-search-ii-grid-backtracking-trie-pruning">Question 3: Word Search II (Grid Backtracking + Trie Pruning)</a><a class="lvl-3" href="#question-4-meeting-rooms-server-task-assignment-with-priority-two-heap-simulation">Question 4: Meeting Rooms / Server Task Assignment With Priority (Two-Heap Simulation)</a><a class="lvl-3" href="#question-5-count-of-smaller-numbers-after-self-dynamic-order-statistics">Question 5: Count of Smaller Numbers After Self (Dynamic Order Statistics)</a><a class="lvl-3" href="#chapter-7-quick-reference-checklist">Chapter 7 Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>
