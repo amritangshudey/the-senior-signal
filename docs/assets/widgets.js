@@ -321,7 +321,7 @@ function mountConsistentHashWidget(root) {
           <button class="w-btn" id="ch-v50">50 VNodes / shard</button>
           <button class="w-btn" id="ch-v150">150 VNodes / shard (Balanced!)</button>
         </div>
-        <div style="display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:center;" id="ch-grid">
+        <div class="ch-ring-grid" id="ch-grid">
           <svg id="ch-svg" viewBox="0 0 220 220" width="210" height="210"></svg>
           <div id="ch-bars"></div>
         </div>
@@ -998,7 +998,7 @@ function mountPathfindingGridWidget(root) {
           <button class="w-btn" id="pf-reset">Reset Map</button>
           <span style="font-size:.76rem;color:var(--text-muted)">Click any cell: Open (1) → Traffic/Mud (5) → Wall (∞)</span>
         </div>
-        <div class="pf-grid" id="pf-grid"></div>
+        <div class="pf-grid-wrap"><div class="pf-grid" id="pf-grid"></div></div>
         <div class="w-metrics" id="pf-metrics"></div>
         <p class="w-caption" id="pf-cap"></p>
       </div>

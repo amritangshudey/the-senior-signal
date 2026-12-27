@@ -26,8 +26,12 @@
   function updateThemeBtn(t) {
     const btn = document.getElementById("theme-btn");
     if (!btn) return;
-    const labels = { light: "☀️ Paper", dark: "🌙 Midnight", sepia: "📜 Sepia" };
-    btn.textContent = labels[t] || t;
+    const labels = {
+      light: '☀️ <span class="hide-sm">Paper</span>',
+      dark: '🌙 <span class="hide-sm">Midnight</span>',
+      sepia: '📜 <span class="hide-sm">Sepia</span>',
+    };
+    btn.innerHTML = labels[t] || t;
   }
 
   async function renderMermaidDiagrams(theme) {
@@ -77,10 +81,77 @@
     renderMermaidDiagrams(next);
   };
 
-  // 2. Sidebar & Code Copy
+  // 2. Sidebar (with Mobile Backdrop), Toast, Font Scale & Code Copy
+  window.showToast = function (msg, kind) {
+    document.querySelectorAll(".sync-toast").forEach((t) => t.remove());
+    const toast = document.createElement("div");
+    toast.className = "sync-toast" + (kind ? " toast-" + kind : "");
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add("fade-out");
+      setTimeout(() => toast.remove(), 260);
+    }, 2400);
+  };
+
   window.toggleSidebar = function () {
     const sb = document.getElementById("sidebar");
-    if (sb) sb.classList.toggle("open");
+    const bd = document.getElementById("sidebar-backdrop");
+    if (!sb) return;
+    const isOpen = sb.classList.toggle("open");
+    if (bd) bd.classList.toggle("open", isOpen);
+    document.body.classList.toggle("nav-locked", isOpen);
+  };
+  window.closeSidebar = function () {
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("sidebar-backdrop");
+    if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("open");
+    document.body.classList.remove("nav-locked");
+  };
+
+  window.openMobileToc = function () {
+    const modal = document.getElementById("mobile-toc-modal");
+    const body = document.getElementById("mobile-toc-body");
+    const toc = document.querySelector(".toc");
+    if (!modal || !body || !toc) return;
+    body.innerHTML = toc.innerHTML;
+    body.querySelectorAll("a[href^='#']").forEach((a) => {
+      a.addEventListener("click", () => {
+        window.closeMobileToc();
+        const id = a.getAttribute("href").slice(1);
+        const card = document.querySelector('.qa-card[data-qa-target="' + CSS.escape(id) + '"]');
+        if (card && !card.classList.contains("qa-open")) {
+          card.classList.add("qa-open");
+          const btn = card.querySelector(".qa-question-btn");
+          if (btn) {
+            btn.setAttribute("aria-expanded", "true");
+            const chev = btn.querySelector(".qa-chevron");
+            if (chev) chev.textContent = "Hide ▴";
+          }
+        }
+      });
+    });
+    modal.classList.add("open");
+  };
+  window.closeMobileToc = function () {
+    const modal = document.getElementById("mobile-toc-modal");
+    if (modal) modal.classList.remove("open");
+  };
+
+  window.adjustFontScale = function (delta) {
+    const cur = Number(localStorage.getItem("tss-font-scale") || "1");
+    const next = Math.min(1.24, Math.max(0.88, Math.round((cur + delta) * 100) / 100));
+    localStorage.setItem("tss-font-scale", String(next));
+    document.documentElement.style.setProperty("--reading-scale", String(next));
+    window.showToast("Text size: " + Math.round(next * 100) + "%");
+  };
+
+  window.toggleReadingViewQuick = function () {
+    const cur = document.body.getAttribute("data-reading-view") || "book";
+    const next = cur === "qa" ? "book" : "qa";
+    window.setReadingView(next);
+    window.showToast(next === "qa" ? "💬 Switched to Q&A Study View" : "📖 Switched to Book View");
   };
 
   window.copyCode = function (btn) {
@@ -108,6 +179,8 @@
         const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
         bar.style.width = Math.min(100, Math.max(0, pct)) + "%";
       }
+      const btt = document.getElementById("back-to-top");
+      if (btt) btt.classList.toggle("visible", window.scrollY > 420);
       if (sections.length) {
         let current = sections[0].id;
         const y = window.scrollY + 110;
@@ -232,6 +305,7 @@
     else set.add(page);
     saveMastered(Array.from(set));
     syncMasteryUI();
+    window.showToast(set.has(page) ? "🎉 Chapter marked Mastered!" : "Chapter mastery removed");
   };
 
   // 7. Homepage Target Company Loop Filter
@@ -371,6 +445,8 @@
     };
     saveSrsStore(store);
     syncSrsCardUI();
+    const msgs = { again: "🔴 Added to Weak-Cards Deck (Due Now)", hard: "🟡 Rated Hard (Review in 3d)", mastered: "🟢 Marked Mastered (Next review in " + intervalDays + "d)" };
+    window.showToast(msgs[rating] || "Saved rating");
   };
 
   window.setSrsDeckFilter = function (filter, btn) {
@@ -593,6 +669,7 @@
 
     const bellBtn = document.getElementById("plan-bell-btn");
     const badge = document.getElementById("plan-badge");
+    const dockBadge = document.getElementById("dock-plan-badge");
     if (bellBtn && badge) {
       bellBtn.classList.remove("has-backlog", "all-clear");
       if (backlogCnt > 0) {
@@ -603,6 +680,18 @@
       } else {
         bellBtn.classList.add("all-clear");
         badge.textContent = "✓";
+      }
+    }
+    if (dockBadge) {
+      dockBadge.classList.remove("is-backlog", "is-done");
+      if (backlogCnt > 0) {
+        dockBadge.textContent = "!" + backlogCnt;
+        dockBadge.classList.add("is-backlog");
+      } else if (curLeft > 0) {
+        dockBadge.textContent = String(curLeft);
+      } else {
+        dockBadge.textContent = "✓";
+        dockBadge.classList.add("is-done");
       }
     }
 
@@ -966,6 +1055,8 @@
     });
     const ctrl = document.getElementById("qa-mode-controls");
     if (ctrl) ctrl.style.display = view === "qa" ? "flex" : "none";
+    const dockQa = document.getElementById("dock-qa-btn");
+    if (dockQa) dockQa.classList.toggle("active", view === "qa");
     updateQuizToggleLabel();
   };
 
@@ -986,6 +1077,8 @@
 
   // 9. Boot Everything on DOMContentLoaded
   window.addEventListener("DOMContentLoaded", () => {
+    const savedScale = localStorage.getItem("tss-font-scale");
+    if (savedScale) document.documentElement.style.setProperty("--reading-scale", savedScale);
     updateThemeBtn(savedTheme);
     initScrollAndToc();
     syncMasteryUI();
@@ -1005,10 +1098,14 @@
     const sModal = document.getElementById("sync-modal");
     if (sModal) sModal.addEventListener("click", (e) => { if (e.target === sModal) closeSyncModal(); });
 
+    const tModal = document.getElementById("mobile-toc-modal");
+    if (tModal) tModal.addEventListener("click", (e) => { if (e.target === tModal) closeMobileToc(); });
+
     const lb = document.getElementById("diagram-lightbox");
     if (lb) lb.addEventListener("click", (e) => { if (e.target === lb) closeDiagramLightbox(); });
 
     document.addEventListener("keydown", (e) => {
+      const inField = ["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement || {}).tagName);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         openSearch();
@@ -1016,7 +1113,13 @@
         closeSearch();
         closePlannerModal();
         closeSyncModal();
+        closeMobileToc();
+        closeSidebar();
         closeDiagramLightbox();
+      } else if (!inField && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === "q" && document.getElementById("view-mode-bar")) window.toggleReadingViewQuick();
+        else if (k === "p") window.openPlannerModal();
       }
     });
 

@@ -748,10 +748,10 @@ def render_topbar_timer() -> str:
     return (
         '<button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" '
         'title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications">'
-        '<span>📅 Plan</span><span class="plan-badge" id="plan-badge">…</span></button>'
-        '<button class="btn" id="sync-btn" type="button" onclick="openSyncModal()" '
+        '<span class="btn-ico">📅</span><span class="hide-sm">Plan</span><span class="plan-badge" id="plan-badge">…</span></button>'
+        '<button class="btn hide-mobile" id="sync-btn" type="button" onclick="openSyncModal()" '
         'title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button>'
-        '<div class="interview-timer" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)">'
+        '<div class="interview-timer hide-tablet" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)">'
         '<button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button>'
         '<button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button>'
         '<span class="timer-display" id="timer-display">45:00</span>'
@@ -761,8 +761,44 @@ def render_topbar_timer() -> str:
     )
 
 
+def render_mobile_dock(is_chapter: bool) -> str:
+    if is_chapter:
+        return (
+            '<nav class="mobile-dock" aria-label="Mobile Quick Navigation">'
+            '<button class="dock-btn" type="button" onclick="toggleSidebar()"><span>☰</span><small>Chapters</small></button>'
+            '<button class="dock-btn" type="button" onclick="openMobileToc()"><span>📑</span><small>Outline</small></button>'
+            '<button class="dock-btn" type="button" onclick="openPlannerModal()"><span class="dock-ico-wrap">📅<b class="dock-badge" id="dock-plan-badge"></b></span><small>Plan</small></button>'
+            '<button class="dock-btn" id="dock-qa-btn" type="button" onclick="toggleReadingViewQuick()"><span>💬</span><small>Q&amp;A</small></button>'
+            '<button class="dock-btn" type="button" onclick="openSyncModal()"><span>☁️</span><small>Sync</small></button>'
+            "</nav>"
+        )
+    return (
+        '<nav class="mobile-dock" aria-label="Mobile Quick Navigation">'
+        '<a class="dock-btn active" href="index.html"><span>🏠</span><small>Home</small></a>'
+        '<button class="dock-btn" type="button" onclick="openPlannerModal()"><span class="dock-ico-wrap">📅<b class="dock-badge" id="dock-plan-badge"></b></span><small>Plan</small></button>'
+        '<button class="dock-btn" type="button" onclick="openSearch()"><span>🔍</span><small>Search</small></button>'
+        '<button class="dock-btn" type="button" onclick="openSyncModal()"><span>☁️</span><small>Sync</small></button>'
+        '<button class="dock-btn" type="button" onclick="cycleTheme()"><span>🎨</span><small>Theme</small></button>'
+        "</nav>"
+    )
+
+
 def shared_modals_and_scripts() -> str:
     return """
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+  <button class="back-to-top" id="back-to-top" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+  <div class="modal-backdrop" id="mobile-toc-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <strong style="font-size:.95rem;">📑 On This Page</strong>
+        <button class="btn" type="button" onclick="closeMobileToc()">✕ Close</button>
+      </div>
+      <div class="mobile-toc-body" id="mobile-toc-body"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="sync-modal">
     <div class="sync-modal">
       <div class="planner-modal-bar">
@@ -893,7 +929,10 @@ def render_homepage(all_chapters: list[ChapterMeta]) -> str:
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Senior Signal" />
+  <meta name="theme-color" content="#3b5bdb" />
   <title>The Senior Signal — First-Principles Systems, Algorithms &amp; Architecture</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
@@ -902,13 +941,13 @@ def render_homepage(all_chapters: list[ChapterMeta]) -> str:
   <header class="topbar">
     <a class="brand" href="index.html">
       <span class="brand-mark">L5</span>
-      <span>The Senior Signal</span>
+      <span class="brand-name">The Senior Signal</span>
       <span class="brand-sub">Tier-1 Engineering Interview Manual</span>
     </a>
     <div class="topbar-actions">
       {render_topbar_timer()}
-      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
-      <a class="btn" href="print-all.html">🖨️ Full PDF</a>
+      <button class="btn" type="button" onclick="openSearch()" aria-label="Search">🔍 <span class="hide-sm">Search</span> <span class="kbd hide-mobile">⌘K</span></button>
+      <a class="btn hide-mobile" href="print-all.html">🖨️ Full PDF</a>
       <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
     </div>
   </header>
@@ -1002,6 +1041,7 @@ def render_homepage(all_chapters: list[ChapterMeta]) -> str:
     </div>
   </main>
 
+  {render_mobile_dock(False)}
   {shared_modals_and_scripts()}
 </body>
 </html>
@@ -1045,7 +1085,10 @@ def render_chapter_page(
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Senior Signal" />
+  <meta name="theme-color" content="#3b5bdb" />
   <title>{html.escape(ch.h1_title or ch.nav_title)} — The Senior Signal</title>
   <link rel="stylesheet" href="assets/style.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
@@ -1054,18 +1097,18 @@ def render_chapter_page(
 <body>
   <div id="progress-bar"></div>
   <header class="topbar">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()">☰ Chapters</button>
+    <div class="topbar-left">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()" aria-label="Chapters">☰ <span class="hide-sm">Chapters</span></button>
       <a class="brand" href="index.html">
         <span class="brand-mark">L5</span>
-        <span>The Senior Signal</span>
+        <span class="brand-name">The Senior Signal</span>
         <span class="brand-sub">{html.escape(ch.part_kicker)}</span>
       </a>
     </div>
     <div class="topbar-actions">
       {render_topbar_timer()}
-      <button class="btn" type="button" onclick="openSearch()">🔍 Search <span class="kbd">⌘K</span></button>
-      <a class="btn" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" type="button" onclick="openSearch()" aria-label="Search">🔍 <span class="hide-sm">Search</span> <span class="kbd hide-mobile">⌘K</span></button>
+      <a class="btn hide-mobile" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
       <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
     </div>
   </header>
@@ -1093,9 +1136,15 @@ def render_chapter_page(
           <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
           <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
         </div>
-        <div class="qa-mode-controls" id="qa-mode-controls">
-          <span class="qa-count-pill" id="qa-count-pill"></span>
-          <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Hide All (Quiz Mode)</button>
+        <div class="view-bar-right">
+          <div class="qa-mode-controls" id="qa-mode-controls">
+            <span class="qa-count-pill" id="qa-count-pill"></span>
+            <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Quiz Mode</button>
+          </div>
+          <div class="font-controls" title="Adjust reading text size">
+            <button class="font-btn" type="button" onclick="adjustFontScale(-0.08)" aria-label="Decrease font size">A−</button>
+            <button class="font-btn" type="button" onclick="adjustFontScale(0.08)" aria-label="Increase font size">A+</button>
+          </div>
         </div>
       </div>
 
@@ -1123,6 +1172,7 @@ def render_chapter_page(
     </aside>
   </div>
 
+  {render_mobile_dock(True)}
   {shared_modals_and_scripts()}
 </body>
 </html>
