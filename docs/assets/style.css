@@ -103,6 +103,37 @@
   --violet-soft: rgba(109, 40, 217, 0.09);
 }
 
+[data-theme="shadow"] {
+  /* Solo Leveling — Shadow Monarch Holographic System Theme */
+  --bg: #050814;
+  --bg-surface: #0b1124;
+  --bg-subtle: #101935;
+  --bg-code: #030610;
+  --bg-code-bar: #0a1228;
+  --text: #eaf4ff;
+  --text-secondary: #9fb8db;
+  --text-muted: #6c87b0;
+  --border: rgba(56, 189, 248, 0.18);
+  --border-strong: rgba(56, 189, 248, 0.34);
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.13);
+  --accent-glow: rgba(56, 189, 248, 0.32);
+
+  --emerald: #2dd4bf;
+  --emerald-soft: rgba(45, 212, 191, 0.13);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.13);
+  --rose: #fb7185;
+  --rose-soft: rgba(251, 113, 133, 0.14);
+  --violet: #a855f7;
+  --violet-soft: rgba(168, 85, 247, 0.16);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.06);
+  --shadow-md: 0 10px 36px rgba(0, 0, 0, 0.6), 0 0 22px rgba(56, 189, 248, 0.1);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 36px rgba(168, 85, 247, 0.16);
+}
+
 /* Base Reset */
 *, *::before, *::after { box-sizing: border-box; }
 html {
@@ -1848,6 +1879,275 @@ ul.checklist { list-style: none; padding-left: 0; }
 .table-wrap, .code-block pre, .math-block, .mermaid {
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   SOLO LEVELING [SYSTEM] RPG HUD, HUNTER PROFILE, LEVEL-UP & ARCADE STRIP
+   ========================================================================== */
+.rank-hud-btn {
+  padding: 4px 9px;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  border-width: 1.5px;
+}
+.rank-emblem {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #fff;
+  background: #64748b;
+}
+.rank-hud-btn.rank-e .rank-emblem, .hunter-crest.rank-e { background: linear-gradient(135deg, #475569, #64748b); }
+.rank-hud-btn.rank-d .rank-emblem, .hunter-crest.rank-d { background: linear-gradient(135deg, #059669, #10b981); }
+.rank-hud-btn.rank-c .rank-emblem, .hunter-crest.rank-c { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+.rank-hud-btn.rank-b .rank-emblem, .hunter-crest.rank-b { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+.rank-hud-btn.rank-a .rank-emblem, .hunter-crest.rank-a { background: linear-gradient(135deg, #d97706, #f59e0b); }
+.rank-hud-btn.rank-s .rank-emblem, .hunter-crest.rank-s { background: linear-gradient(135deg, #e11d48, #9333ea); box-shadow: 0 0 14px rgba(168, 85, 247, 0.55); }
+.rank-hud-btn.rank-n .rank-emblem, .hunter-crest.rank-n { background: linear-gradient(135deg, #0ea5e9, #a855f7, #f43f5e); box-shadow: 0 0 18px rgba(56, 189, 248, 0.65); }
+.hud-lvl { font-size: 0.76rem; }
+
+/* Homepage Hunter Card */
+.hunter-card { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.hunter-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.hunter-crest {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+.hunter-crest.lg { width: 64px; height: 64px; font-size: 1.85rem; border-radius: 16px; }
+.hunter-id { min-width: 0; }
+.hunter-sys-tag { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); }
+.hunter-title { font-weight: 800; font-size: 0.96rem; line-height: 1.25; }
+.hunter-sub { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+.xp-track { height: 9px; margin-bottom: 10px; }
+.xp-fill { background: linear-gradient(90deg, #38bdf8, #818cf8, #a855f7); box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+.hunter-mini-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px; }
+.h-stat-pill {
+  padding: 5px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+}
+.h-stat-pill span { display: block; color: var(--text-muted); font-weight: 700; }
+.h-stat-pill b { display: block; font-size: 0.72rem; margin-top: 2px; }
+.h-stat-track { height: 4px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; margin: 3px 2px 0; }
+.h-stat-track > div { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+/* Holographic [SYSTEM] Modal */
+.system-modal {
+  width: min(820px, 95vw);
+  max-height: 88dvh;
+  background: var(--bg-surface);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--border-strong));
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg), 0 0 40px var(--accent-glow);
+}
+.system-modal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(90deg, var(--accent-soft), var(--violet-soft));
+}
+.sys-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--accent);
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+}
+.system-modal-body { padding: 18px 20px 22px; overflow-y: auto; }
+.sys-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg));
+  margin-bottom: 14px;
+}
+.sys-rank-line { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.15; }
+.sys-lvl-line { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+.sys-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sys-panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--bg);
+}
+.sys-panel h4 { margin: 0 0 10px; font-size: 0.86rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+.sys-stat-row { display: grid; grid-template-columns: 125px 1fr 30px; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.78rem; }
+.sys-stat-lbl { display: flex; gap: 6px; align-items: baseline; }
+.sys-stat-lbl strong { font-family: var(--font-mono); color: var(--accent); }
+.sys-stat-lbl span { color: var(--text-muted); font-size: 0.72rem; }
+.sys-stat-track { height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+.sys-stat-track > div { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+.sys-stat-val { font-family: var(--font-mono); font-weight: 750; text-align: right; }
+.sys-quest-list { display: flex; flex-direction: column; gap: 7px; }
+.sys-q-item {
+  font-size: 0.81rem;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sys-q-item.done { border-color: var(--emerald); background: var(--emerald-soft); }
+.sys-q-item.done span { color: var(--emerald); font-weight: 900; }
+.sys-ach-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sys-ach {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+.sys-ach.locked { opacity: 0.45; filter: grayscale(0.8); }
+.sys-ach.unlocked { border-color: var(--accent); background: var(--accent-soft); }
+.sys-ach-ico { font-size: 1.25rem; }
+.sys-ach strong { display: block; font-size: 0.82rem; }
+.sys-ach small { display: block; font-size: 0.72rem; color: var(--text-muted); }
+
+/* Holographic Level-Up Notification Banner */
+.levelup-banner {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translate(-50%, -24px) scale(0.95);
+  z-index: 1600;
+  min-width: min(360px, 90vw);
+  padding: 14px 22px;
+  border-radius: 14px;
+  border: 2px solid #38bdf8;
+  background: rgba(5, 10, 26, 0.94);
+  color: #f0f9ff;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 32px rgba(56, 189, 248, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.levelup-banner.open { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.lvlup-kicker { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.14em; color: #38bdf8; font-weight: 800; }
+.lvlup-main { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 900; margin: 3px 0; }
+.lvlup-main span { color: #a855f7; }
+.lvlup-sub { font-size: 0.82rem; color: #bae6fd; font-weight: 600; }
+
+/* Homepage Arcade Strip (AI Research Guild + Motion Labs) */
+.arcade-strip { margin-top: 26px; }
+.arcade-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.arcade-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.arcade-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 16px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.16s ease;
+}
+.arcade-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.arcade-card.arcade-boss {
+  border-color: color-mix(in srgb, var(--violet) 50%, var(--border));
+  background: linear-gradient(145deg, var(--violet-soft), var(--bg-surface));
+}
+.arcade-tag { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; color: var(--accent); }
+.arcade-boss .arcade-tag { color: var(--violet); }
+.arcade-card strong { font-size: 0.9rem; line-height: 1.3; }
+.arcade-card span:last-child { font-size: 0.77rem; color: var(--text-secondary); line-height: 1.45; }
+
+/* Motion Visualizer & AI Quest Board Styles */
+.motion-stage {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.motion-stage svg { display: block; width: 100%; height: auto; min-width: 520px; }
+.motion-narration {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border-left: 3.5px solid var(--accent);
+  background: var(--accent-soft);
+  font-size: 0.84rem;
+  font-weight: 550;
+}
+.quest-board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.quest-card {
+  padding: 14px 15px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+.quest-card.cleared { border-color: var(--emerald); background: color-mix(in srgb, var(--emerald-soft) 60%, var(--bg)); }
+.quest-card.boss { border-color: color-mix(in srgb, var(--violet) 55%, var(--border)); }
+.quest-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.quest-xp { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: var(--amber); }
+.quest-title { font-weight: 750; font-size: 0.9rem; line-height: 1.3; }
+.quest-desc { font-size: 0.79rem; color: var(--text-secondary); line-height: 1.45; }
+.quest-deliverable { font-family: var(--font-mono); font-size: 0.71rem; color: var(--text-muted); padding: 5px 8px; border-radius: 6px; background: var(--bg-subtle); }
+.paper-vault-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+.paper-chk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-size: 0.78rem;
+}
+.paper-chk-row.read { opacity: 0.72; border-color: var(--emerald); }
+.paper-chk-row label { display: flex; align-items: center; gap: 7px; cursor: pointer; flex: 1; min-width: 0; }
+.paper-chk-row input { accent-color: var(--emerald); width: 15px; height: 15px; flex-shrink: 0; }
+
+@media (max-width: 1040px) {
+  .arcade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .arcade-grid, .sys-grid, .sys-ach-grid, .quest-board-grid, .paper-vault-grid { grid-template-columns: 1fr; }
+  .system-modal { width: 100vw; max-height: 90dvh; border-radius: 18px 18px 0 0; border-bottom: 0; }
+  .sys-hero { flex-direction: column; text-align: center; }
+  .rank-hud-btn .hud-lvl { display: none; }
 }
 .planner-summary-row {
   display: flex;

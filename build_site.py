@@ -50,7 +50,7 @@ BOOK_SPEC = [
             ("01-cs-and-systems-fundamentals/01-os-concurrency-and-memory-models.md", "Ch 1: OS, Concurrency & Memory", "01-os-concurrency.html", "01", ["google", "microsoft", "atlassian", "meta"], ("CPU Caches", "cache-line")),
             ("01-cs-and-systems-fundamentals/02-networking-protocols-and-load-balancing.md", "Ch 2: Networking & Load Balancing", "02-networking.html", "02", ["google", "microsoft", "meta", "amazon"], ("TLS 1.3", "latency-waterfall")),
             ("01-cs-and-systems-fundamentals/03-database-and-storage-internals.md", "Ch 3: Database & Storage Internals", "03-databases.html", "03", ["google", "microsoft", "atlassian", "amazon"], ("B+ Trees vs. LSM-Trees", "storage-engine")),
-            ("01-cs-and-systems-fundamentals/04-distributed-systems-primitives.md", "Ch 4: Distributed Systems Primitives", "04-distributed-systems.html", "04", ["google", "microsoft", "atlassian", "meta", "amazon"], ("Sharding & Consistent Hashing", "consistent-hash")),
+            ("01-cs-and-systems-fundamentals/04-distributed-systems-primitives.md", "Ch 4: Distributed Systems Primitives", "04-distributed-systems.html", "04", ["google", "microsoft", "atlassian", "meta", "amazon"], [("Sharding & Consistent Hashing", "consistent-hash"), ("Consensus (Raft)", "motion-raft")]),
         ],
     ),
     (
@@ -84,7 +84,7 @@ BOOK_SPEC = [
         "The 45-minute L5 driving framework, back-of-the-envelope scale math, core distributed building blocks, and end-to-end global architectures.",
         False,
         [
-            ("04-high-level-system-design/01-the-45-minute-l5-framework.md", "Ch 14: The 45-Min L5 Framework", "14-hld-framework.html", "14", ["google", "meta", "amazon", "microsoft", "atlassian"], ("Phase 2: Surgical Back-of-the-Envelope", "scale-calc")),
+            ("04-high-level-system-design/01-the-45-minute-l5-framework.md", "Ch 14: The 45-Min L5 Framework", "14-hld-framework.html", "14", ["google", "meta", "amazon", "microsoft", "atlassian"], [("Phase 2: Surgical Back-of-the-Envelope", "scale-calc"), ("Phase 4: High-Level Architecture", "motion-request-flow")]),
             ("04-high-level-system-design/02-core-distributed-building-blocks.md", "Ch 15: Core Building Blocks", "15-hld-building-blocks.html", "15", ["google", "meta", "amazon", "atlassian"], ("Caching & Stampede Defense", "cache-stampede")),
             ("04-high-level-system-design/03-case-studies-core-infrastructure.md", "Ch 16: Case Studies — Infra", "16-hld-infra-cases.html", "16", ["google", "microsoft", "amazon"], None),
             ("04-high-level-system-design/04-case-studies-global-products.md", "Ch 17: Case Studies — Products", "17-hld-product-cases.html", "17", ["meta", "atlassian", "google", "amazon"], ("Hybrid Fan-Out", "fanout-sim")),
@@ -96,10 +96,11 @@ BOOK_SPEC = [
         "2026 mandatory pillar: KV-cache & inference economics, Hybrid ACL-aware RAG, durable MCP agents & sandboxing, prompt-injection security, and evals.",
         False,
         [
-            ("05-ai-systems-and-agents/01-llm-inference-serving-and-economics.md", "Ch 18: LLM Inference & Economics", "18-llm-inference.html", "18", ["google", "microsoft", "meta"], ("KV-Cache VRAM Math", "llm-economics")),
+            ("05-ai-systems-and-agents/01-llm-inference-serving-and-economics.md", "Ch 18: LLM Inference & Economics", "18-llm-inference.html", "18", ["google", "microsoft", "meta"], [("Physics of Transformer Inference", "motion-llm-pipeline"), ("KV-Cache VRAM Math", "llm-economics")]),
             ("05-ai-systems-and-agents/02-production-rag-and-hybrid-search.md", "Ch 19: Production RAG & Hybrid Search", "19-production-rag.html", "19", ["google", "microsoft", "atlassian"], ("Hybrid Retrieval Funnel", "hybrid-rag")),
             ("05-ai-systems-and-agents/03-agentic-systems-tools-and-sandboxing.md", "Ch 20: Agentic Systems & Sandboxing", "20-agentic-systems.html", "20", ["google", "microsoft", "atlassian", "meta"], ("Tool Calling, MCP", "agent-tracer")),
             ("05-ai-systems-and-agents/04-ai-guardrails-evals-and-case-studies.md", "Ch 21: Guardrails, Evals & AI HLD", "21-ai-guardrails-evals.html", "21", ["google", "microsoft", "atlassian", "meta", "amazon"], None),
+            ("05-ai-systems-and-agents/05-ai-research-and-publications-guild.md", "Ch 21B: AI Research Guild & Boss Quests", "21b-ai-research-guild.html", "21B", ["google", "microsoft", "meta", "amazon"], [("Transformer Architecture, Attention", "motion-llm-pipeline"), ("Stage 3 — Playable AI Research Quests", "ai-research-quests")]),
         ],
     ),
     (
@@ -137,7 +138,7 @@ class ChapterMeta:
     html_name: str
     num: str
     companies: list[str]
-    widget_anchor: tuple[str, str] | None
+    widget_anchor: tuple[str, str] | list[tuple[str, str]] | None
     exists: bool
     h1_title: str = ""
     epigraph: str = ""
@@ -341,7 +342,7 @@ def parse_list(lines: list[str], start: int) -> tuple[str, int]:
 
 def parse_markdown_body(
     md_text: str,
-    widget_anchor: tuple[str, str] | None = None,
+    widget_anchor: tuple[str, str] | list[tuple[str, str]] | None = None,
     chapter_html: str = "",
     chapter_title: str = "",
 ) -> tuple[str, str, str, list[tuple[int, str, str]], list[dict[str, str]]]:
@@ -390,11 +391,15 @@ def parse_markdown_body(
         used_ids[base] = cnt + 1
         return base if cnt == 0 else f"{base}-{cnt}"
 
+    widget_anchors: list[tuple[str, str]] = (
+        [] if widget_anchor is None else ([widget_anchor] if isinstance(widget_anchor, tuple) else list(widget_anchor))
+    )
+
     def render_blocks(block_lines: list[str], allow_widget: bool = True) -> str:
         out: list[str] = []
         j = 0
         m = len(block_lines)
-        widget_injected = False
+        injected_widgets: set[int] = set()
         in_gauntlet = False
 
         while j < m:
@@ -534,12 +539,12 @@ def parse_markdown_body(
                         "</div>"
                     )
 
-                # Inject interactive lab right after its matching section heading!
-                if allow_widget and widget_anchor and not widget_injected:
-                    anchor_substr, widget_id = widget_anchor
-                    if anchor_substr.lower() in raw_title.lower():
-                        out.append(f'<div class="widget-mount" data-widget="{html.escape(widget_id)}"></div>')
-                        widget_injected = True
+                # Inject interactive lab(s) right after matching section heading!
+                if allow_widget and widget_anchors:
+                    for w_idx, (anchor_substr, widget_id) in enumerate(widget_anchors):
+                        if w_idx not in injected_widgets and anchor_substr.lower() in raw_title.lower():
+                            out.append(f'<div class="widget-mount" data-widget="{html.escape(widget_id)}"></div>')
+                            injected_widgets.add(w_idx)
 
                 j += 1
                 continue
@@ -746,6 +751,10 @@ def render_sidebar(all_chapters: list[ChapterMeta], active_html: str) -> str:
 
 def render_topbar_timer() -> str:
     return (
+        '<button class="btn rank-hud-btn" id="hunter-rank-pill" type="button" onclick="openSystemModal()" '
+        'title="Open [SYSTEM] Hunter Status, XP, Stats &amp; Daily Quest">'
+        '<span class="rank-emblem" id="hud-rank-letter">E</span>'
+        '<span class="hud-lvl" id="hud-lvl-txt">Lv.1</span></button>'
         '<button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" '
         'title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications">'
         '<span class="btn-ico">📅</span><span class="hide-sm">Plan</span><span class="plan-badge" id="plan-badge">…</span></button>'
@@ -788,6 +797,21 @@ def shared_modals_and_scripts() -> str:
   <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
 
   <button class="back-to-top" id="back-to-top" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+  <div class="levelup-banner" id="levelup-banner" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="system-modal">
+    <div class="system-modal">
+      <div class="system-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="sys-kicker">[ SYSTEM ]</span>
+          <strong style="font-size:.96rem;letter-spacing:.04em;text-transform:uppercase;">Hunter Status &amp; Daily Quest</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSystemModal()">✕ Close</button>
+      </div>
+      <div class="system-modal-body" id="system-modal-body"></div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="mobile-toc-modal">
     <div class="sync-modal">
@@ -882,10 +906,19 @@ def shared_modals_and_scripts() -> str:
 """
 
 
+def count_labs(chapters: list[ChapterMeta]) -> int:
+    total = 0
+    for c in chapters:
+        if not c.widget_anchor:
+            continue
+        total += 1 if isinstance(c.widget_anchor, tuple) else len(c.widget_anchor)
+    return total
+
+
 def render_homepage(all_chapters: list[ChapterMeta]) -> str:
     live = [c for c in all_chapters if c.exists]
     total_words = sum(c.word_count for c in live)
-    lab_count = sum(1 for c in live if c.widget_anchor)
+    lab_count = count_labs(live)
 
     bento_cards: list[str] = []
     for kicker, part_title, part_desc, featured, ch_specs in BOOK_SPEC:
@@ -971,23 +1004,64 @@ def render_homepage(all_chapters: list[ChapterMeta]) -> str:
       </div>
 
       <div class="hero-right">
-        <div class="mastery-card">
-          <div class="mastery-top">
-            <span class="mastery-label">Your Study Mastery</span>
-            <span class="mastery-pct" id="home-mastery-pct">0%</span>
+        <div class="mastery-card hunter-card" id="home-hunter-card">
+          <div class="hunter-top">
+            <div class="hunter-crest" id="home-rank-crest">E</div>
+            <div class="hunter-id">
+              <div class="hunter-sys-tag">[ SYSTEM • PLAYER STATUS ]</div>
+              <div class="hunter-title" id="home-rank-title">E-Rank • Awakened Novice</div>
+              <div class="hunter-sub" id="home-xp-sub">Level 1 • 0 / 200 XP • 🔥 1d Streak</div>
+            </div>
           </div>
-          <div class="mastery-bar-track">
+          <div class="mastery-bar-track xp-track">
+            <div class="mastery-bar-fill xp-fill" id="home-xp-bar"></div>
+          </div>
+          <div class="hunter-mini-stats" id="home-stat-bars"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 12px;font-size:.8rem;color:var(--text-secondary);">
+            <span>Chapters: <strong id="home-mastery-count">0 / {len(live)}</strong> (<span id="home-mastery-pct">0%</span>)</span>
+            <button class="btn" type="button" onclick="openSystemModal()" style="padding:4px 10px;font-size:.76rem;">⚔️ Status &amp; Quests</button>
+          </div>
+          <div class="mastery-bar-track" style="height:5px;margin-bottom:12px;">
             <div class="mastery-bar-fill" id="home-mastery-bar"></div>
           </div>
-          <div style="font-size:.82rem;color:var(--text-secondary);margin-bottom:14px;">
-            Completed <strong id="home-mastery-count">0 / {len(live)}</strong> live chapters. Mark chapters complete as you master their gauntlets.
-          </div>
           <div class="hero-stats-grid">
-            <div class="stat-box"><div class="stat-num">{len(live)}</div><div class="stat-lbl">Live Chapters</div></div>
-            <div class="stat-box"><div class="stat-num">{total_words // 1000}k+</div><div class="stat-lbl">Words Written</div></div>
-            <div class="stat-box"><div class="stat-num">{lab_count}</div><div class="stat-lbl">Interactive Labs</div></div>
+            <div class="stat-box"><div class="stat-num">{len(live)}</div><div class="stat-lbl">Chapters</div></div>
+            <div class="stat-box"><div class="stat-num">{total_words // 1000}k+</div><div class="stat-lbl">Words</div></div>
+            <div class="stat-box"><div class="stat-num">{lab_count}</div><div class="stat-lbl">Labs &amp; Motion</div></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="arcade-strip">
+      <div class="arcade-head">
+        <div>
+          <div class="part-kicker">◆ Interactive Motion Explainers &amp; AI Research Guild</div>
+          <h2 class="review-deck-title">Playable Dungeons &amp; Animated Visuals</h2>
+        </div>
+        <button class="btn" type="button" onclick="openSystemModal()" style="font-size:.78rem;">⚔️ View Rank &amp; Achievements</button>
+      </div>
+      <div class="arcade-grid">
+        <a class="arcade-card arcade-boss" href="21b-ai-research-guild.html">
+          <span class="arcade-tag">⚔️ AI GUILD • 6 QUESTS</span>
+          <strong>AI Research Guild: Curriculum, 24 Papers &amp; Boss Quests</strong>
+          <span>From Karpathy/CS336 &amp; arXiv Vault → arXiv Preprint Boss Dungeon (+1,900 XP)</span>
+        </a>
+        <a class="arcade-card" href="18-llm-inference.html#21-the-physics-of-transformer-inference-prefill-vs-decode">
+          <span class="arcade-tag">🎬 ANIMATED MOTION</span>
+          <strong>Transformer Prefill vs. Decode &amp; KV-Cache Flow</strong>
+          <span>Watch parallel prefill saturate Tensor Cores vs. memory-bound decode streaming</span>
+        </a>
+        <a class="arcade-card" href="04-distributed-systems.html#24-consensus-raft-safe-distributed-locking-fencing-tokens">
+          <span class="arcade-tag">🎬 ANIMATED MOTION</span>
+          <strong>Raft Leader Election &amp; Split-Brain Simulator</strong>
+          <span>Kill the Leader mid-heartbeat &amp; watch Election Timeouts + Quorum recovery live</span>
+        </a>
+        <a class="arcade-card" href="14-hld-framework.html#phase-4-high-level-architecture-v1-minutes-1524">
+          <span class="arcade-tag">🎬 ANIMATED MOTION</span>
+          <strong>End-to-End Request Packet Lifecycle</strong>
+          <span>Follow a live packet through Anycast → Envoy → Singleflight → Redis → Postgres</span>
+        </a>
       </div>
     </section>
 
@@ -1320,7 +1394,7 @@ def main() -> None:
     (OUT_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     total_words = sum(c.word_count for c in live)
-    labs = sum(1 for c in live if c.widget_anchor)
+    labs = count_labs(live)
     print(
         f"Built flagship homepage + {len(live)} chapters ({labs} interactive labs, "
         f"{len(all_gauntlet)} SRS gauntlet cards, {total_words:,} words) + print-all.html + llms.txt in {OUT_DIR}"

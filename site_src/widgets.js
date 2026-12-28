@@ -20,6 +20,10 @@ window.initInteractiveWidgets = function () {
     else if (type === "agent-tracer") mountAgentTracerWidget(el);
     else if (type === "tail-latency") mountTailLatencyWidget(el);
     else if (type === "master-calendar") mountMasterCalendarWidget(el);
+    else if (type === "ai-research-quests") mountAiResearchQuestsWidget(el);
+    else if (type === "motion-llm-pipeline") mountMotionLlmPipelineWidget(el);
+    else if (type === "motion-raft") mountMotionRaftWidget(el);
+    else if (type === "motion-request-flow") mountMotionRequestFlowWidget(el);
   });
 };
 
@@ -2022,4 +2026,540 @@ function mountMasterCalendarWidget(root) {
       <div class="widget-body" id="embedded-planner-mount"></div>
     </div>`;
   window.renderMasterPlannerInto(root.querySelector("#embedded-planner-mount"));
+}
+
+/* --------------------------------------------------------------------------
+   WIDGET 16 (Ch 21B): Playable AI Research Guild Quest Board & Paper Vault
+   -------------------------------------------------------------------------- */
+function mountAiResearchQuestsWidget(root) {
+  const Q_KEY = "tss-ai-quests";
+  const P_KEY = "tss-ai-papers";
+  let tab = "quests";
+
+  const QUESTS = [
+    { id: "q1", rank: "E", cls: "rank-e", xp: 150, title: "Quest 1: Profile the KV-Cache Memory Cliff", desc: "Run a 7B/8B model locally or on a cheap cloud GPU across 1K, 8K, and 32K context lengths. Measure real VRAM growth & TPOT degradation.", deliv: "Deliverable: 1 reproducible PyTorch/vLLM script + VRAM vs. seq_len plot" },
+    { id: "q2", rank: "D", cls: "rank-d", xp: 200, title: "Quest 2: FlashAttention & Chunked Prefill Benchmark", desc: "Compare naive static batching vs. vLLM continuous batching + Chunked Prefill under mixed 200-tok chat + 16K-tok PDF traffic.", deliv: "Deliverable: TTFT & TPOT p50/p99 latency table + PyTorch/nsys trace" },
+    { id: "q3", rank: "C", cls: "rank-c", xp: 250, title: "Quest 3: Hybrid RAG + ACL Recall-Collapse Study", desc: "Index 100K+ docs with Zipfian enterprise ACL groups in Qdrant/pgvector. Quantify Recall@10 collapse of Post-Filter vs. Pre-Filter + RRF.", deliv: "Deliverable: Open-source eval harness + Recall/Latency Pareto chart" },
+    { id: "q4", rank: "B", cls: "rank-b", xp: 300, title: "Quest 4: Agent Red-Team & Policy-Gate Benchmark", desc: "Build a 50-scenario indirect prompt-injection & retry-loop test suite comparing prompt-only vs. deterministic tool policy gates.", deliv: "Deliverable: Attack Success Rate (ASR) report + open benchmark JSON" },
+    { id: "q5", rank: "A", cls: "rank-a", xp: 400, title: "Quest 5: Land 2 Merged PRs in Tier-1 AI Infra OSS", desc: "Contribute 2 substantive PRs (perf fix, benchmark, kernel, or router test) to vLLM, SGLang, OpenTelemetry, Qdrant, or ClickHouse.", deliv: "Deliverable: 2 merged upstream PR URLs on your L5 resume" },
+    { id: "q6", rank: "S", cls: "rank-s", xp: 600, boss: true, title: "BOSS DUNGEON: Publish Empirical Paper on arXiv + Workshop Submit!", desc: "Write a crisp 6–8 page LaTeX paper with strong baselines, ablations, 95% bootstrap CIs & 1-command make bench repo. Publish on arXiv & submit to MLSys / NeurIPS / ICML workshop!", deliv: "Deliverable: arXiv preprint ID + flagship GitHub repo + engineering blog" },
+  ];
+
+  const PAPERS = [
+    ["p1", "Attention Is All You Need (2017)", "https://arxiv.org/abs/1706.03762"],
+    ["p2", "Scaling Laws for Neural LMs (2020)", "https://arxiv.org/abs/2001.08361"],
+    ["p3", "Chinchilla Compute-Optimal LMs (2022)", "https://arxiv.org/abs/2203.15556"],
+    ["p4", "RoFormer / RoPE (2021)", "https://arxiv.org/abs/2104.09864"],
+    ["p5", "Grouped-Query Attention — GQA (2023)", "https://arxiv.org/abs/2305.13245"],
+    ["p6", "Mixtral of Experts — MoE (2024)", "https://arxiv.org/abs/2401.04088"],
+    ["p7", "FlashAttention (2022)", "https://arxiv.org/abs/2205.14135"],
+    ["p8", "FlashAttention-2 (2023)", "https://arxiv.org/abs/2307.08691"],
+    ["p9", "vLLM / PagedAttention (2023)", "https://arxiv.org/abs/2309.06180"],
+    ["p10", "SGLang / RadixAttention (2023)", "https://arxiv.org/abs/2312.07104"],
+    ["p11", "Speculative Decoding (2022)", "https://arxiv.org/abs/2211.17192"],
+    ["p12", "DistServe Disaggregated Serving (2024)", "https://arxiv.org/abs/2401.09670"],
+    ["p13", "AWQ 4-Bit Quantization (2023)", "https://arxiv.org/abs/2306.00978"],
+    ["p14", "Original RAG Paper (2020)", "https://arxiv.org/abs/2005.11401"],
+    ["p15", "HNSW Vector Graphs (2016)", "https://arxiv.org/abs/1603.09320"],
+    ["p16", "ColBERT Late Interaction (2020)", "https://arxiv.org/abs/2004.12832"],
+    ["p17", "Lost in the Middle (2023)", "https://arxiv.org/abs/2307.03172"],
+    ["p18", "Direct Preference Optimization — DPO (2023)", "https://arxiv.org/abs/2305.18290"],
+    ["p19", "DeepSeek-R1 & GRPO (2025)", "https://arxiv.org/abs/2501.12948"],
+    ["p20", "ReAct Agents (2022)", "https://arxiv.org/abs/2210.03629"],
+    ["p21", "SWE-bench Coding Agents (2023)", "https://arxiv.org/abs/2310.06770"],
+    ["p22", "LLM-as-a-Judge / MT-Bench (2023)", "https://arxiv.org/abs/2306.05685"],
+    ["p23", "Indirect Prompt Injection (2023)", "https://arxiv.org/abs/2302.12173"],
+    ["p24", "Google: The Tail at Scale (2013)", "https://research.google/pubs/the-tail-at-scale/"],
+  ];
+
+  function load(k) { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch { return {}; } }
+  function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+  function render() {
+    const qState = load(Q_KEY);
+    const pState = load(P_KEY);
+    const qDone = QUESTS.filter((q) => qState[q.id]).length;
+    const pDone = PAPERS.filter(([id]) => pState[id]).length;
+    const xpEarned = QUESTS.reduce((a, q) => a + (qState[q.id] ? q.xp : 0), 0) + pDone * 25;
+
+    let inner = "";
+    if (tab === "quests") {
+      inner = `<div class="quest-board-grid">${QUESTS.map((q) => {
+        const done = Boolean(qState[q.id]);
+        return `<div class="quest-card ${done ? "cleared" : ""} ${q.boss ? "boss" : ""}">
+          <div class="quest-top">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <span class="rank-emblem ${q.cls}">${q.rank}</span>
+              <span style="font-family:var(--font-mono);font-size:.7rem;font-weight:800;color:var(--text-muted)">${q.boss ? "S-RANK BOSS" : q.rank + "-RANK QUEST"}</span>
+            </span>
+            <span class="quest-xp">+${q.xp} XP</span>
+          </div>
+          <div class="quest-title">${q.title}</div>
+          <div class="quest-desc">${q.desc}</div>
+          <div class="quest-deliverable">${q.deliv}</div>
+          <button type="button" class="btn ${done ? "" : "btn-primary"}" data-q-toggle="${q.id}" style="margin-top:auto;justify-content:center;font-size:.78rem;">
+            ${done ? "✓ Quest Cleared (Undo)" : "⚔️ Mark Quest Cleared (+" + q.xp + " XP)"}
+          </button>
+        </div>`;
+      }).join("")}</div>`;
+    } else {
+      inner = `<div class="paper-vault-grid">${PAPERS.map(([id, title, url]) => {
+        const done = Boolean(pState[id]);
+        return `<div class="paper-chk-row ${done ? "read" : ""}">
+          <label><input type="checkbox" data-p-toggle="${id}" ${done ? "checked" : ""} /><span>${title}</span></label>
+          <a href="${url}" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:.7rem;font-weight:700;flex-shrink:0;">arXiv ↗</a>
+        </div>`;
+      }).join("")}</div>`;
+    }
+
+    root.innerHTML = `
+      <div class="widget-card">
+        <div class="widget-head">
+          <div class="widget-title-wrap">
+            <span class="widget-pill">⚔️ AI Research Guild</span>
+            <span class="widget-title">Interactive Quest Board &amp; 24-Paper Vault Tracker</span>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:.75rem;font-weight:800;color:var(--accent)">${xpEarned.toLocaleString()} Guild XP Earned</span>
+        </div>
+        <div class="widget-body">
+          <div class="widget-controls">
+            <button class="w-btn ${tab === "quests" ? "active" : ""}" data-gtab="quests">⚔️ 6 Boss Quests (${qDone}/6)</button>
+            <button class="w-btn ${tab === "papers" ? "active" : ""}" data-gtab="papers">📚 24-Paper Vault (${pDone}/24 • +25 XP each)</button>
+          </div>
+          ${inner}
+        </div>
+      </div>`;
+
+    root.querySelectorAll("[data-gtab]").forEach((b) => {
+      b.onclick = () => { tab = b.getAttribute("data-gtab"); render(); };
+    });
+    root.querySelectorAll("[data-q-toggle]").forEach((b) => {
+      b.onclick = () => {
+        const id = b.getAttribute("data-q-toggle");
+        const cur = load(Q_KEY);
+        if (cur[id]) delete cur[id];
+        else cur[id] = true;
+        save(Q_KEY, cur);
+        render();
+        if (window.syncHunterRPG) window.syncHunterRPG(true);
+        const q = QUESTS.find((x) => x.id === id);
+        if (window.showToast && q) window.showToast(cur[id] ? "⚔️ Quest Cleared! +" + q.xp + " XP" : "Quest unmarked");
+      };
+    });
+    root.querySelectorAll("[data-p-toggle]").forEach((chk) => {
+      chk.onchange = () => {
+        const id = chk.getAttribute("data-p-toggle");
+        const cur = load(P_KEY);
+        if (chk.checked) cur[id] = true;
+        else delete cur[id];
+        save(P_KEY, cur);
+        render();
+        if (window.syncHunterRPG) window.syncHunterRPG(true);
+        if (window.showToast && chk.checked) window.showToast("📚 +25 XP! Paper Logged in Vault");
+      };
+    });
+  }
+  render();
+}
+
+/* --------------------------------------------------------------------------
+   WIDGET 17 (Ch 18 & Ch 21B): Animated Motion Explainer —
+   Transformer Prefill (Compute-Bound) vs. Decode (HBM-Bound) & PagedAttention
+   -------------------------------------------------------------------------- */
+function mountMotionLlmPipelineWidget(root) {
+  let step = 0;
+  let playing = true;
+  let timer = null;
+
+  const FRAMES = [
+    { phase: "PREFILL (Step 1/2)", compute: 94, hbm: 38, kvSlots: 2, outToks: [], px: 95, msg: "⚡ PREFILL: All 4 prompt tokens enter GPU Tensor Cores IN PARALLEL (GEMM matrix multiply) → Compute-Bound (~94% FLOPs utilization)!" },
+    { phase: "PREFILL (Step 2/2)", compute: 91, hbm: 52, kvSlots: 4, outToks: ["The"], px: 285, msg: "💾 KV-CACHE WRITE: PagedAttention allocates 4 non-contiguous virtual VRAM blocks (zero memory fragmentation!) and emits First Token (TTFT)!" },
+    { phase: "DECODE Token #2", compute: 14, hbm: 96, kvSlots: 5, outToks: ["The", "root"], px: 420, msg: "🧱 DECODE (HBM Bottleneck!): Generating 1 single token must stream ALL 140 GB model weights + KV blocks from HBM3 → GPU Compute sits idle at 14%!" },
+    { phase: "DECODE Token #3", compute: 15, hbm: 97, kvSlots: 6, outToks: ["The", "root", "cause"], px: 470, msg: "🔄 Notice why Continuous Batching + FP8 KV-Cache work: sharing 1 weight read across 32 users turns 14% idle Tensor Cores into 80%+ throughput!" },
+    { phase: "DECODE Token #4", compute: 16, hbm: 98, kvSlots: 7, outToks: ["The", "root", "cause", "is"], px: 515, msg: "🚀 Speculative Decoding Shortcut: a tiny draft model proposes 4 tokens at once so the big model verifies all 4 in ONE parallel compute-bound pass!" },
+  ];
+
+  root.innerHTML = `
+    <div class="widget-card">
+      <div class="widget-head">
+        <div class="widget-title-wrap">
+          <span class="widget-pill">🎬 Motion Explainer</span>
+          <span class="widget-title">Animated GPU Physics: Transformer Prefill vs. Decode &amp; PagedAttention KV-Cache</span>
+        </div>
+      </div>
+      <div class="widget-body">
+        <div class="widget-controls">
+          <button class="w-btn active" id="ml-play">⏸ Pause Animation</button>
+          <button class="w-btn" id="ml-step">Step →</button>
+          <button class="w-btn" id="ml-reset">↺ Restart</button>
+          <span style="font-family:var(--font-mono);font-size:.76rem;font-weight:700;color:var(--accent)" id="ml-phase"></span>
+        </div>
+        <div class="motion-stage" id="ml-stage"></div>
+        <div class="motion-narration" id="ml-msg"></div>
+      </div>
+    </div>`;
+
+  const stage = root.querySelector("#ml-stage");
+  const msgEl = root.querySelector("#ml-msg");
+  const phEl = root.querySelector("#ml-phase");
+  const playBtn = root.querySelector("#ml-play");
+
+  function draw() {
+    const f = FRAMES[step];
+    phEl.textContent = f.phase;
+    msgEl.innerHTML = f.msg;
+
+    const isPrefill = step <= 1;
+    const kvBoxes = Array.from({ length: 8 }, (_, i) => {
+      const filled = i < f.kvSlots;
+      const x = 232 + (i % 4) * 34;
+      const y = 114 + Math.floor(i / 4) * 24;
+      return `<rect x="${x}" y="${y}" width="28" height="18" rx="4" fill="${filled ? "#7c3aed" : "var(--bg-subtle)"}" stroke="${filled ? "#a855f7" : "var(--border-strong)"}" />
+              <text x="${x + 14}" y="${y + 12}" text-anchor="middle" font-size="8" font-family="var(--font-mono)" fill="${filled ? "#fff" : "var(--text-muted)"}">${filled ? "KV" + (i + 1) : "free"}</text>`;
+    }).join("");
+
+    stage.innerHTML = `<svg viewBox="0 0 600 190">
+      <defs>
+        <marker id="arr-llm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/></marker>
+      </defs>
+      <!-- Prompt Tokens Box -->
+      <rect x="12" y="24" width="132" height="138" rx="10" fill="var(--bg-surface)" stroke="${isPrefill ? "#38bdf8" : "var(--border-strong)"}" stroke-width="${isPrefill ? 2.5 : 1.2}"/>
+      <text x="78" y="44" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">PROMPT TOKENS</text>
+      ${["[Sys]", "[Doc]", "[User]", "[Ask]"].map((t, i) => `<rect x="26" y="${54 + i * 24}" width="104" height="18" rx="5" fill="${isPrefill ? "rgba(56,189,248,.18)" : "var(--bg-subtle)"}" stroke="#38bdf8"/><text x="78" y="${66 + i * 24}" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text)">${t}</text>`).join("")}
+
+      <!-- Arrow 1 -->
+      <line x1="146" y1="90" x2="214" y2="90" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-llm)"/>
+
+      <!-- H100 GPU Core + PagedAttention VRAM -->
+      <rect x="220" y="14" width="176" height="162" rx="12" fill="var(--bg-surface)" stroke="${isPrefill ? "#10b981" : "#f43f5e"}" stroke-width="2.2"/>
+      <text x="308" y="32" text-anchor="middle" font-size="10" font-weight="800" font-family="var(--font-mono)" fill="var(--text)">H100 GPU (80GB HBM3)</text>
+
+      <!-- Compute Bar -->
+      <text x="232" y="50" font-size="8.5" font-family="var(--font-mono)" fill="var(--text-muted)">Tensor Compute: ${f.compute}%</text>
+      <rect x="232" y="55" width="150" height="11" rx="5" fill="var(--bg-subtle)"/>
+      <rect x="232" y="55" width="${(f.compute / 100) * 150}" height="11" rx="5" fill="${f.compute > 70 ? "#10b981" : "#f59e0b"}"/>
+
+      <!-- HBM Bandwidth Bar -->
+      <text x="232" y="81" font-size="8.5" font-family="var(--font-mono)" fill="var(--text-muted)">HBM3 Memory BW: ${f.hbm}%</text>
+      <rect x="232" y="86" width="150" height="11" rx="5" fill="var(--bg-subtle)"/>
+      <rect x="232" y="86" width="${(f.hbm / 100) * 150}" height="11" rx="5" fill="${f.hbm > 85 ? "#e11d48" : "#38bdf8"}"/>
+
+      <!-- Paged KV Slots -->
+      <text x="232" y="109" font-size="8.5" font-family="var(--font-mono)" fill="#a855f7" font-weight="700">PagedAttention KV Blocks</text>
+      ${kvBoxes}
+
+      <!-- Arrow 2 -->
+      <line x1="398" y1="90" x2="446" y2="90" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-llm)"/>
+
+      <!-- Output Stream -->
+      <rect x="452" y="24" width="136" height="138" rx="10" fill="var(--bg-surface)" stroke="${!isPrefill ? "#a855f7" : "var(--border-strong)"}" stroke-width="${!isPrefill ? 2.5 : 1.2}"/>
+      <text x="520" y="44" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">STREAM OUTPUT</text>
+      ${f.outToks.map((t, i) => `<rect x="466" y="${54 + i * 24}" width="108" height="18" rx="5" fill="rgba(168,85,247,.22)" stroke="#a855f7"/><text x="520" y="${66 + i * 24}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${t}</text>`).join("")}
+
+      <!-- Glowing Active Data Packet -->
+      <circle cx="${f.px}" cy="90" r="7" fill="${isPrefill ? "#10b981" : "#f43f5e"}" opacity="0.92">
+        <animate attributeName="r" values="6;9;6" dur="0.9s" repeatCount="indefinite"/>
+      </circle>
+    </svg>`;
+  }
+
+  function startLoop() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      if (!playing) return;
+      step = (step + 1) % FRAMES.length;
+      draw();
+    }, 2400);
+  }
+
+  playBtn.onclick = () => {
+    playing = !playing;
+    playBtn.textContent = playing ? "⏸ Pause Animation" : "▶ Play Animation";
+    playBtn.classList.toggle("active", playing);
+  };
+  root.querySelector("#ml-step").onclick = () => {
+    playing = false;
+    playBtn.textContent = "▶ Play Animation";
+    playBtn.classList.remove("active");
+    step = (step + 1) % FRAMES.length;
+    draw();
+  };
+  root.querySelector("#ml-reset").onclick = () => { step = 0; draw(); };
+  draw();
+  startLoop();
+}
+
+/* --------------------------------------------------------------------------
+   WIDGET 18 (Ch 4): Interactive Animated Raft Consensus & Split-Brain Lab
+   -------------------------------------------------------------------------- */
+function mountMotionRaftWidget(root) {
+  let term = 1;
+  let leader = 0;
+  let logLen = 3;
+  let pulsePhase = 0;
+  let nodes = [
+    { id: 0, name: "N1", alive: true, role: "LEADER", log: 3, x: 260, y: 34 },
+    { id: 1, name: "N2", alive: true, role: "FOLLOWER", log: 3, x: 430, y: 82 },
+    { id: 2, name: "N3", alive: true, role: "FOLLOWER", log: 3, x: 380, y: 174 },
+    { id: 3, name: "N4", alive: true, role: "FOLLOWER", log: 3, x: 140, y: 174 },
+    { id: 4, name: "N5", alive: true, role: "FOLLOWER", log: 3, x: 90,  y: 82 },
+  ];
+  let statusMsg = "💚 Leader N1 (Term 1) is streaming periodic heartbeats to all 4 Followers. Click any node to KILL or REVIVE it!";
+
+  root.innerHTML = `
+    <div class="widget-card">
+      <div class="widget-head">
+        <div class="widget-title-wrap">
+          <span class="widget-pill">🎬 Motion Explainer</span>
+          <span class="widget-title">Interactive Raft Consensus: Heartbeats, Leader Kill &amp; Quorum Election</span>
+        </div>
+      </div>
+      <div class="widget-body">
+        <div class="widget-controls">
+          <button class="w-btn" id="rf-kill" style="border-color:var(--rose);color:var(--rose)">💥 Kill Leader</button>
+          <button class="w-btn active" id="rf-write">📦 Commit Client Write</button>
+          <button class="w-btn" id="rf-revive">↺ Revive All Nodes</button>
+          <span style="font-size:.76rem;color:var(--text-muted)">Click any node circle to crash / recover it!</span>
+        </div>
+        <div class="motion-stage" id="rf-stage"></div>
+        <div class="motion-narration" id="rf-msg"></div>
+      </div>
+    </div>`;
+
+  const stage = root.querySelector("#rf-stage");
+  const msgEl = root.querySelector("#rf-msg");
+
+  function electIfNeeded() {
+    const alive = nodes.filter((n) => n.alive);
+    if (alive.length < 3) {
+      leader = -1;
+      nodes.forEach((n) => { if (n.alive) n.role = "NO QUORUM"; });
+      statusMsg = `🛑 QUORUM LOST (${alive.length}/5 alive < 3 required)! Raft REFUSES to elect a leader or accept writes — mathematically preventing Split-Brain! Revive a node to recover.`;
+      return;
+    }
+    if (leader === -1 || !nodes[leader].alive) {
+      term++;
+      const best = alive.slice().sort((a, b) => b.log - a.log)[0];
+      leader = best.id;
+      nodes.forEach((n) => {
+        if (!n.alive) n.role = "DEAD";
+        else n.role = n.id === leader ? "LEADER" : "FOLLOWER";
+      });
+      statusMsg = `⚡ ELECTION COMPLETE (Term ${term}): ${nodes[leader].name} had the most up-to-date log (idx=${nodes[leader].log}), won ${alive.length}/5 Quorum votes, and became the new LEADER!`;
+    }
+  }
+
+  function draw() {
+    msgEl.innerHTML = statusMsg;
+    const aliveCnt = nodes.filter((n) => n.alive).length;
+    const ldr = leader >= 0 ? nodes[leader] : null;
+
+    let lines = "";
+    let packets = "";
+    if (ldr && ldr.alive) {
+      nodes.forEach((n) => {
+        if (n.id === ldr.id) return;
+        lines += `<line x1="${ldr.x}" y1="${ldr.y}" x2="${n.x}" y2="${n.y}" stroke="${n.alive ? "#38bdf8" : "var(--border)"}" stroke-width="${n.alive ? 1.8 : 1}" stroke-dasharray="${n.alive ? "5 4" : "2 4"}" opacity="${n.alive ? 0.75 : 0.3}"/>`;
+        if (n.alive) {
+          const t = (pulsePhase % 10) / 10;
+          const px = ldr.x + (n.x - ldr.x) * t;
+          const py = ldr.y + (n.y - ldr.y) * t;
+          packets += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#38bdf8"/>`;
+        }
+      });
+    }
+
+    const nodeSvg = nodes
+      .map((n) => {
+        const fill = !n.alive ? "#334155" : n.role === "LEADER" ? "#059669" : n.role === "NO QUORUM" ? "#d97706" : "#3b5bdb";
+        return `<g class="rf-node" data-nid="${n.id}" style="cursor:pointer;">
+          <circle cx="${n.x}" cy="${n.y}" r="26" fill="${fill}" stroke="var(--bg-surface)" stroke-width="3"/>
+          <text x="${n.x}" y="${n.y - 3}" text-anchor="middle" font-size="11" font-weight="800" font-family="var(--font-mono)" fill="#fff">${n.name}</text>
+          <text x="${n.x}" y="${n.y + 11}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="#e2e8f0">${n.alive ? n.role : "CRASHED"}</text>
+          <text x="${n.x}" y="${n.y + 37}" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--text-muted)">log[${n.log}]</text>
+        </g>`;
+      })
+      .join("");
+
+    stage.innerHTML = `<svg viewBox="0 0 520 220">
+      <text x="14" y="20" font-size="10" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">TERM: ${term}  |  ALIVE: ${aliveCnt}/5  |  QUORUM: 3</text>
+      ${lines}${packets}${nodeSvg}
+    </svg>`;
+
+    stage.querySelectorAll(".rf-node").forEach((g) => {
+      g.onclick = () => {
+        const id = Number(g.getAttribute("data-nid"));
+        nodes[id].alive = !nodes[id].alive;
+        if (!nodes[id].alive) {
+          nodes[id].role = "DEAD";
+          statusMsg = `💥 ${nodes[id].name} CRASHED! Checking Raft quorum & leader health...`;
+        } else {
+          nodes[id].role = "FOLLOWER";
+          if (leader >= 0) nodes[id].log = nodes[leader].log;
+          statusMsg = `✅ ${nodes[id].name} RECOVERED and caught up its Raft log to idx=${nodes[id].log}!`;
+        }
+        electIfNeeded();
+        draw();
+      };
+    });
+  }
+
+  root.querySelector("#rf-kill").onclick = () => {
+    if (leader < 0) return;
+    const old = nodes[leader].name;
+    nodes[leader].alive = false;
+    nodes[leader].role = "DEAD";
+    statusMsg = `💥 Leader ${old} killed mid-flight!`;
+    electIfNeeded();
+    draw();
+  };
+  root.querySelector("#rf-write").onclick = () => {
+    const alive = nodes.filter((n) => n.alive);
+    if (leader < 0 || alive.length < 3) {
+      statusMsg = "⛔ WRITE REJECTED: Cannot reach majority quorum (need ≥ 3/5 nodes alive)!";
+      draw();
+      return;
+    }
+    logLen++;
+    alive.forEach((n) => (n.log = logLen));
+    statusMsg = `✅ Client Write #${logLen} replicated to ${alive.length}/5 nodes (≥ Quorum 3) and durably COMMITTED by ${nodes[leader].name}!`;
+    draw();
+  };
+  root.querySelector("#rf-revive").onclick = () => {
+    nodes.forEach((n) => { n.alive = true; n.log = logLen; n.role = n.id === leader ? "LEADER" : "FOLLOWER"; });
+    electIfNeeded();
+    statusMsg = `💚 All 5 nodes healthy & synced at Term ${term}, Log #${logLen}!`;
+    draw();
+  };
+
+  draw();
+  setInterval(() => {
+    pulsePhase = (pulsePhase + 1) % 10;
+    if (leader >= 0) draw();
+  }, 280);
+}
+
+/* --------------------------------------------------------------------------
+   WIDGET 19 (Ch 14): Animated End-to-End Global Request Lifecycle Packet Flow
+   -------------------------------------------------------------------------- */
+function mountMotionRequestFlowWidget(root) {
+  let mode = "hit";
+  let step = 0;
+  let playing = true;
+
+  const PATHS = {
+    hit: [
+      { idx: 0, ms: 4,  msg: "📱 Client resolves nearest Edge PoP via Anycast DNS (0ms cached) and sends HTTPS request over warm HTTP/2." },
+      { idx: 1, ms: 10, msg: "🛡️ Edge L7 Proxy (Envoy) terminates TLS 1.3 locally, validates JWT, and passes Local Token-Bucket Rate Limit." },
+      { idx: 2, ms: 13, msg: "⚙️ Stateless App Pod receives request, checks local L1 / Singleflight map, and queries regional Redis Cluster." },
+      { idx: 3, ms: 16, msg: "⚡ REDIS CACHE HIT (1.8ms)! Postgres isn't even touched — returns serialized payload straight back to App Pod." },
+      { idx: 0, ms: 18, msg: "✅ COMPLETE in 18 ms p50! Zero DB I/O, sub-20ms global UX!" },
+    ],
+    miss: [
+      { idx: 0, ms: 4,  msg: "📱 Client sends GET /v1/feed — key just expired in Redis!" },
+      { idx: 1, ms: 11, msg: "🛡️ Envoy routes via Power-of-Two-Choices (P2C) to least-loaded healthy App Pod." },
+      { idx: 2, ms: 15, msg: "⚙️ App Pod misses Redis — SINGLEFLIGHT coalesces 40 concurrent callers on this pod into 1 DB query!" },
+      { idx: 4, ms: 72, msg: "🗄️ Postgres Read Replica executes covering-index Keyset query (55ms) — Primary write IOPS untouched!" },
+      { idx: 3, ms: 84, msg: "💾 App Pod writes fresh value back to Redis with TTL + 15% jitter (prevents synchronized avalanche)." },
+      { idx: 0, ms: 92, msg: "✅ COMPLETE in 92 ms! Next 10,000 callers will hit Redis in 18 ms." },
+    ],
+    write: [
+      { idx: 0, ms: 5,  msg: "💳 Client sends POST /v1/orders with Idempotency-Key: ord_9918." },
+      { idx: 1, ms: 12, msg: "🛡️ Envoy enforces strict Fail-Closed Rate Limit on mutating checkout route." },
+      { idx: 2, ms: 16, msg: "⚙️ App Pod validates payload and opens short ACID transaction on Postgres Primary." },
+      { idx: 4, ms: 34, msg: "🗄️ Postgres Primary atomically inserts Order + Outbox Event (UNIQUE idempotency_key) & fsyncs WAL!" },
+      { idx: 5, ms: 41, msg: "📨 Debezium CDC tails WAL → publishes OrderCreated event to Kafka (zero dual-write race!) for async email/analytics." },
+      { idx: 0, ms: 44, msg: "✅ 201 CREATED returned in 44 ms! Downstream side effects execute durably & asynchronously." },
+    ],
+  };
+
+  const BOXES = [
+    { x: 16,  y: 66, w: 78, h: 48, title: "Client", sub: "HTTP/3" },
+    { x: 118, y: 66, w: 88, h: 48, title: "Edge Envoy", sub: "TLS + RL" },
+    { x: 230, y: 66, w: 86, h: 48, title: "App Pod", sub: "Singleflight" },
+    { x: 348, y: 20, w: 94, h: 46, title: "Redis", sub: "Cache Cluster" },
+    { x: 348, y: 112, w: 94, h: 46, title: "Postgres", sub: "Primary / Rep" },
+    { x: 472, y: 112, w: 94, h: 46, title: "Kafka CDC", sub: "Async Outbox" },
+  ];
+
+  root.innerHTML = `
+    <div class="widget-card">
+      <div class="widget-head">
+        <div class="widget-title-wrap">
+          <span class="widget-pill">🎬 Motion Explainer</span>
+          <span class="widget-title">Animated End-to-End Request Packet Lifecycle (Hit vs. Miss vs. ACID Write)</span>
+        </div>
+      </div>
+      <div class="widget-body">
+        <div class="widget-controls">
+          <button class="w-btn active" data-rfm="hit">⚡ Cache Hit (18ms)</button>
+          <button class="w-btn" data-rfm="miss">🔥 Cache Miss (92ms)</button>
+          <button class="w-btn" data-rfm="write">💳 Write + Outbox (44ms)</button>
+          <button class="w-btn" id="rfm-play">⏸ Pause</button>
+          <button class="w-btn" id="rfm-step">Step →</button>
+        </div>
+        <div class="motion-stage" id="rfm-stage"></div>
+        <div class="motion-narration" id="rfm-msg"></div>
+      </div>
+    </div>`;
+
+  const stage = root.querySelector("#rfm-stage");
+  const msgEl = root.querySelector("#rfm-msg");
+  const playBtn = root.querySelector("#rfm-play");
+
+  function draw() {
+    const frames = PATHS[mode];
+    const cur = frames[step % frames.length];
+    const b = BOXES[cur.idx];
+    const px = b.x + b.w / 2;
+    const py = b.y + b.h / 2;
+    msgEl.innerHTML = `<span style="font-family:var(--font-mono);color:var(--accent);font-weight:800;margin-right:8px;">[+${cur.ms} ms]</span>${cur.msg}`;
+
+    stage.innerHTML = `<svg viewBox="0 0 584 176">
+      <!-- Links -->
+      <line x1="94" y1="90" x2="118" y2="90" stroke="var(--border-strong)" stroke-width="2"/>
+      <line x1="206" y1="90" x2="230" y2="90" stroke="var(--border-strong)" stroke-width="2"/>
+      <line x1="316" y1="80" x2="348" y2="43" stroke="var(--border-strong)" stroke-width="2"/>
+      <line x1="316" y1="100" x2="348" y2="135" stroke="var(--border-strong)" stroke-width="2"/>
+      <line x1="442" y1="135" x2="472" y2="135" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="5 3"/>
+      <!-- Nodes -->
+      ${BOXES.map((bx, i) => {
+        const active = i === cur.idx;
+        return `<rect x="${bx.x}" y="${bx.y}" width="${bx.w}" height="${bx.h}" rx="9" fill="${active ? "var(--accent-soft)" : "var(--bg-surface)"}" stroke="${active ? "var(--accent)" : "var(--border-strong)"}" stroke-width="${active ? 2.6 : 1.3}"/>
+          <text x="${bx.x + bx.w / 2}" y="${bx.y + 21}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--text)">${bx.title}</text>
+          <text x="${bx.x + bx.w / 2}" y="${bx.y + 35}" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--text-muted)">${bx.sub}</text>`;
+      }).join("")}
+      <!-- Glowing Packet -->
+      <circle cx="${px}" cy="${py - 28}" r="7" fill="#38bdf8" stroke="#fff" stroke-width="2">
+        <animate attributeName="r" values="6;9;6" dur="0.8s" repeatCount="indefinite"/>
+      </circle>
+    </svg>`;
+  }
+
+  root.querySelectorAll("[data-rfm]").forEach((btn) => {
+    btn.onclick = () => {
+      root.querySelectorAll("[data-rfm]").forEach((x) => x.classList.remove("active"));
+      btn.classList.add("active");
+      mode = btn.getAttribute("data-rfm");
+      step = 0;
+      draw();
+    };
+  });
+  playBtn.onclick = () => {
+    playing = !playing;
+    playBtn.textContent = playing ? "⏸ Pause" : "▶ Play";
+  };
+  root.querySelector("#rfm-step").onclick = () => {
+    playing = false;
+    playBtn.textContent = "▶ Play";
+    step = (step + 1) % PATHS[mode].length;
+    draw();
+  };
+
+  draw();
+  setInterval(() => {
+    if (!playing) return;
+    step = (step + 1) % PATHS[mode].length;
+    draw();
+  }, 2100);
 }

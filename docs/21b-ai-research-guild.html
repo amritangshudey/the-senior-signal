@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Senior Signal" />
+  <meta name="theme-color" content="#3b5bdb" />
+  <title>Chapter 21B: AI Research Guild — Foundations, Papers &amp; Boss Quests — The Senior Signal</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn menu-toggle" type="button" onclick="toggleSidebar()" aria-label="Chapters">☰ <span class="hide-sm">Chapters</span></button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">L5</span>
+        <span class="brand-name">The Senior Signal</span>
+        <span class="brand-sub">Part V</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn rank-hud-btn" id="hunter-rank-pill" type="button" onclick="openSystemModal()" title="Open [SYSTEM] Hunter Status, XP, Stats &amp; Daily Quest"><span class="rank-emblem" id="hud-rank-letter">E</span><span class="hud-lvl" id="hud-lvl-txt">Lv.1</span></button><button class="btn plan-bell-btn" id="plan-bell-btn" type="button" onclick="openPlannerModal()" title="2027→2028 Study Calendar, Daily Checklist &amp; Backlog Notifications"><span class="btn-ico">📅</span><span class="hide-sm">Plan</span><span class="plan-badge" id="plan-badge">…</span></button><button class="btn hide-mobile" id="sync-btn" type="button" onclick="openSyncModal()" title="Sync Progress Between Laptop &amp; Phone (Magic Link / Code / JSON)">☁️ Sync</button><div class="interview-timer hide-tablet" id="interview-timer" title="Mock Interview Countdown Timer (persists across chapters)"><button class="timer-preset" type="button" data-mins="25" onclick="setInterviewTimer(25)">25m</button><button class="timer-preset active" type="button" data-mins="45" onclick="setInterviewTimer(45)">45m</button><span class="timer-display" id="timer-display">45:00</span><button class="timer-ctrl" id="timer-toggle" type="button" onclick="toggleInterviewTimer()" title="Start / Pause Timer">▶</button><button class="timer-ctrl" type="button" onclick="resetInterviewTimer()" title="Reset Timer">↺</button></div>
+      <button class="btn" type="button" onclick="openSearch()" aria-label="Search">🔍 <span class="hide-sm">Search</span> <span class="kbd hide-mobile">⌘K</span></button>
+      <a class="btn hide-mobile" href="print-all.html" title="Full Book Printable PDF Edition">🖨️ Full PDF</a>
+      <button class="btn" id="theme-btn" type="button" onclick="cycleTheme()">☀️ Paper</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><div class="part-group"><div class="part-title">Book Home</div><a class="nav-link" href="index.html"><span>🏠 Cover &amp; Study Hub</span></a></div><div class="part-group"><div class="part-title">Front Matter — Orientation &amp; Scoring Engine</div><a class="nav-link" href="00-prologue.html"><span>Prologue: The Senior Bar &amp; Rubrics</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part I — CS &amp; Systems Fundamentals</div><a class="nav-link" href="01-os-concurrency.html"><span>Ch 1: OS, Concurrency &amp; Memory</span><span class="nav-check">✓</span></a><a class="nav-link" href="02-networking.html"><span>Ch 2: Networking &amp; Load Balancing</span><span class="nav-check">✓</span></a><a class="nav-link" href="03-databases.html"><span>Ch 3: Database &amp; Storage Internals</span><span class="nav-check">✓</span></a><a class="nav-link" href="04-distributed-systems.html"><span>Ch 4: Distributed Systems Primitives</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part II — DSA: Pattern Mastery &amp; Practical Craft</div><a class="nav-link" href="05-complexity-cache.html"><span>Ch 5: Complexity, Amortized &amp; Cache</span><span class="nav-check">✓</span></a><a class="nav-link" href="06-linear-window-monotonic.html"><span>Ch 6: Linear, Window &amp; Monotonic</span><span class="nav-check">✓</span></a><a class="nav-link" href="07-trees-tries-heaps.html"><span>Ch 7: Trees, Tries &amp; Heaps</span><span class="nav-check">✓</span></a><a class="nav-link" href="08-graphs-at-scale.html"><span>Ch 8: Graphs at Scale</span><span class="nav-check">✓</span></a><a class="nav-link" href="09-dp-and-greedy.html"><span>Ch 9: DP &amp; Greedy Proofs</span><span class="nav-check">✓</span></a><a class="nav-link" href="10-practical-coding-pr-review.html"><span>Ch 10: Practical Coding &amp; PR Review</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part III — Low-Level Design &amp; Machine Coding</div><a class="nav-link" href="11-solid-patterns.html"><span>Ch 11: Pragmatic SOLID &amp; Patterns</span><span class="nav-check">✓</span></a><a class="nav-link" href="12-concurrency-apis.html"><span>Ch 12: Concurrency-Safe APIs &amp; Testing</span><span class="nav-check">✓</span></a><a class="nav-link" href="13-lld-blueprints.html"><span>Ch 13: Worked Senior LLD Blueprints</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part IV — High-Level System Design</div><a class="nav-link" href="14-hld-framework.html"><span>Ch 14: The 45-Min L5 Framework</span><span class="nav-check">✓</span></a><a class="nav-link" href="15-hld-building-blocks.html"><span>Ch 15: Core Building Blocks</span><span class="nav-check">✓</span></a><a class="nav-link" href="16-hld-infra-cases.html"><span>Ch 16: Case Studies — Infra</span><span class="nav-check">✓</span></a><a class="nav-link" href="17-hld-product-cases.html"><span>Ch 17: Case Studies — Products</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part V — AI Systems, LLMs &amp; Agentic Architecture</div><a class="nav-link" href="18-llm-inference.html"><span>Ch 18: LLM Inference &amp; Economics</span><span class="nav-check">✓</span></a><a class="nav-link" href="19-production-rag.html"><span>Ch 19: Production RAG &amp; Hybrid Search</span><span class="nav-check">✓</span></a><a class="nav-link" href="20-agentic-systems.html"><span>Ch 20: Agentic Systems &amp; Sandboxing</span><span class="nav-check">✓</span></a><a class="nav-link" href="21-ai-guardrails-evals.html"><span>Ch 21: Guardrails, Evals &amp; AI HLD</span><span class="nav-check">✓</span></a><a class="nav-link active" href="21b-ai-research-guild.html"><span>Ch 21B: AI Research Guild &amp; Boss Quests</span><span class="nav-check">✓</span></a></div><div class="part-group"><div class="part-title">Part VI — Senior Tie-Breakers &amp; Appendices</div><a class="nav-link" href="22-observability-triage.html"><span>Ch 22: Observability &amp; Incident Triage</span><span class="nav-check">✓</span></a><a class="nav-link" href="23-security-authz.html"><span>Ch 23: Security, AuthZ &amp; Zanzibar</span><span class="nav-check">✓</span></a><a class="nav-link" href="24-behavioral-leadership.html"><span>Ch 24: Senior Behavioral &amp; Leadership</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-a-math.html"><span>Appendix A: Scale &amp; LLM Math Sheet</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-b-patterns.html"><span>Appendix B: Algorithm Pattern Selector</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-c-plan.html"><span>Appendix C: 12-Week Battle Plan</span><span class="nav-check">✓</span></a><a class="nav-link" href="appendix-d-1yr-master-plan.html"><span>Appendix D: 1-Year Research &amp; Master Plan (2027→2028)</span><span class="nav-check">✓</span></a></div></aside>
+
+    <main class="content">
+      <header class="chapter-hero">
+        <div class="chapter-watermark">21B</div>
+        <div class="chapter-kicker">◆ Part V • AI Systems, LLMs &amp; Agentic Architecture</div>
+        <h1>Chapter 21B: AI Research Guild — Foundations, Papers &amp; Boss Quests</h1>
+        <p class="chapter-epigraph"><em>&quot;You don&#x27;t become an AI Systems researcher by passively bookmarking 400 arXiv PDFs. You level up by mastering the math &amp; systems bedrock, dissecting the exact 24 canonical papers that shaped modern LLMs, and shipping reproducible empirical benchmarks that survive peer review.&quot;</em></p>
+        <div class="chapter-meta-bar">
+          <span>⏱ ~10 min read</span>
+          <span>•</span>
+          <span>2,187 words</span>
+          <span>•</span>
+          <span class="company-pill">Google L5</span><span class="company-pill">Microsoft L63</span><span class="company-pill">Meta E5</span><span class="company-pill">Amazon L6</span>
+        </div>
+      </header>
+
+      <div class="view-mode-bar" id="view-mode-bar">
+        <div class="view-mode-tabs" role="tablist" aria-label="Reading Mode">
+          <button class="view-tab active" type="button" data-view-tab="book" onclick="setReadingView('book')">📖 Book View</button>
+          <button class="view-tab" type="button" data-view-tab="qa" onclick="setReadingView('qa')">💬 Q&amp;A Study View</button>
+        </div>
+        <div class="view-bar-right">
+          <div class="qa-mode-controls" id="qa-mode-controls">
+            <span class="qa-count-pill" id="qa-count-pill"></span>
+            <button class="btn" id="qa-quiz-toggle" type="button" onclick="toggleAllQaAnswers()">🙈 Quiz Mode</button>
+          </div>
+          <div class="font-controls" title="Adjust reading text size">
+            <button class="font-btn" type="button" onclick="adjustFontScale(-0.08)" aria-label="Decrease font size">A−</button>
+            <button class="font-btn" type="button" onclick="adjustFontScale(0.08)" aria-label="Increase font size">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <article>
+        <blockquote class="callout callout-hook"><div class="callout-tag">⚡ 30-Second Real-World Hook</div><p><strong>30-Second Real-World Hook:</strong> A Senior SWE with 5 YoE wanted to transition into Google DeepMind / AI Infrastructure teams, but every cold application got filtered out as &quot;generic backend.&quot; Over 16 weeks, she completed Stanford CS336&#x27;s Transformer-from-scratch modules, dissected FlashAttention &amp; PagedAttention, built a clean 600-line open-source vLLM multi-tenant benchmark repo, and published an 8-page empirical study on arXiv. Within 3 weeks of sharing her plots, <strong>three Staff AI Infra engineers reached out directly</strong> — turning a closed door into fast-tracked L5 interviews.</p></blockquote>
+<hr />
+<h2 id="1-stage-1-the-curriculum-everything-you-need-to-learn-first">1. Stage 1 — The Curriculum: Everything You Need to Learn First<a class="anchor" href="#1-stage-1-the-curriculum-everything-you-need-to-learn-first">#</a></h2>
+<p>Before touching a research benchmark, build first-principles fluency across these <strong>5 Core AI Research Pillars</strong>. Every module below pairs the exact concepts you must master with the <strong>highest-signal free technical resources &amp; official docs</strong> on the internet:</p>
+<h3 id="11-transformer-architecture-attention-memory-physics">1.1 Transformer Architecture, Attention &amp; Memory Physics<a class="anchor" href="#11-transformer-architecture-attention-memory-physics">#</a></h3>
+<div class="widget-mount" data-widget="motion-llm-pipeline"></div>
+<ul><li><strong>What You Must Master:</strong> Scaled Dot-Product Attention <span class="math-inline">$\text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$</span>, Rotary Positional Embeddings (<strong>RoPE</strong>), <strong>Grouped-Query Attention (GQA)</strong> vs. MHA/MQA, <strong>Mixture of Experts (MoE)</strong> top-k routing &amp; load-balancing loss, why <strong>Prefill</strong> is compute-bound (FLOPs/byte arithmetic intensity) while <strong>Decode</strong> is memory-bandwidth-bound (HBM3 streaming), and <strong>FlashAttention</strong> IO-aware SRAM tiling (eliminating <span class="math-inline">$O(N^2)$</span> HBM materialization!).</li><li><strong>Top Learning Resources &amp; Docs:</strong><ul><li><a href="https://karpathy.ai/zero-to-hero.html">Andrej Karpathy — Neural Networks: Zero to Hero &amp; Let&#x27;s Build GPT</a> — Build autograd, BPE tokenization, and GPT-2 from scratch in clean PyTorch.</li><li><a href="https://stanford-cs336.github.io/spring2025/">Stanford CS336 — Language Modeling from Scratch (Course Notes &amp; Assignments)</a> — The single best 2025–2026 systems-first AI research syllabus (kernels, scaling laws, parallelism, post-training).</li><li><a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer (Jay Alammar)</a> — Crisp visual mental model of Q/K/V projections and multi-head attention.</li><li><a href="https://huggingface.co/spaces/nanotron/ultrascale-playbook">Hugging Face — The Ultra-Scale Playbook (Distributed Training on GPUs)</a> — Deep visual animations of Data, Tensor, Pipeline, and Context Parallelism + ZeRO/FSDP.</li></ul></li></ul>
+<h3 id="12-llm-inference-engines-quantization-gpu-profiling">1.2 LLM Inference Engines, Quantization &amp; GPU Profiling<a class="anchor" href="#12-llm-inference-engines-quantization-gpu-profiling">#</a></h3>
+<ul><li><strong>What You Must Master:</strong> <strong>Continuous Batching</strong> (Orca), <strong>PagedAttention</strong> virtual-memory KV blocks (vLLM), <strong>RadixAttention</strong> automatic prefix trees (SGLang), <strong>Chunked Prefill</strong>, <strong>Disaggregated Prefill/Decode</strong>, <strong>Speculative Decoding</strong> (draft model + parallel target verification guaranteeing exact output distribution!), and <strong>FP8 / INT4 AWQ / GPTQ</strong> quantization trade-offs.</li><li><strong>Top Official Docs &amp; Engineering Blogs:</strong><ul><li><a href="https://docs.vllm.ai/en/latest/">vLLM Official Documentation &amp; Architecture Design</a> — Read the PagedAttention, Automatic Prefix Caching, and Chunked Prefill design docs.</li><li><a href="https://docs.sglang.ai/">SGLang Documentation (RadixAttention &amp; Structured Decoding)</a> — Study zero-overhead FSM constrained JSON generation and KV-tree sharing.</li><li><a href="https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html">PyTorch Profiler &amp; NVIDIA Nsight Systems Guide</a> — Learn to capture real GPU kernel traces and separate CPU overhead from CUDA compute/memory stalls.</li><li><a href="https://triton-lang.org/main/getting-started/tutorials/index.html">Triton Language Tutorials (Write Your Own Fused GPU Kernels)</a> — Write a fused Softmax and FlashAttention kernel in 80 lines of Python!</li></ul></li></ul>
+<h3 id="13-post-training-reasoning-alignment-sft-dpo-grpo">1.3 Post-Training, Reasoning &amp; Alignment (<code>SFT → DPO / GRPO</code>)<a class="anchor" href="#13-post-training-reasoning-alignment-sft-dpo-grpo">#</a></h3>
+<ul><li><strong>What You Must Master:</strong> Why <strong>Supervised Fine-Tuning (SFT)</strong> teaches format/style while <strong>Preference Optimization / RL</strong> teaches judgment &amp; reasoning; <strong>RLHF (PPO)</strong> vs. reward-model-free <strong>DPO (Direct Preference Optimization)</strong> vs. <strong>GRPO (Group Relative Policy Optimization)</strong> (used in DeepSeek-R1 to unlock test-time chain-of-thought reasoning with verifiable rewards — zero critic model needed!).</li><li><strong>Top Resources:</strong><ul><li><a href="https://rlhfbook.com/">Nathan Lambert — RLHF Book (Open-Source Textbook)</a> — Comprehensive, practical coverage of SFT, Reward Models, PPO, DPO, GRPO, and constitutional alignment.</li><li><a href="https://www.anthropic.com/engineering">Anthropic Research &amp; Engineering Blog</a> — Production deep dives on Building Effective Agents, Contextual Retrieval, Prompt Caching, and Eval design.</li></ul></li></ul>
+<h3 id="14-retrieval-agents-rigorous-evaluation-science">1.4 Retrieval, Agents &amp; Rigorous Evaluation Science<a class="anchor" href="#14-retrieval-agents-rigorous-evaluation-science">#</a></h3>
+<ul><li><strong>What You Must Master:</strong> <strong>BM25 + Dense Bi-Encoder + RRF + Cross-Encoder Reranking</strong>, Late Interaction (<strong>ColBERT / MaxSim</strong>), HNSW graph navigation &amp; <strong>ACL Pre-Filtering</strong> recall collapse, <strong>MCP (Model Context Protocol)</strong> tool schemas, <strong>Evaluation Validity</strong> (bootstrap 95% confidence intervals, paired t-tests, eliminating LLM-as-a-Judge position/verbosity bias, preventing train/test benchmark contamination!).</li><li><strong>Top Official Docs &amp; Benchmarks:</strong><ul><li><a href="https://modelcontextprotocol.io/introduction">Model Context Protocol (MCP) Specification</a> — Official protocol spec for standardized agent tool &amp; resource servers.</li><li><a href="https://www.swebench.com/">SWE-bench Official Leaderboard &amp; Harness</a> — Gold-standard execution-based evaluation for autonomous coding agents.</li><li><a href="https://qdrant.tech/articles/filtrable-hnsw/">Qdrant Vector Search &amp; Filtering Internals Docs</a> — Deep dive into how filterable HNSW avoids recall collapse under strict metadata/ACL filters.</li></ul></li></ul>
+<h3 id="15-how-to-read-write-a-publishable-empirical-paper-3-pass-method">1.5 How to Read &amp; Write a Publishable Empirical Paper (3-Pass Method)<a class="anchor" href="#15-how-to-read-write-a-publishable-empirical-paper-3-pass-method">#</a></h3>
+<ul><li><strong>Reading (S. Keshav&#x27;s 3-Pass Method):</strong><ol><li><em>Pass 1 (5 min):</em> Title, Abstract, Section Headings, Conclusions, and <strong>Main Figures/Tables</strong> — decide if it&#x27;s worth deeper reading.</li><li><em>Pass 2 (30 min):</em> Read the full body skipping dense proofs; annotate every <strong>baseline, assumption, and ablation</strong>.</li><li><em>Pass 3 (2 hrs — for your 3–5 closest papers):</em> Virtually re-implement the paper&#x27;s key algorithm/experiment on paper and spot what breaks at scale!</li></ol></li><li><strong>Writing Structure That Survives Peer Review (6–8 Pages in LaTeX):</strong><ol><li><strong>Abstract (150 words):</strong> Problem → Gap in prior work → Your exact method/benchmark → <strong>Concrete quantitative result</strong> (e.g., <em>&quot;reduces p99 TTFT by 43% at &lt;1.2% accuracy drop&quot;</em>).</li><li><strong>Methodology &amp; Experimental Setup:</strong> Exact hardware (GPU model, CUDA/vLLM versions), dataset/workload distribution, <strong>strong baselines</strong> (never compare against strawmen!), and <strong>3+ seeds / confidence intervals</strong>.</li><li><strong>Ablation Study &amp; Threats to Validity:</strong> Remove one component at a time to prove <em>which</em> mechanism caused the gain, and honestly state where your method fails — reviewers <em>love</em> candid failure analysis!</li></ol></li></ul>
+<hr />
+<h2 id="2-stage-2-the-24-canonical-papers-reading-vault-tiered-e-rank-s-rank">2. Stage 2 — The 24 Canonical Papers Reading Vault (Tiered E-Rank → S-Rank)<a class="anchor" href="#2-stage-2-the-24-canonical-papers-reading-vault-tiered-e-rank-s-rank">#</a></h2>
+<p>Every paper below links directly to its official <strong>arXiv</strong> page. Master them tier by tier — you do <strong>not</strong> need to read all 24 before starting Quest 1; read the tier matching your active quest!</p>
+<h3 id="e-rank-d-rank-architecture-scaling-foundations">🟢 E-Rank &amp; D-Rank — Architecture &amp; Scaling Foundations<a class="anchor" href="#e-rank-d-rank-architecture-scaling-foundations">#</a></h3>
+<ol><li><strong><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need (Vaswani et al., 2017)</a></strong> — The Transformer blueprint (self-attention, multi-head projections, residual LayerNorm).</li><li><strong><a href="https://arxiv.org/abs/2001.08361">Scaling Laws for Neural Language Models (Kaplan et al., 2020)</a></strong> — Power-law relationships between compute, parameters, dataset size, and loss.</li><li><strong><a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models — Chinchilla (Hoffmann et al., 2022)</a></strong> — Proved models were massively under-trained; ~20 tokens per parameter for compute-optimal training.</li><li><strong><a href="https://arxiv.org/abs/2104.09864">RoFormer: Enhanced Transformer with Rotary Position Embedding — RoPE (Su et al., 2021)</a></strong> — Relative positional rotation powering Llama, Qwen, Mistral, and Gemma.</li><li><strong><a href="https://arxiv.org/abs/2305.13245">GQA: Training Generalized Multi-Query Transformer Models (Ainslie et al., 2023)</a></strong> — How Grouped-Query Attention slashes KV-cache VRAM 8× with near-zero quality loss.</li><li><strong><a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts (Jiang et al., 2024)</a></strong> — Sparse Top-2 MoE routing delivering 70B-class quality at 13B active-parameter inference cost.</li></ol>
+<h3 id="c-rank-inference-systems-gpu-kernels-memory-efficiency">🔵 C-Rank — Inference Systems, GPU Kernels &amp; Memory Efficiency<a class="anchor" href="#c-rank-inference-systems-gpu-kernels-memory-efficiency">#</a></h3>
+<ol><li><strong><a href="https://arxiv.org/abs/2205.14135">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness (Dao et al., 2022)</a></strong> — Hardware-aware SRAM tiling cutting attention memory from <span class="math-inline">$O(N^2)$</span> to <span class="math-inline">$O(N)$</span> with exact math!</li><li><strong><a href="https://arxiv.org/abs/2307.08691">FlashAttention-2 (Dao, 2023)</a></strong> — Better GPU warp partitioning and sequence-length parallelism achieving 2× speedup over FA-1.</li><li><strong><a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention — vLLM (Kwon et al., 2023)</a></strong> — Virtual-memory paging for KV caches eliminating ~60% fragmentation and boosting serving throughput 2–4×.</li><li><strong><a href="https://arxiv.org/abs/2312.07104">SGLang: Efficient Execution of Structured Language Model Programs (Zheng et al., 2023)</a></strong> — RadixAttention prefix trees + compressed FSM constrained decoding.</li><li><strong><a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding (Leviathan et al., 2022)</a></strong> — Draft-and-verify decoding giving 2–3× decode speedup with mathematically identical output distribution.</li><li><strong><a href="https://arxiv.org/abs/2401.09670">DistServe: Disaggregating Prefill and Decoding for Goodput-Optimized LLM Serving (Zhong et al., 2024)</a></strong> — Separating compute-bound prefill GPUs from bandwidth-bound decode GPUs to crush TTFT/TPOT interference.</li><li><strong><a href="https://arxiv.org/abs/2306.00978">AWQ: Activation-aware Weight Quantization (Lin et al., 2023)</a></strong> — Protecting the 1% salient weight channels for crisp 4-bit LLM serving.</li></ol>
+<h3 id="b-rank-production-rag-embeddings-retrieval-systems">🟣 B-Rank — Production RAG, Embeddings &amp; Retrieval Systems<a class="anchor" href="#b-rank-production-rag-embeddings-retrieval-systems">#</a></h3>
+<ol><li><strong><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)</a></strong> — The original RAG formulation uniting non-parametric retrieval with parametric generation.</li><li><strong><a href="https://arxiv.org/abs/1603.09320">Efficient and Robust Approximate Nearest Neighbor Search Using HNSW Graphs (Malkov &amp; Yashunin, 2016)</a></strong> — The exact hierarchical navigable small-world graph behind Qdrant, Pinecone, Milvus, and pgvector.</li><li><strong><a href="https://arxiv.org/abs/2004.12832">ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction (Khattab &amp; Zaharia, 2020)</a></strong> — Token-level MaxSim matching bridging the gap between fast bi-encoders and accurate cross-encoders.</li><li><strong><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts (Liu et al., 2023)</a></strong> — Why stuffing 100K tokens degrades recall on middle chunks and why tight reranked Top-K wins.</li></ol>
+<h3 id="a-rank-s-rank-post-training-reasoning-agents-security">🟠 A-Rank &amp; S-Rank — Post-Training, Reasoning, Agents &amp; Security<a class="anchor" href="#a-rank-s-rank-post-training-reasoning-agents-security">#</a></h3>
+<ol><li><strong><a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization — DPO (Rafailov et al., 2023)</a></strong> — Closed-form alignment replacing unstable RLHF reward models + PPO loops.</li><li><strong><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL (DeepSeek-AI, 2025)</a></strong> — Pure RL (<strong>GRPO</strong>) with verifiable rewards inducing emergent self-reflection and test-time scaling!</li><li><strong><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., 2022)</a></strong> — Interleaving thought traces with external tool calls (the foundation of modern agents).</li><li><strong><a href="https://arxiv.org/abs/2310.06770">SWE-bench: Can Language Models Resolve Real-World GitHub Issues? (Jimenez et al., 2023)</a></strong> — Execution-verified software engineering benchmark separating toy demos from real coding agents.</li><li><strong><a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)</a></strong> — Quantifies position bias, verbosity bias, and calibration rules for automated evals.</li><li><strong><a href="https://arxiv.org/abs/2302.12173">Not What You&#x27;ve Signed Up For: Indirect Prompt Injection (Greshake et al., 2023)</a></strong> — Defines the security threat model for tool-using agents consuming untrusted data.</li><li><strong><a href="https://research.google/pubs/the-tail-at-scale/">The Tail at Scale (Dean &amp; Barroso — Google, CACM 2013)</a></strong> — Mandatory Google systems classic unifying hedged requests, tied requests, and fan-out tail amplification across both infra and AI serving!</li></ol>
+<hr />
+<h2 id="3-stage-3-playable-ai-research-quests-boss-dungeons-earn-xp">3. Stage 3 — Playable AI Research Quests &amp; Boss Dungeons (Earn XP!)<a class="anchor" href="#3-stage-3-playable-ai-research-quests-boss-dungeons-earn-xp">#</a></h2>
+<div class="widget-mount" data-widget="ai-research-quests"></div>
+<p>Complete these <strong>6 escalating Research Quests</strong> in order. Every quest produces a real public artifact (benchmark plot, reproducible repo, merged PR, or arXiv paper) AND awards live <strong>Hunter XP</strong> toward your <strong>S-Rank / National-Level</strong> status!</p>
+<p><em>(Interact with the live Quest Board below to track papers read, accept quests, and claim XP!)</em></p>
+<hr />
+<h2 id="4-the-gauntlet-ai-research-systems-interview-probes">4. The Gauntlet (AI Research &amp; Systems Interview Probes)<a class="anchor" href="#4-the-gauntlet-ai-research-systems-interview-probes">#</a></h2>
+<div class="gauntlet-bar"><span><strong>Think-First Mode:</strong> Read each prompt and sketch your approach for 2 minutes before revealing the L5 walkthrough.</span><button class="btn" type="button" onclick="toggleAllGauntlet(this)">Reveal All Answers</button></div>
+<div class="gauntlet-card" id="question-1-why-does-flashattention-achieve-exact-attention-with-on-memory-instead-of-on2" data-srs-card="21b-ai-research-guild.html#question-1-why-does-flashattention-achieve-exact-attention-with-on-memory-instead-of-on2"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 1</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Why Does FlashAttention Achieve Exact Attention With <span class="math-inline">$O(N)$</span> Memory Instead of <span class="math-inline">$O(N^2)$</span>?</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google DeepMind / Anthropic / Meta AI Infra):</strong> <em>Standard attention materializes an <span class="math-inline">$N \times N$</span> matrix <span class="math-inline">$S = QK^T$</span> in HBM. How does FlashAttention compute the exact same output without ever writing <span class="math-inline">$S$</span> to HBM?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Memory Hierarchy Reality:</strong> GPU <strong>SRAM</strong> (on-chip cache, ~20 MB) runs at <strong>~19 TB/s</strong>, while <strong>HBM3</strong> (80 GB VRAM) runs at <strong>~3.35 TB/s</strong> — a ~6× bandwidth cliff! Standard PyTorch attention writes the giant <span class="math-inline">$N \times N$</span> matrix <code>S → HBM</code>, reads it back for <code>softmax</code>, writes <code>P → HBM</code>, and reads it again for <code>PV</code>.</li><li><strong>Tiling + Online Softmax:</strong> FlashAttention slices <span class="math-inline">$Q, K, V$</span> into small blocks that fit inside fast on-chip <strong>SRAM</strong>, computes block scores, and uses the <strong>Online Softmax trick</strong> (maintaining running row-max <span class="math-inline">$m_i$</span> and rescaling factor <span class="math-inline">$\ell_i$</span> as each <span class="math-inline">$K/V$</span> tile streams through SRAM!) so the final output is mathematically <strong>bit-equivalent</strong> to full softmax without ever materializing <span class="math-inline">$N \times N$</span> in HBM!</li><li><strong>Backward Pass Recomputation:</strong> Instead of storing <span class="math-inline">$O(N^2)$</span> attention matrices for backprop, FlashAttention stores only the tiny <span class="math-inline">$O(N)$</span> normalization stats <span class="math-inline">$(m, \ell)$</span> and <strong>recomputes</strong> attention tiles on-the-fly inside SRAM during backprop — paradoxically running <em>faster</em> despite extra FLOPs because it avoids HBM traffic!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('21b-ai-research-guild.html#question-1-why-does-flashattention-achieve-exact-attention-with-on-memory-instead-of-on2', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('21b-ai-research-guild.html#question-1-why-does-flashattention-achieve-exact-attention-with-on-memory-instead-of-on2', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('21b-ai-research-guild.html#question-1-why-does-flashattention-achieve-exact-attention-with-on-memory-instead-of-on2', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<div class="gauntlet-card" id="question-2-designing-a-contamination-free-statistically-valid-ai-benchmark-paper" data-srs-card="21b-ai-research-guild.html#question-2-designing-a-contamination-free-statistically-valid-ai-benchmark-paper"><div class="gauntlet-head"><div class="gauntlet-q-meta"><span class="gauntlet-badge">Question 2</span><span class="srs-pill" data-srs-badge>Unrated</span></div><h3>Designing a Contamination-Free, Statistically Valid AI Benchmark Paper</h3></div><div class="gauntlet-prompt"><p><strong>Prompt (Google Research / OpenAI):</strong> <em>You claim your new hybrid routing algorithm beats the baseline by 4% on 100 test prompts. A Staff reviewer challenges your methodology. How do you make your paper bullet-proof?</em></p></div><details class="gauntlet-reveal"><summary>💡 Reveal Senior (L5) Walkthrough &amp; Trade-offs</summary><div class="gauntlet-reveal-body"><ul><li><strong>Model L5 Walkthrough:</strong><ol><li><strong>Statistical Power &amp; Confidence Intervals:</strong> 4% on <span class="math-inline">$N=100$</span> has a standard error of ~<span class="math-inline">$\pm 4\%$</span> (pure noise!). Scale to <span class="math-inline">$N \ge 500\text{–}1{,}000$</span> stratified samples across realistic difficulty buckets, run <strong>paired bootstrap resampling (1,000 iterations)</strong>, and report <strong>95% CIs + p-values</strong>!</li><li><strong>Strong, Fair Baselines &amp; Same-Budget Comparison:</strong> Compare at <strong>equal dollar/GPU-second budget</strong> (Pareto frontier plot: Quality vs. Latency/Cost!) — beating a cheap baseline by spending 3× more tokens proves nothing!</li><li><strong>Ablations &amp; Reproducibility:</strong> Include an ablation table disabling each mechanism individually, release exact seeds, Docker/vLLM versions, and raw per-sample logs so any reviewer can reproduce your plots in one command (<code>make bench</code>)!</li></ol></li></ul></div></details><div class="srs-bar"><span class="srs-prompt-lbl">Rate recall confidence:</span><div class="srs-actions"><button class="srs-btn srs-again" type="button" data-rating="again" onclick="rateGauntletCard('21b-ai-research-guild.html#question-2-designing-a-contamination-free-statistically-valid-ai-benchmark-paper', 'again')">🔴 Again <small>1d</small></button><button class="srs-btn srs-hard" type="button" data-rating="hard" onclick="rateGauntletCard('21b-ai-research-guild.html#question-2-designing-a-contamination-free-statistically-valid-ai-benchmark-paper', 'hard')">🟡 Hard <small>3d</small></button><button class="srs-btn srs-mastered" type="button" data-rating="mastered" onclick="rateGauntletCard('21b-ai-research-guild.html#question-2-designing-a-contamination-free-statistically-valid-ai-benchmark-paper', 'mastered')">🟢 Mastered <small>14d</small></button></div></div></div>
+<h3 id="chapter-21b-quick-reference-checklist">Chapter 21B Quick-Reference Checklist<a class="anchor" href="#chapter-21b-quick-reference-checklist">#</a></h3>
+<ul class="checklist"><li class="task-item"><label><input type="checkbox"  /> <span>Have I studied the core systems physics (RoPE, GQA, FlashAttention SRAM tiling, PagedAttention, DPO/GRPO, HNSW filtering)?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Have I read at least 10+ papers from the 24-Paper Vault using the 3-Pass Method and logged takeaways?</span></label></li><li class="task-item"><label><input type="checkbox"  /> <span>Have I completed Quests 1–4 (reproducible profiling + benchmark repo) and targeted Quest 5–6 (Tier-1 OSS PRs + arXiv/Workshop Paper)?</span></label></li></ul>
+<hr />
+<section class="tldr-card" id="60-second-morning-of-interview-tldr-cheat-card"><div class="tldr-head"><span class="tldr-badge">⚡ 60-Sec Exam Cram</span><h3>60-Second Morning-of-Interview TL;DR Cheat Card</h3></div><div class="tldr-body"><ul><li><strong>Learn First:</strong> <strong>Karpathy Zero-to-Hero + Stanford CS336 + HF Ultra-Scale Playbook + vLLM/SGLang/MCP Docs</strong> give you 95% of modern AI Systems &amp; Research depth without needing a PhD.</li><li><strong>Core Systems Breakthroughs:</strong> <strong>FlashAttention</strong> = SRAM tiling + Online Softmax (<span class="math-inline">$O(N)$</span> HBM); <strong>PagedAttention</strong> = virtual-memory KV blocks; <strong>Speculative Decoding</strong> = draft + parallel exact verification; <strong>GRPO (DeepSeek-R1)</strong> = critic-free RL on verifiable rewards; <strong>DistServe</strong> = Prefill/Decode disaggregation.</li><li><strong>Research Credibility Rule:</strong> Strong baselines + equal-cost Pareto curves + ablations + 95% bootstrap CIs + 1-command reproducible GitHub repo (<code>make bench</code>) = Google Staff-engineer respect!</li></ul></div></section>
+      </article>
+
+      <div class="mastery-footer-card" id="mastery-footer-card">
+        <div>
+          <strong style="display:block;font-size:.95rem;">Finished the Gauntlet &amp; Checklist?</strong>
+          <span style="font-size:.83rem;color:var(--text-secondary);">Track your progress across all 24 Senior interview chapters locally in your browser.</span>
+        </div>
+        <button class="btn btn-primary" id="mastery-toggle-btn" type="button" onclick="toggleChapterMastery()">Mark Chapter Mastered ✓</button>
+      </div>
+
+      <nav class="chapter-pager">
+        <a class="pager-card prev" href="21-ai-guardrails-evals.html"><span class="pager-label">← Previous Chapter</span><span class="pager-title">Ch 21: Guardrails, Evals &amp; AI HLD</span></a>
+        <a class="pager-card next" href="22-observability-triage.html"><span class="pager-label">Next Chapter →</span><span class="pager-title">Ch 22: Observability &amp; Incident Triage</span></a>
+      </nav>
+    </main>
+
+    <aside class="toc">
+      <div class="toc-title">On This Page</div>
+      <a class="lvl-2" href="#1-stage-1-the-curriculum-everything-you-need-to-learn-first">1. Stage 1 — The Curriculum: Everything You Need to Learn First</a><a class="lvl-3" href="#11-transformer-architecture-attention-memory-physics">1.1 Transformer Architecture, Attention &amp; Memory Physics</a><a class="lvl-3" href="#12-llm-inference-engines-quantization-gpu-profiling">1.2 LLM Inference Engines, Quantization &amp; GPU Profiling</a><a class="lvl-3" href="#13-post-training-reasoning-alignment-sft-dpo-grpo">1.3 Post-Training, Reasoning &amp; Alignment (SFT → DPO / GRPO)</a><a class="lvl-3" href="#14-retrieval-agents-rigorous-evaluation-science">1.4 Retrieval, Agents &amp; Rigorous Evaluation Science</a><a class="lvl-3" href="#15-how-to-read-write-a-publishable-empirical-paper-3-pass-method">1.5 How to Read &amp; Write a Publishable Empirical Paper (3-Pass Method)</a><a class="lvl-2" href="#2-stage-2-the-24-canonical-papers-reading-vault-tiered-e-rank-s-rank">2. Stage 2 — The 24 Canonical Papers Reading Vault (Tiered E-Rank → S-Rank)</a><a class="lvl-3" href="#e-rank-d-rank-architecture-scaling-foundations">🟢 E-Rank &amp; D-Rank — Architecture &amp; Scaling Foundations</a><a class="lvl-3" href="#c-rank-inference-systems-gpu-kernels-memory-efficiency">🔵 C-Rank — Inference Systems, GPU Kernels &amp; Memory Efficiency</a><a class="lvl-3" href="#b-rank-production-rag-embeddings-retrieval-systems">🟣 B-Rank — Production RAG, Embeddings &amp; Retrieval Systems</a><a class="lvl-3" href="#a-rank-s-rank-post-training-reasoning-agents-security">🟠 A-Rank &amp; S-Rank — Post-Training, Reasoning, Agents &amp; Security</a><a class="lvl-2" href="#3-stage-3-playable-ai-research-quests-boss-dungeons-earn-xp">3. Stage 3 — Playable AI Research Quests &amp; Boss Dungeons (Earn XP!)</a><a class="lvl-2" href="#4-the-gauntlet-ai-research-systems-interview-probes">4. The Gauntlet (AI Research &amp; Systems Interview Probes)</a><a class="lvl-3" href="#question-1-why-does-flashattention-achieve-exact-attention-with-on-memory-instead-of-on2">Question 1: Why Does FlashAttention Achieve Exact Attention With $O(N)$ Memory Instead of $O(N^2)$?</a><a class="lvl-3" href="#question-2-designing-a-contamination-free-statistically-valid-ai-benchmark-paper">Question 2: Designing a Contamination-Free, Statistically Valid AI Benchmark Paper</a><a class="lvl-3" href="#chapter-21b-quick-reference-checklist">Chapter 21B Quick-Reference Checklist</a><a class="lvl-3" href="#60-second-morning-of-interview-tldr-cheat-card">60-Second Morning-of-Interview TL;DR Cheat Card</a>
+    </aside>
+  </div>
+
+  <nav class="mobile-dock" aria-label="Mobile Quick Navigation"><button class="dock-btn" type="button" onclick="toggleSidebar()"><span>☰</span><small>Chapters</small></button><button class="dock-btn" type="button" onclick="openMobileToc()"><span>📑</span><small>Outline</small></button><button class="dock-btn" type="button" onclick="openPlannerModal()"><span class="dock-ico-wrap">📅<b class="dock-badge" id="dock-plan-badge"></b></span><small>Plan</small></button><button class="dock-btn" id="dock-qa-btn" type="button" onclick="toggleReadingViewQuick()"><span>💬</span><small>Q&amp;A</small></button><button class="dock-btn" type="button" onclick="openSyncModal()"><span>☁️</span><small>Sync</small></button></nav>
+  
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+  <button class="back-to-top" id="back-to-top" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+  <div class="levelup-banner" id="levelup-banner" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="system-modal">
+    <div class="system-modal">
+      <div class="system-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="sys-kicker">[ SYSTEM ]</span>
+          <strong style="font-size:.96rem;letter-spacing:.04em;text-transform:uppercase;">Hunter Status &amp; Daily Quest</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSystemModal()">✕ Close</button>
+      </div>
+      <div class="system-modal-body" id="system-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="mobile-toc-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <strong style="font-size:.95rem;">📑 On This Page</strong>
+        <button class="btn" type="button" onclick="closeMobileToc()">✕ Close</button>
+      </div>
+      <div class="mobile-toc-body" id="mobile-toc-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="sync-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="widget-pill">Laptop ↔ Phone</span>
+          <strong style="font-size:.95rem;">Sync Study Progress &amp; Calendar Checkmarks</strong>
+        </div>
+        <button class="btn" type="button" onclick="closeSyncModal()">✕ Close</button>
+      </div>
+      <div class="sync-modal-body">
+        <p style="margin:0 0 12px;font-size:.86rem;color:var(--text-secondary);">
+          Transfers all <strong>60 Calendar milestones</strong>, <strong>115 SRS Gauntlet ratings</strong>, <strong>Mastered chapters</strong>, and <strong>Q&amp;A view preference</strong> with zero server login.
+        </p>
+        <div class="sync-actions-row">
+          <button class="btn btn-primary" type="button" onclick="copyMagicSyncLink(this)">🔗 Copy 1-Tap Magic Sync Link</button>
+          <button class="btn" type="button" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
+          <button class="btn" type="button" onclick="downloadProgressJson()">⬇ Backup JSON</button>
+          <label class="btn" style="cursor:pointer;">⬆ Load JSON <input type="file" accept="application/json" style="display:none" onchange="importProgressJsonFile(this)" /></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="sync-code-input" style="display:block;font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Paste Sync Code or Magic Link From Other Device:</label>
+          <textarea id="sync-code-input" class="sync-textarea" rows="3" placeholder="Paste sync code or https://...#sync=... link here..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap;">
+            <span id="sync-status" style="font-size:.8rem;color:var(--emerald);font-weight:600;"></span>
+            <button class="btn btn-primary" type="button" onclick="applyPastedSyncCode()">✓ Restore Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planner-modal">
+    <div class="planner-modal">
+      <div class="planner-modal-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="widget-pill">2027 → 2028 Roadmap</span>
+          <strong style="font-size:.96rem;">Interactive Study Calendar, Checklist &amp; Backlog</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a class="btn" href="appendix-d-1yr-master-plan.html" style="font-size:.76rem;">Full Guide ↗</a>
+          <button class="btn" type="button" onclick="closePlannerModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="planner-modal-body" id="planner-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="search-modal">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input id="search-input" type="text" placeholder="Search concepts, patterns, algorithms, failure modes..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="diagram-lightbox">
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <strong style="font-size:.88rem;">Architecture Diagram — Interactive Zoom</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" type="button" onclick="zoomLightbox(-0.2)">−</button>
+          <button class="btn" type="button" onclick="zoomLightbox(0.2)">+</button>
+          <button class="btn" type="button" onclick="closeDiagramLightbox()">✕ Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+    </div>
+  </div>
+
+  <script src="assets/search-index.js"></script>
+  <script src="assets/gauntlet-index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="assets/widgets.js"></script>
+  <script src="assets/app.js"></script>
+
+</body>
+</html>

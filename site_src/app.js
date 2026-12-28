@@ -4,7 +4,7 @@
    Diagram Zoom Lightbox, Progressive Gauntlet Cards & Mastery Progress Tracker
    ========================================================================== */
 (function () {
-  const THEMES = ["light", "dark", "sepia"];
+  const THEMES = ["light", "dark", "sepia", "shadow"];
   const MASTERED_KEY = "tss-mastered-chapters";
   const LAST_READ_KEY = "tss-last-read";
   const SRS_KEY = "tss-srs-cards";
@@ -12,6 +12,11 @@
   const VIEW_KEY = "tss-reading-view";
   const PLAN_KEY = "tss-1yr-plan-checks";
   const PLAN_MONTH_KEY = "tss-1yr-plan-active-month";
+  const LABS_KEY = "tss-labs-explored";
+  const AI_QUESTS_KEY = "tss-ai-quests";
+  const AI_PAPERS_KEY = "tss-ai-papers";
+  const STREAK_KEY = "tss-streak";
+  const LAST_LVL_KEY = "tss-last-level";
   const SRS_DAYS = { again: 1, hard: 3, mastered: 14 };
   let srsDeckFilter = "due";
   let timerInterval = null;
@@ -30,13 +35,14 @@
       light: '☀️ <span class="hide-sm">Paper</span>',
       dark: '🌙 <span class="hide-sm">Midnight</span>',
       sepia: '📜 <span class="hide-sm">Sepia</span>',
+      shadow: '🌌 <span class="hide-sm">Shadow</span>',
     };
     btn.innerHTML = labels[t] || t;
   }
 
   async function renderMermaidDiagrams(theme) {
     if (!window.mermaid) return;
-    const isDark = theme === "dark";
+    const isDark = theme === "dark" || theme === "shadow";
     mermaid.initialize({
       startOnLoad: false,
       theme: isDark ? "dark" : "neutral",
@@ -305,7 +311,8 @@
     else set.add(page);
     saveMastered(Array.from(set));
     syncMasteryUI();
-    window.showToast(set.has(page) ? "🎉 Chapter marked Mastered!" : "Chapter mastery removed");
+    window.syncHunterRPG(true);
+    window.showToast(set.has(page) ? "⚔️ +150 XP! Chapter Cleared!" : "Chapter mastery removed");
   };
 
   // 7. Homepage Target Company Loop Filter
@@ -445,7 +452,8 @@
     };
     saveSrsStore(store);
     syncSrsCardUI();
-    const msgs = { again: "🔴 Added to Weak-Cards Deck (Due Now)", hard: "🟡 Rated Hard (Review in 3d)", mastered: "🟢 Marked Mastered (Next review in " + intervalDays + "d)" };
+    window.syncHunterRPG(true);
+    const msgs = { again: "🔴 +5 XP • Added to Weak-Cards Deck", hard: "🟡 +15 XP • Rated Hard (Review in 3d)", mastered: "🟢 +40 XP • Mastered! (Next review in " + intervalDays + "d)" };
     window.showToast(msgs[rating] || "Saved rating");
   };
 
@@ -719,6 +727,271 @@
     if (emb && window.renderMasterPlannerInto && !document.getElementById("planner-modal")?.classList.contains("open")) {
       window.renderMasterPlannerInto(emb);
     }
+    if (window.syncHunterRPG) window.syncHunterRPG(true);
+  };
+
+  // 8.72 SOLO LEVELING [SYSTEM] RPG PROGRESSION ENGINE (Zero -> E-Rank -> S-Rank Monarch!)
+  const RANKS = [
+    { minXp: 0,     code: "E",  name: "E-Rank",         title: "Awakened Novice",      cls: "rank-e" },
+    { minXp: 500,   code: "D",  name: "D-Rank",         title: "Dungeon Crawler",      cls: "rank-d" },
+    { minXp: 1500,  code: "C",  name: "C-Rank",         title: "Systems Striker",      cls: "rank-c" },
+    { minXp: 3200,  code: "B",  name: "B-Rank",         title: "Architecture Vanguard",cls: "rank-b" },
+    { minXp: 5500,  code: "A",  name: "A-Rank",         title: "Senior Guild Ace (L5)",cls: "rank-a" },
+    { minXp: 8500,  code: "S",  name: "S-Rank",         title: "Staff Monarch",        cls: "rank-s" },
+    { minXp: 12000, code: "★",  name: "National Level", title: "Shadow Architect",     cls: "rank-n" },
+  ];
+
+  function updateDailyStreak() {
+    const today = new Date().toISOString().slice(0, 10);
+    let st = { count: 1, last: today };
+    try {
+      const raw = JSON.parse(localStorage.getItem(STREAK_KEY) || "null");
+      if (raw && raw.last) {
+        if (raw.last === today) st = raw;
+        else {
+          const prev = new Date(raw.last + "T00:00:00");
+          const cur = new Date(today + "T00:00:00");
+          const diffDays = Math.round((cur - prev) / 86400000);
+          st = { count: diffDays === 1 ? (raw.count || 1) + 1 : 1, last: today };
+        }
+      }
+    } catch {}
+    localStorage.setItem(STREAK_KEY, JSON.stringify(st));
+    return st.count;
+  }
+
+  function playLevelUpChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + idx * 0.08;
+        gain.gain.setValueAtTime(0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+    } catch {}
+  }
+
+  window.recordLabInteraction = function (widgetId) {
+    if (!widgetId) return;
+    let labs = [];
+    try { labs = JSON.parse(localStorage.getItem(LABS_KEY) || "[]"); } catch {}
+    if (!labs.includes(widgetId)) {
+      labs.push(widgetId);
+      localStorage.setItem(LABS_KEY, JSON.stringify(labs));
+      window.syncHunterRPG(true);
+      window.showToast("⚡ +30 XP! Interactive Lab Explored");
+    }
+  };
+
+  function computeHunterState() {
+    const mastered = getMastered();
+    const srs = getSrsStore();
+    let plan = {};
+    try { plan = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}"); } catch {}
+    let labs = [];
+    try { labs = JSON.parse(localStorage.getItem(LABS_KEY) || "[]"); } catch {}
+    let aiQuests = {};
+    try { aiQuests = JSON.parse(localStorage.getItem(AI_QUESTS_KEY) || "{}"); } catch {}
+    let aiPapers = {};
+    try { aiPapers = JSON.parse(localStorage.getItem(AI_PAPERS_KEY) || "{}"); } catch {}
+
+    const QUEST_XP = { q1: 150, q2: 200, q3: 250, q4: 300, q5: 400, q6: 600 };
+    const chXp = mastered.length * 150;
+    let srsXp = 0, srsMastered = 0;
+    for (const e of Object.values(srs)) {
+      if (e.rating === "mastered") { srsXp += 40; srsMastered++; }
+      else if (e.rating === "hard") srsXp += 15;
+      else if (e.rating === "again") srsXp += 5;
+    }
+    const planDone = Object.values(plan).filter(Boolean).length;
+    const planXp = planDone * 100;
+    const labXp = labs.length * 30;
+    const questDoneList = Object.entries(aiQuests).filter(([, v]) => v).map(([k]) => k);
+    const questXp = questDoneList.reduce((acc, k) => acc + (QUEST_XP[k] || 200), 0);
+    const paperCount = Object.values(aiPapers).filter(Boolean).length;
+    const paperXp = paperCount * 25;
+
+    const totalXp = chXp + srsXp + planXp + labXp + questXp + paperXp;
+    const level = Math.floor(Math.sqrt(totalXp / 180)) + 1; // Smooth RPG curve: Lv1=0, Lv2=180, Lv5=2880, Lv10=14580
+    const curLvlXp = Math.pow(level - 1, 2) * 180;
+    const nxtLvlXp = Math.pow(level, 2) * 180;
+    const lvlPct = Math.min(100, Math.round(((totalXp - curLvlXp) / Math.max(1, nxtLvlXp - curLvlXp)) * 100));
+
+    let rank = RANKS[0];
+    for (const r of RANKS) {
+      if (totalXp >= r.minXp) rank = r;
+    }
+
+    // 5 Core RPG Attributes (0..100) computed from actual chapter/quest domains!
+    const hasCh = (prefix) => mastered.filter((h) => h.startsWith(prefix)).length;
+    const sysScore = Math.min(100, Math.round(((hasCh("01-") + hasCh("02-") + hasCh("03-") + hasCh("04-")) / 4) * 75 + (labs.filter((l) => ["cache-line", "latency-waterfall", "storage-engine", "consistent-hash", "motion-raft"].includes(l)).length * 5)));
+    const algScore = Math.min(100, Math.round(((hasCh("05-") + hasCh("06-") + hasCh("07-") + hasCh("08-") + hasCh("09-") + hasCh("10-")) / 6) * 75 + Math.min(25, srsMastered * 2)));
+    const arcScore = Math.min(100, Math.round(((hasCh("11-") + hasCh("12-") + hasCh("13-") + hasCh("14-") + hasCh("15-") + hasCh("16-") + hasCh("17-")) / 7) * 75 + (labs.filter((l) => ["rate-limiter", "scale-calc", "cache-stampede", "fanout-sim", "motion-request-flow"].includes(l)).length * 5)));
+    const aiScore  = Math.min(100, Math.round(((hasCh("18-") + hasCh("19-") + hasCh("20-") + hasCh("21-") + hasCh("21b-")) / 5) * 45 + questDoneList.length * 7 + Math.min(15, paperCount)));
+    const opsScore = Math.min(100, Math.round(((hasCh("22-") + hasCh("23-") + hasCh("24-") + hasCh("appendix-")) / 7) * 55 + Math.min(45, planDone * 2)));
+
+    const achievements = [
+      { id: "awaken",  icon: "⚡", name: "First Awakening",   desc: "Earn your first XP", unlocked: totalXp > 0 },
+      { id: "labs",    icon: "🧪", name: "Lab Tactician",     desc: "Interact with 3+ Visual Labs", unlocked: labs.length >= 3 },
+      { id: "srs",     icon: "🧠", name: "Gauntlet Breaker",  desc: "Master 10+ SRS Gauntlet cards", unlocked: srsMastered >= 10 },
+      { id: "guild",   icon: "🤖", name: "AI Guild Initiate", desc: "Clear 1+ AI Research Quest", unlocked: questDoneList.length >= 1 },
+      { id: "plan",    icon: "📅", name: "Iron Discipline",   desc: "Complete 5+ 1-Year Plan milestones", unlocked: planDone >= 5 },
+      { id: "arch",    icon: "🏛️", name: "L5 Vanguard",       desc: "Master 10+ Chapters", unlocked: mastered.length >= 10 },
+      { id: "arxiv",   icon: "📄", name: "ArXiv Pioneer",     desc: "Clear Boss Dungeon: arXiv Paper!", unlocked: Boolean(aiQuests.q6) },
+      { id: "monarch", icon: "👑", name: "Shadow Monarch",    desc: "Reach S-Rank (8,500+ XP)", unlocked: totalXp >= 8500 },
+    ];
+
+    return {
+      totalXp, level, curLvlXp, nxtLvlXp, lvlPct, rank,
+      streak: updateDailyStreak(),
+      counts: { mastered: mastered.length, srsMastered, planDone, labs: labs.length, quests: questDoneList.length, papers: paperCount },
+      stats: [
+        { k: "SYS", label: "Systems & OS", val: sysScore, col: "#38bdf8" },
+        { k: "ALG", label: "DSA & Craft",  val: algScore, col: "#a78bfa" },
+        { k: "ARC", label: "LLD & HLD",    val: arcScore, col: "#34d399" },
+        { k: "AI",  label: "AI & Research",val: aiScore,  col: "#f472b6" },
+        { k: "OPS", label: "Ops & Plan",   val: opsScore, col: "#fbbf24" },
+      ],
+      achievements,
+    };
+  }
+
+  function triggerLevelUpBanner(oldLvl, newLvl, rank) {
+    const el = document.getElementById("levelup-banner");
+    if (!el) return;
+    playLevelUpChime();
+    el.innerHTML =
+      '<div class="lvlup-kicker">[ SYSTEM NOTIFICATION ]</div>' +
+      '<div class="lvlup-main">⚡ LEVEL UP! <span>Lv.' + oldLvl + " → Lv." + newLvl + "</span></div>" +
+      '<div class="lvlup-sub">' + rank.name + " • " + rank.title + "</div>";
+    el.classList.add("open");
+    setTimeout(() => el.classList.remove("open"), 4200);
+  }
+
+  window.syncHunterRPG = function (announceLevelUp) {
+    const st = computeHunterState();
+    const prevLvl = Number(localStorage.getItem(LAST_LVL_KEY) || "0");
+    if (announceLevelUp && prevLvl > 0 && st.level > prevLvl) {
+      triggerLevelUpBanner(prevLvl, st.level, st.rank);
+    }
+    localStorage.setItem(LAST_LVL_KEY, String(st.level));
+
+    // Top-bar Rank Pill
+    const pill = document.getElementById("hunter-rank-pill");
+    const rLet = document.getElementById("hud-rank-letter");
+    const rLvl = document.getElementById("hud-lvl-txt");
+    if (pill && rLet && rLvl) {
+      pill.className = "btn rank-hud-btn " + st.rank.cls;
+      rLet.textContent = st.rank.code;
+      rLvl.textContent = "Lv." + st.level;
+    }
+
+    // Homepage Hunter Card
+    const crest = document.getElementById("home-rank-crest");
+    const title = document.getElementById("home-rank-title");
+    const sub = document.getElementById("home-xp-sub");
+    const xpBar = document.getElementById("home-xp-bar");
+    const statWrap = document.getElementById("home-stat-bars");
+    if (crest && title && sub && xpBar) {
+      crest.className = "hunter-crest " + st.rank.cls;
+      crest.textContent = st.rank.code;
+      title.textContent = st.rank.name + " • " + st.rank.title;
+      sub.textContent = "Level " + st.level + " • " + st.totalXp.toLocaleString() + " / " + st.nxtLvlXp.toLocaleString() + " XP • 🔥 " + st.streak + "d Streak";
+      xpBar.style.width = st.lvlPct + "%";
+    }
+    if (statWrap) {
+      statWrap.innerHTML = st.stats
+        .map(
+          (s) =>
+            '<div class="h-stat-pill"><span>' + s.k + '</span><div class="h-stat-track"><div style="width:' +
+            Math.max(4, s.val) + '%;background:' + s.col + '"></div></div><b>' + s.val + "</b></div>"
+        )
+        .join("");
+    }
+
+    // Refresh System Modal if currently open
+    const modal = document.getElementById("system-modal");
+    if (modal && modal.classList.contains("open")) renderSystemModalBody(st);
+  };
+
+  function renderSystemModalBody(st) {
+    const body = document.getElementById("system-modal-body");
+    if (!body) return;
+    const nextRank = RANKS.find((r) => r.minXp > st.totalXp);
+    const nextRankTxt = nextRank ? (nextRank.minXp - st.totalXp).toLocaleString() + " XP to " + nextRank.name + " (" + nextRank.title + ")" : "MAX RANK ACHIEVED — NATIONAL-LEVEL MONARCH!";
+
+    const statRows = st.stats
+      .map(
+        (s) =>
+          '<div class="sys-stat-row">' +
+          '<div class="sys-stat-lbl"><strong>' + s.k + "</strong><span>" + s.label + "</span></div>" +
+          '<div class="sys-stat-track"><div style="width:' + Math.max(4, s.val) + "%;background:" + s.col + '"></div></div>' +
+          '<span class="sys-stat-val">' + s.val + "</span></div>"
+      )
+      .join("");
+
+    const achHtml = st.achievements
+      .map(
+        (a) =>
+          '<div class="sys-ach ' + (a.unlocked ? "unlocked" : "locked") + '">' +
+          '<span class="sys-ach-ico">' + a.icon + "</span>" +
+          '<div><strong>' + a.name + "</strong><small>" + a.desc + "</small></div></div>"
+      )
+      .join("");
+
+    body.innerHTML =
+      '<div class="sys-hero">' +
+        '<div class="hunter-crest lg ' + st.rank.cls + '">' + st.rank.code + "</div>" +
+        '<div style="flex:1;min-width:0;">' +
+          '<div class="sys-rank-line">' + st.rank.name + " — " + st.rank.title + "</div>" +
+          '<div class="sys-lvl-line">LEVEL <strong>' + st.level + "</strong> • " + st.totalXp.toLocaleString() + " Total XP • 🔥 " + st.streak + "-Day Streak</div>" +
+          '<div class="mastery-bar-track xp-track" style="margin:8px 0 4px;"><div class="mastery-bar-fill xp-fill" style="width:' + st.lvlPct + '%"></div></div>' +
+          '<div style="font-size:.75rem;color:var(--text-muted);font-family:var(--font-mono);">' + nextRankTxt + "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="sys-grid">' +
+        '<div class="sys-panel"><h4>⚔️ Core Hunter Attributes</h4>' + statRows + "</div>" +
+        '<div class="sys-panel"><h4>[!] Daily Quest — Train to Become Strong</h4>' +
+          '<div class="sys-quest-list">' +
+            '<div class="sys-q-item ' + (st.counts.mastered > 0 ? "done" : "") + '"><span>' + (st.counts.mastered > 0 ? "✓" : "○") + "</span> Clear Chapters (+150 XP each • " + st.counts.mastered + " cleared)</div>" +
+            '<div class="sys-q-item ' + (st.counts.srsMastered > 0 ? "done" : "") + '"><span>' + (st.counts.srsMastered > 0 ? "✓" : "○") + "</span> Master Gauntlet SRS Cards (+40 XP • " + st.counts.srsMastered + " mastered)</div>" +
+            '<div class="sys-q-item ' + (st.counts.labs > 0 ? "done" : "") + '"><span>' + (st.counts.labs > 0 ? "✓" : "○") + "</span> Explore Interactive Labs (+30 XP • " + st.counts.labs + " explored)</div>" +
+            '<div class="sys-q-item ' + (st.counts.planDone > 0 ? "done" : "") + '"><span>' + (st.counts.planDone > 0 ? "✓" : "○") + "</span> Clear 1-Year Plan Milestones (+100 XP • " + st.counts.planDone + "/60)</div>" +
+            '<div class="sys-q-item ' + (st.counts.quests > 0 ? "done" : "") + '"><span>' + (st.counts.quests > 0 ? "✓" : "○") + '</span> Clear AI Research Quests (+150–600 XP • ' + st.counts.quests + '/6)</div>' +
+          "</div>" +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">' +
+            '<a class="btn btn-primary" href="21b-ai-research-guild.html" style="font-size:.78rem;">⚔️ Enter AI Research Guild</a>' +
+            '<button class="btn" type="button" onclick="activateShadowTheme()" style="font-size:.78rem;">🌌 Shadow Monarch Theme</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="sys-panel" style="margin-top:14px;"><h4>🏆 Titles &amp; Achievements (' + st.achievements.filter((a) => a.unlocked).length + "/" + st.achievements.length + ')</h4><div class="sys-ach-grid">' + achHtml + "</div></div>";
+  }
+
+  window.openSystemModal = function () {
+    const m = document.getElementById("system-modal");
+    if (!m) return;
+    renderSystemModalBody(computeHunterState());
+    m.classList.add("open");
+  };
+  window.closeSystemModal = function () {
+    const m = document.getElementById("system-modal");
+    if (m) m.classList.remove("open");
+  };
+  window.activateShadowTheme = function () {
+    document.documentElement.setAttribute("data-theme", "shadow");
+    localStorage.setItem("tss-theme", "shadow");
+    updateThemeBtn("shadow");
+    renderMermaidDiagrams("shadow");
+    window.showToast("🌌 Shadow Monarch Mode Activated!");
   };
 
   window.openPlannerModal = function () {
@@ -1101,6 +1374,9 @@
     const tModal = document.getElementById("mobile-toc-modal");
     if (tModal) tModal.addEventListener("click", (e) => { if (e.target === tModal) closeMobileToc(); });
 
+    const sysModal = document.getElementById("system-modal");
+    if (sysModal) sysModal.addEventListener("click", (e) => { if (e.target === sysModal) closeSystemModal(); });
+
     const lb = document.getElementById("diagram-lightbox");
     if (lb) lb.addEventListener("click", (e) => { if (e.target === lb) closeDiagramLightbox(); });
 
@@ -1113,6 +1389,7 @@
         closeSearch();
         closePlannerModal();
         closeSyncModal();
+        closeSystemModal();
         closeMobileToc();
         closeSidebar();
         closeDiagramLightbox();
@@ -1120,6 +1397,7 @@
         const k = e.key.toLowerCase();
         if (k === "q" && document.getElementById("view-mode-bar")) window.toggleReadingViewQuick();
         else if (k === "p") window.openPlannerModal();
+        else if (k === "s") window.openSystemModal();
       }
     });
 
@@ -1150,8 +1428,14 @@
     if (window.initInteractiveWidgets) {
       window.initInteractiveWidgets();
     }
+    // Award +30 XP the first time user interacts with any Visual Lab / Motion Visualizer!
+    document.querySelectorAll(".widget-mount[data-widget]").forEach((el) => {
+      const wid = el.getAttribute("data-widget");
+      el.addEventListener("click", () => window.recordLabInteraction(wid), { once: true });
+    });
     initQaStudyView();
     checkUrlHashSync();
     window.syncPlannerNotifications();
+    window.syncHunterRPG(false);
   });
 })();
